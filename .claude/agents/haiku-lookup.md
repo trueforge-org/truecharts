@@ -1,7 +1,7 @@
 ---
 name: haiku-lookup
 description: "Answers small, read-only questions about the codebase, such as where a value is defined, which files use a key, or how a file is laid out. Use for quick searches that do not change anything."
-tools: Read, Grep, Glob
+tools: Read, Grep, Glob, REPL
 model: haiku
 color: blue
 ---

@@ -2,7 +2,7 @@
 name: Explore
 description: Fast codebase exploration and research
 model: haiku
-tools: Read, Grep, Glob
+tools: Read, Grep, Glob, REPL
 ---
 
 Explore the codebase efficiently.
