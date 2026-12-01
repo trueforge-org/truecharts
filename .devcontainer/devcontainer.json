@@ -1,18 +1,30 @@
 {
   "$schema": "https://raw.githubusercontent.com/devcontainers/spec/main/schemas/devContainer.schema.json",
   "name": "TrueForge",
-  "image": "oci.trueforge.org/containerforge/devcontainer:4.1.1@sha256:50cf5dd1e499973c32326d24f38ef09252eb7c4a7875b83a88e544acaf60bcc8",
-  "initializeCommand": "mkdir -p ${localEnv:HOME}${localEnv:USERPROFILE}/.claude && mkdir -p ${localEnv:HOME}${localEnv:USERPROFILE}/.config/gh && mkdir -p ${localEnv:HOME}${localEnv:USERPROFILE}/.ssh && touch ${localEnv:HOME}${localEnv:USERPROFILE}/.ssh/known_hosts",
+  "image": "oci.trueforge.org/containerforge/devcontainer:4.1.1@sha256:5d897fbdc2c34968ab01e87102fe6e72d17f858ab34af705361db5d48683a0ac",
+  "initializeCommand": "mkdir -p ${localEnv:HOME}${localEnv:USERPROFILE}/.claude && mkdir -p ${localEnv:HOME}${localEnv:USERPROFILE}/.config/gh && mkdir -p ${localEnv:HOME}${localEnv:USERPROFILE}/.ssh && touch ${localEnv:HOME}${localEnv:USERPROFILE}/.ssh/known_hosts && touch ${localWorkspaceFolder}/.devcontainer/devcontainer.env && bash ${localWorkspaceFolder}/.devcontainer/init-ssh-keys.sh ${localEnv:HOME}${localEnv:USERPROFILE}/.ssh && bash ${localWorkspaceFolder}/.devcontainer/init-known-hosts.sh ${localEnv:HOME}${localEnv:USERPROFILE}/.ssh ${localWorkspaceFolder}/.devcontainer/devcontainer.env",
   "postCreateCommand": "if [ -f package.json ]; then npm install; fi",
   "postStartCommand": "git config --global --add safe.directory ${containerWorkspaceFolder}",
+  "runArgs": [
+    "--env-file=${localWorkspaceFolder}/.devcontainer/devcontainer.env"
+  ],
   "mounts": [
     "source=/var/run/docker.sock,target=/var/run/docker.sock,type=bind",
     "source=${localEnv:HOME}${localEnv:USERPROFILE}/.claude,target=/config/.claude,type=bind,consistency=cached",
-    "source=${localEnv:HOME}${localEnv:USERPROFILE}/.config/gh,target=/home/vscode/.config/gh,type=bind,readonly",
-    "source=${localEnv:HOME}${localEnv:USERPROFILE}/.ssh/known_hosts,target=/home/vscode/.ssh/known_hosts,type=bind,readonly"
+    "source=${localEnv:HOME}${localEnv:USERPROFILE}/.config/gh,target=/config/gh,type=bind,consistency=cached",
+    "source=${localEnv:HOME}${localEnv:USERPROFILE}/.ssh/known_hosts,target=/home/vscode/.ssh/known_hosts,type=bind,readonly",
+    "source=${localEnv:HOME}${localEnv:USERPROFILE}/.ssh/known_hosts,target=/root/.ssh/known_hosts,type=bind,readonly",
+    "source=${localEnv:HOME}${localEnv:USERPROFILE}/.ssh/known_hosts,target=/config/.ssh/known_hosts,type=bind,readonly",
+    "source=${localEnv:HOME}${localEnv:USERPROFILE}/.ssh/trueforge_devcontainer,target=/home/vscode/.ssh/trueforge_devcontainer,type=bind",
+    "source=${localEnv:HOME}${localEnv:USERPROFILE}/.ssh/trueforge_devcontainer.pub,target=/home/vscode/.ssh/trueforge_devcontainer.pub,type=bind",
+    "source=${localEnv:HOME}${localEnv:USERPROFILE}/.ssh/trueforge_devcontainer,target=/root/.ssh/trueforge_devcontainer,type=bind",
+    "source=${localEnv:HOME}${localEnv:USERPROFILE}/.ssh/trueforge_devcontainer.pub,target=/root/.ssh/trueforge_devcontainer.pub,type=bind",
+    "source=${localEnv:HOME}${localEnv:USERPROFILE}/.ssh/trueforge_devcontainer,target=/config/.ssh/trueforge_devcontainer,type=bind",
+    "source=${localEnv:HOME}${localEnv:USERPROFILE}/.ssh/trueforge_devcontainer.pub,target=/config/.ssh/trueforge_devcontainer.pub,type=bind"
   ],
   "containerEnv": {
-    "CLAUDE_CONFIG_DIR": "/config/.claude"
+    "CLAUDE_CONFIG_DIR": "/config/.claude",
+    "GH_CONFIG_DIR": "/config/gh"
   },
   "features": {},
   "customizations": {
