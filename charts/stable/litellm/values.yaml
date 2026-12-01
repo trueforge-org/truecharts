@@ -86,7 +86,12 @@ configmap:
   litellm-config:
     enabled: true
     data:
-      config.yaml: "{{ .Values.litellm.config }}"
+      # Override this block to add model_list entries; refer provider keys with os.environ/<VAR>
+      config.yaml: |
+        model_list: []
+        general_settings:
+          master_key: os.environ/LITELLM_MASTER_KEY
+          database_url: os.environ/DATABASE_URL
 
 dependencies:
   postgresql:
@@ -100,9 +105,3 @@ litellm:
   masterKey: "sk-CHANGE-ME-set-your-own-master-key"
   # -- Salt used to encrypt credentials stored in the database. MUST be replaced before first use; it can NOT be rotated afterwards.
   saltKey: "sk-CHANGE-ME-set-your-own-salt-key"
-  # -- LiteLLM proxy config.yaml content, rendered into the litellm-config ConfigMap. Refer provider keys with os.environ/<VAR> and supply them through additional env or an external secret.
-  config: |
-    model_list: []
-    general_settings:
-      master_key: os.environ/LITELLM_MASTER_KEY
-      database_url: os.environ/DATABASE_URL
