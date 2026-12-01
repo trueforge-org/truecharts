@@ -4,16 +4,10 @@ image:
   pullPolicy: IfNotPresent
   tag: v1.111.1@sha256:83ead050a8e93842f3468a6cad3c43a0abb267915cdc84a0db8354cfd42dfd7c
 
-# Upstream image runs as UID/GID 65532 (Chainguard wolfi non-root), so we follow
-# the image instead of the default 568. Deviation is required for the upstream
-# entrypoint to write its scratch paths.
+# Upstream entrypoint writes scratch dirs (HOME=/app/.cache, /var/lib/litellm) at startup
 securityContext:
   container:
-    runAsUser: 65532
-    runAsGroup: 65532
-  pod:
-    fsGroup: 65532
-    fsGroupChangePolicy: OnRootMismatch
+    readOnlyRootFilesystem: false
 
 service:
   main:
@@ -30,7 +24,6 @@ workload:
           env:
             CONFIG_FILE_PATH: /app/config/config.yaml
             STORE_MODEL_IN_DB: "True"
-            # -- Fixed scratch dir for prometheus multiprocess files (inside the /tmp emptyDir)
             PROMETHEUS_MULTIPROC_DIR: /tmp/prometheus
             LITELLM_MASTER_KEY:
               secretKeyRef:
@@ -65,22 +58,6 @@ persistence:
     type: configmap
     objectName: litellm-config
     mountPath: /app/config
-  tmp:
-    enabled: true
-    type: emptyDir
-    mountPath: /tmp
-  cache:
-    enabled: true
-    type: emptyDir
-    mountPath: /app/.cache
-  varlib:
-    enabled: true
-    type: emptyDir
-    mountPath: /var/lib/litellm
-  varrun:
-    enabled: true
-    type: emptyDir
-    mountPath: /var/run/litellm
 
 configmap:
   litellm-config:
@@ -92,6 +69,13 @@ configmap:
         general_settings:
           master_key: os.environ/LITELLM_MASTER_KEY
           database_url: os.environ/DATABASE_URL
+
+secret:
+  litellm-secrets:
+    enabled: true
+    data:
+      LITELLM_MASTER_KEY: "{{ .Values.litellm.masterKey }}"
+      LITELLM_SALT_KEY: "{{ .Values.litellm.saltKey }}"
 
 dependencies:
   postgresql:
