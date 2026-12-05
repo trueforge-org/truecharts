@@ -1,0 +1,91 @@
+# yaml-language-server: $schema=./values.schema.json
+image:
+  repository: ghcr.io/berriai/litellm
+  pullPolicy: IfNotPresent
+  tag: v1.111.1@sha256:83ead050a8e93842f3468a6cad3c43a0abb267915cdc84a0db8354cfd42dfd7c
+
+# Upstream entrypoint writes scratch dirs (HOME=/app/.cache, /var/lib/litellm) at startup
+securityContext:
+  container:
+    readOnlyRootFilesystem: false
+
+service:
+  main:
+    ports:
+      main:
+        protocol: http
+        port: 4000
+
+workload:
+  main:
+    podSpec:
+      containers:
+        main:
+          env:
+            CONFIG_FILE_PATH: /app/config/config.yaml
+            STORE_MODEL_IN_DB: "True"
+            PROMETHEUS_MULTIPROC_DIR: /tmp/prometheus
+            LITELLM_MASTER_KEY:
+              secretKeyRef:
+                name: litellm-secrets
+                key: LITELLM_MASTER_KEY
+            LITELLM_SALT_KEY:
+              secretKeyRef:
+                name: litellm-secrets
+                key: LITELLM_SALT_KEY
+            DATABASE_URL:
+              secretKeyRef:
+                expandObjectName: false
+                name: '{{ printf "%s-%s" .Release.Name "postgresqlcreds" }}'
+                key: url
+          probes:
+            liveness:
+              enabled: true
+              type: http
+              path: /health/liveliness
+            readiness:
+              enabled: true
+              type: http
+              path: /health/readiness
+            startup:
+              enabled: true
+              type: http
+              path: /health/liveliness
+
+persistence:
+  config:
+    enabled: true
+    type: configmap
+    objectName: litellm-config
+    mountPath: /app/config
+
+configmap:
+  litellm-config:
+    enabled: true
+    data:
+      # Override this block to add model_list entries; refer provider keys with os.environ/<VAR>
+      config.yaml: |
+        model_list: []
+        general_settings:
+          master_key: os.environ/LITELLM_MASTER_KEY
+          database_url: os.environ/DATABASE_URL
+
+secret:
+  litellm-secrets:
+    enabled: true
+    data:
+      LITELLM_MASTER_KEY: "{{ .Values.litellm.masterKey }}"
+      LITELLM_SALT_KEY: "{{ .Values.litellm.saltKey }}"
+
+dependencies:
+  postgresql:
+    enabled: true
+    depconfig:
+      postgresqlUsername: litellm
+      postgresqlDatabase: litellm
+
+litellm:
+  # -- Master key of the LiteLLM proxy, admin API and Admin UI login. MUST be replaced with your own sk- prefixed key.
+  masterKey: "sk-CHANGE-ME-set-your-own-master-key"
+  # -- Salt used to encrypt credentials stored in the database. MUST be replaced before first use; it can NOT be rotated afterwards.
+  saltKey: "sk-CHANGE-ME-set-your-own-salt-key"
