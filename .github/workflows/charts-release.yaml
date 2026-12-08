@@ -73,8 +73,8 @@ jobs:
             TAG="$(jq -r '.tag_name // empty' <<< "${RELEASES_JSON}")"
           fi
           [ -n "${TAG}" ] && [ "${TAG}" != "null" ] || {
-            echo "Failed to determine latest stable forgetool release tag, falling back to v4.1.1"
-            TAG="v4.1.1"
+            echo "Failed to determine latest stable forgetool release tag, falling back to v4.3.0"
+            TAG="v4.3.0"
           }
           VERSION="${TAG#v}"
           VERSION="${VERSION#forgetool-v}"
