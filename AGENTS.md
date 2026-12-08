@@ -129,6 +129,8 @@ pre-commit run --files <changed files>
 
 # Application chart (from the repository root)
 helm dependency build charts/stable/<chart>
+# Replace values.schema.json (a file $ref, which Helm cannot resolve) with the full common schema
+.github/scripts/embed_common_schema.sh charts/stable/<chart>
 helm lint --strict charts/stable/<chart>
 helm template test charts/stable/<chart> >/dev/null
 
@@ -140,7 +142,7 @@ result_file=/tmp/lint_result.txt .github/scripts/tc-lint.sh '["charts/stable/<ch
 ./run_common_tests.sh
 ```
 
-Afterwards, remove generated dependency artifacts: `rm -rf charts/*/<chart>/charts charts/*/<chart>/Chart.lock`.
+Afterwards, remove generated dependency artifacts and undo the embedded schema: `rm -rf charts/*/<chart>/charts charts/*/<chart>/Chart.lock && git checkout -- charts/*/<chart>/values.schema.json`.
 
 ## Style
 

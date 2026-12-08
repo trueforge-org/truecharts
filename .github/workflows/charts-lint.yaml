@@ -60,7 +60,7 @@ jobs:
       - name: Install ./forgetool
         shell: bash
         run: |
-          VERSION="3.0.2"
+          VERSION="4.3.0"
           FILENAME="forgetool_${VERSION}_linux_amd64.tar.gz"
           URL="https://github.com/trueforge-org/forgetool/releases/download/v${VERSION}/${FILENAME}"
 
@@ -123,6 +123,12 @@ jobs:
         run: |
           CHANGED=$(echo '${{ steps.list-changed.outputs.CHANGED_CHARTS }}' | jq --raw-output '.[]')
           ./temp/forgetool charts deps ${CHANGED}
+
+      - name: Embed common schema
+        if: steps.list-changed.outputs.detected == 'true'
+        shell: bash
+        run: |
+          echo '${{ steps.list-changed.outputs.CHANGED_CHARTS }}' | jq --raw-output '.[]' | xargs ./.github/scripts/embed_common_schema.sh
 
       - name: Run Chart Linting
         continue-on-error: true

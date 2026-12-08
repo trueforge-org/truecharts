@@ -199,6 +199,14 @@ jobs:
         run: |
           ./.github/scripts/install_dependencies.sh "${{ matrix.chart }}"
 
+      - name: Embed common schema
+        shell: bash
+        run: |
+          ./.github/scripts/embed_common_schema.sh "${{ matrix.chart }}"
+          if [ -d "${{ matrix.chart }}/test-chart" ]; then
+            ./.github/scripts/embed_common_schema.sh "${{ matrix.chart }}/test-chart"
+          fi
+
       - name: Run chart-testing (install)
         run: |
           if [ -d "${{ matrix.chart }}/test-chart" ]; then
@@ -282,6 +290,14 @@ jobs:
         shell: bash
         run: |
           ./.github/scripts/install_dependencies.sh "${{ matrix.chart }}"
+
+      - name: Embed common schema
+        shell: bash
+        run: |
+          ./.github/scripts/embed_common_schema.sh "${{ matrix.chart }}"
+          if [ -d "${{ matrix.chart }}/test-chart" ]; then
+            ./.github/scripts/embed_common_schema.sh "${{ matrix.chart }}/test-chart"
+          fi
 
       - name: Run chart-testing (install)
         run: |
@@ -367,6 +383,14 @@ jobs:
         run: |
           ./.github/scripts/install_dependencies.sh "${{ matrix.chart }}"
 
+      - name: Embed common schema
+        shell: bash
+        run: |
+          ./.github/scripts/embed_common_schema.sh "${{ matrix.chart }}"
+          if [ -d "${{ matrix.chart }}/test-chart" ]; then
+            ./.github/scripts/embed_common_schema.sh "${{ matrix.chart }}/test-chart"
+          fi
+
       - name: Run chart-testing (install)
         run: |
           if [ -d "${{ matrix.chart }}/test-chart" ]; then
@@ -450,6 +474,14 @@ jobs:
         shell: bash
         run: |
           ./.github/scripts/install_dependencies.sh "${{ matrix.chart }}"
+
+      - name: Embed common schema
+        shell: bash
+        run: |
+          ./.github/scripts/embed_common_schema.sh "${{ matrix.chart }}"
+          if [ -d "${{ matrix.chart }}/test-chart" ]; then
+            ./.github/scripts/embed_common_schema.sh "${{ matrix.chart }}/test-chart"
+          fi
 
       - name: Run chart-testing (install)
         run: |
@@ -536,6 +568,14 @@ jobs:
         run: |
           ./.github/scripts/install_dependencies.sh "${{ matrix.chart }}"
 
+      - name: Embed common schema
+        shell: bash
+        run: |
+          ./.github/scripts/embed_common_schema.sh "${{ matrix.chart }}"
+          if [ -d "${{ matrix.chart }}/test-chart" ]; then
+            ./.github/scripts/embed_common_schema.sh "${{ matrix.chart }}/test-chart"
+          fi
+
       - name: Run chart-testing (install)
         run: |
           if [ -d "${{ matrix.chart }}/test-chart" ]; then
@@ -619,6 +659,14 @@ jobs:
         shell: bash
         run: |
           ./.github/scripts/install_dependencies.sh "${{ matrix.chart }}"
+
+      - name: Embed common schema
+        shell: bash
+        run: |
+          ./.github/scripts/embed_common_schema.sh "${{ matrix.chart }}"
+          if [ -d "${{ matrix.chart }}/test-chart" ]; then
+            ./.github/scripts/embed_common_schema.sh "${{ matrix.chart }}/test-chart"
+          fi
 
       - name: Run chart-testing (install)
         run: |
