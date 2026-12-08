@@ -16,7 +16,7 @@ title: users
 
 ## `users`
 
-Additional users of the cluster, see the [valkey-operator docs](https://github.com/valkey-io/valkey-operator/blob/main/docs/valkeycluster.md#users). The `default` user always exists with the password of the credentials, an item named `default` overrides its settings.
+Additional users of the cluster, rendered in `spec.acl.users` of the ValkeyCluster (`spec.users` is rejected by valkey-operator 0.10), see the [valkey-operator docs](https://github.com/valkey-io/valkey-operator/blob/main/docs/valkeycluster.md#users). The `default` user always exists with the password of the credentials, an item named `default` overrides its settings.
 
 | Field | Value |
 | --- | --- |
@@ -60,7 +60,7 @@ Name of the user. Can not start with `_`.
 
 ## `[].enabled`
 
-Whether the user can authenticate. Users are enabled when unset.
+Whether the user can authenticate. Users are enabled when unset. Rendered as `state: Disabled` in `spec.acl.users` of the ValkeyCluster.
 
 | Field | Value |
 | --- | --- |
@@ -88,7 +88,7 @@ Secret with the passwords of the user.
 
 ## `[].passwordSecret.name`
 
-Name of the Secret with the passwords. Defaults to the users Secret of the cluster.
+Name of the Secret with the passwords. Required for an enabled user that authenticates with passwords from a Secret.
 
 | Field | Value |
 | --- | --- |
@@ -116,7 +116,7 @@ Keys of the Secret with the passwords, several keys allow rotation. Defaults to 
 
 ## `[].nopass`
 
-Whether the user can authenticate without a password.
+Whether the user can authenticate without a password. Rendered as `password.type: Any` in `spec.acl.users` of the ValkeyCluster.
 
 | Field | Value |
 | --- | --- |
@@ -130,7 +130,7 @@ Whether the user can authenticate without a password.
 
 ## `[].resetpass`
 
-Whether the ACL rules of the user are reset before the other settings are applied.
+Not applied: `spec.acl.users` of the valkey-operator has no equivalent, the key is ignored.
 
 | Field | Value |
 | --- | --- |

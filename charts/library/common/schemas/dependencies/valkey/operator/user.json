@@ -11,14 +11,14 @@
     },
     "enabled": {
       "type": "boolean",
-      "description": "Whether the user can authenticate. Users are enabled when unset."
+      "description": "Whether the user can authenticate. Users are enabled when unset. Rendered as `state: Disabled` in `spec.acl.users` of the ValkeyCluster."
     },
     "passwordSecret": {
       "type": "object",
       "properties": {
         "name": {
           "type": "string",
-          "description": "Name of the Secret with the passwords. Defaults to the users Secret of the cluster."
+          "description": "Name of the Secret with the passwords. Required for an enabled user that authenticates with passwords from a Secret."
         },
         "keys": {
           "type": "array",
@@ -33,11 +33,11 @@
     },
     "nopass": {
       "type": "boolean",
-      "description": "Whether the user can authenticate without a password."
+      "description": "Whether the user can authenticate without a password. Rendered as `password.type: Any` in `spec.acl.users` of the ValkeyCluster."
     },
     "resetpass": {
       "type": "boolean",
-      "description": "Whether the ACL rules of the user are reset before the other settings are applied."
+      "description": "Not applied: `spec.acl.users` of the valkey-operator has no equivalent, the key is ignored."
     },
     "commands": {
       "type": "object",

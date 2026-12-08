@@ -56,13 +56,13 @@ tests:
       path: kind
       value: ValkeyCluster
     equal:
-      path: spec.users[1].name
+      path: spec.acl.users[1].name
       value: app
   - documentSelector:
       path: kind
       value: ValkeyCluster
     equal:
-      path: spec.users[1].commands.deny
+      path: spec.acl.users[1].commands.deny
       value:
       - '@dangerous'
       - a-b_c
@@ -70,13 +70,23 @@ tests:
       path: kind
       value: ValkeyCluster
     equal:
-      path: spec.users[2].nopass
-      value: true
+      path: spec.acl.users[2].password.type
+      value: Any
+  - documentSelector:
+      path: kind
+      value: ValkeyCluster
+    notExists:
+      path: spec.users
+  - documentSelector:
+      path: kind
+      value: ValkeyCluster
+    notExists:
+      path: spec.replicas
   - documentSelector:
       path: kind
       value: ValkeyCluster
     equal:
-      path: spec.users[1].channels.patterns
+      path: spec.acl.users[1].channels.patterns
       value:
       - ch*
 - it: should render valkey operator imagePullSecrets, podMetadata and PodDisruptionBudget

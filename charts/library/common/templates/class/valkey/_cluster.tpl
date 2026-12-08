@@ -30,7 +30,8 @@ objectData:
   {{/* Spec */}}
   {{- $spec := dict "image" $objectData.image -}}
   {{- $_ := set $spec "shards" (int64 ($objectData.shards | default 1)) -}}
-  {{- $_ := set $spec "replicas" (int64 ($objectData.replicas | default 0)) -}}
+  {{/* spec.replicas is deprecated since valkey-operator 0.9 and rejected by 0.10, replicasPerShard has the same meaning */}}
+  {{- $_ := set $spec "replicasPerShard" (int64 ($objectData.replicas | default 0)) -}}
   {{- $_ := set $spec "workloadType" ($objectData.workloadType | default "StatefulSet") -}}
 
   {{/* Keys that are passed to the spec as they are */}}
@@ -200,7 +201,32 @@ objectData:
       {{- $users = mustAppend $users $user -}}
     {{- end -}}
   {{- end -}}
-  {{- $_ := set $spec "users" (concat (list $defaultUser) $users) }}
+
+  {{/* spec.users is deprecated since valkey-operator 0.9 and rejected by 0.10, the users are translated to spec.acl.users.
+       passwordSecret, enabled and nopass are renamed. resetpass has no equivalent in spec.acl.users and is not passed */}}
+  {{- $aclUsers := list -}}
+  {{- range $user := (concat (list $defaultUser) $users) -}}
+    {{- $aclUser := mustDeepCopy $user -}}
+    {{- range $key := (list "passwordSecret" "enabled" "nopass" "resetpass") -}}
+      {{- $_ := unset $aclUser $key -}}
+    {{- end -}}
+    {{- $password := dict -}}
+    {{- with $user.passwordSecret -}}
+      {{- $_ := set $password "secret" (mustDeepCopy .) -}}
+    {{- end -}}
+    {{- if $user.nopass -}}
+      {{- $_ := set $password "type" "Any" -}}
+      {{- $_ := unset $password "secret" -}}
+    {{- end -}}
+    {{- with $password -}}
+      {{- $_ := set $aclUser "password" . -}}
+    {{- end -}}
+    {{- if and (kindIs "bool" $user.enabled) (not $user.enabled) -}}
+      {{- $_ := set $aclUser "state" "Disabled" -}}
+    {{- end -}}
+    {{- $aclUsers = mustAppend $aclUsers $aclUser -}}
+  {{- end -}}
+  {{- $_ := set $spec "acl" (dict "users" $aclUsers) }}
 
 ---
 apiVersion: valkey.io/v1alpha1

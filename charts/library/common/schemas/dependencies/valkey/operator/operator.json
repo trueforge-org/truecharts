@@ -193,7 +193,7 @@
         "$ref": "user.json"
       },
       "default": [],
-      "description": "Additional users of the cluster, see the [valkey-operator docs](https://github.com/valkey-io/valkey-operator/blob/main/docs/valkeycluster.md#users). The `default` user always exists with the password of the credentials, an item named `default` overrides its settings."
+      "description": "Additional users of the cluster, rendered in `spec.acl.users` of the ValkeyCluster (`spec.users` is rejected by valkey-operator 0.10), see the [valkey-operator docs](https://github.com/valkey-io/valkey-operator/blob/main/docs/valkeycluster.md#users). The `default` user always exists with the password of the credentials, an item named `default` overrides its settings."
     },
     "labels": {
       "allOf": [

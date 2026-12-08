@@ -433,7 +433,7 @@ How the nodes announce themselves. The operator uses `IP` when unset, `Hostname`
 
 ## `users`
 
-Additional users of the cluster, see the [valkey-operator docs](https://github.com/valkey-io/valkey-operator/blob/main/docs/valkeycluster.md#users). The `default` user always exists with the password of the credentials, an item named `default` overrides its settings.
+Additional users of the cluster, rendered in `spec.acl.users` of the ValkeyCluster (`spec.users` is rejected by valkey-operator 0.10), see the [valkey-operator docs](https://github.com/valkey-io/valkey-operator/blob/main/docs/valkeycluster.md#users). The `default` user always exists with the password of the credentials, an item named `default` overrides its settings.
 
 See [users](/truecharts-common/dependencies/valkey/operator/users) for all keys of this object.
 

@@ -2280,7 +2280,7 @@ dependencies:
         discovery:
           # -- How the nodes announce themselves [IP|Hostname], Hostname requires [workloadType: StatefulSet]
           preferredEndpointType: ""
-      # -- Additional users of the cluster, see the valkey-operator docs. The [default] user is always managed, an item named [default] overrides its settings
+      # -- Additional users of the cluster, rendered in [spec.acl.users] of the ValkeyCluster, see the valkey-operator docs. The [default] user is always managed, an item named [default] overrides its settings
       users: []
       # -- Labels of the ValkeyCluster
       labels: {}

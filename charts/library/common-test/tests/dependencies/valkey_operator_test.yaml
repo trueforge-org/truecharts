@@ -107,7 +107,7 @@ tests:
           value: 1
       - documentSelector: *clusterDoc
         equal:
-          path: spec.replicas
+          path: spec.replicasPerShard
           value: 0
       - documentSelector: *clusterDoc
         equal:
@@ -205,17 +205,18 @@ tests:
           path: kind
           value: ValkeyCluster
         equal:
-          path: spec.users
+          path: spec.acl.users
           value:
             - name: default
-              passwordSecret:
-                name: test-release-name-valkeycreds
-                keys:
-                  - valkey-password
+              password:
+                secret:
+                  name: test-release-name-valkeycreds
+                  keys:
+                    - valkey-password
               permissions: +@all ~* &*
       - documentSelector: *clusterDoc
         notMatchRegex:
-          path: spec.users[0].permissions
+          path: spec.acl.users[0].permissions
           pattern: not-in-the-cluster
       - documentSelector:
           path: metadata.name
@@ -417,7 +418,7 @@ tests:
           value: 3
       - documentSelector: *clusterDoc
         equal:
-          path: spec.replicas
+          path: spec.replicasPerShard
           value: 2
       - documentSelector: *clusterDoc
         equal:
@@ -585,19 +586,21 @@ tests:
           path: kind
           value: ValkeyCluster
         equal:
-          path: spec.users
+          path: spec.acl.users
           value:
             - name: default
-              passwordSecret:
-                name: test-release-name-valkeycreds
-                keys:
-                  - valkey-password
+              password:
+                secret:
+                  name: test-release-name-valkeycreds
+                  keys:
+                    - valkey-password
               permissions: +@all ~* &*
             - name: alice
-              passwordSecret:
-                name: alice-secret
-                keys:
-                  - alicepw
+              password:
+                secret:
+                  name: alice-secret
+                  keys:
+                    - alicepw
               commands:
                 allow:
                   - "@read"
@@ -620,13 +623,14 @@ tests:
           path: kind
           value: ValkeyCluster
         equal:
-          path: spec.users
+          path: spec.acl.users
           value:
             - name: default
-              passwordSecret:
-                name: test-release-name-valkeycreds
-                keys:
-                  - valkey-password
+              password:
+                secret:
+                  name: test-release-name-valkeycreds
+                  keys:
+                    - valkey-password
               permissions: +@all -@dangerous ~* &*
 
   - it: should allow a StatefulSet name that just fits
