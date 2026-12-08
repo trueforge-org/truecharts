@@ -64,6 +64,11 @@ for chart in "$@"; do
     echo "Skipping $chart: no common dependency"
     continue
   fi
+  # Only released versions, so not a range or file:// dependency like common-test has
+  if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+    echo "Skipping $chart: common version '$version' is not a released version"
+    continue
+  fi
 
   schema="$(schema_for_version "$version")"
   tmp="$(mktemp "$chart/.values.schema.json.XXXXXX")"
