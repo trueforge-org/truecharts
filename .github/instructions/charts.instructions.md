@@ -64,6 +64,7 @@ Run from the repository root, using the latest Helm 4 (see `AGENTS.md` → Toolc
 chart=charts/stable/<chart>
 
 helm dependency build "$chart"      # retry if oci.trueforge.org returns "unexpected EOF"
+.github/scripts/embed_common_schema.sh "$chart"   # replaces values.schema.json with the full common schema, do not commit it
 helm lint --strict "$chart"
 helm template test "$chart" >/dev/null
 for f in "$chart"/ci/*values.yaml; do [ -f "$f" ] && helm template test "$chart" -f "$f" >/dev/null; done
@@ -80,6 +81,7 @@ python3 charts/library/common/test_schema.py --stable-dir "$tmp" --common-test-c
 rm -rf "$tmp"
 
 rm -rf "$chart/charts" "$chart/Chart.lock"   # never commit these
+git checkout -- "$chart/values.schema.json"      # undo the embedded schema
 ```
 
 `tc-lint.sh` needs `helm`, `yamllint`, `yamale`, GNU `parallel` and `jq`. When a key is valid for `common` but fails the schema check, the schema needs fixing in `charts/library/common`; mention it rather than removing the key.

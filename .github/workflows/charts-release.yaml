@@ -169,6 +169,13 @@ jobs:
         shell: bash
         run: echo ${{ secrets.QUAY_SECRET }} | helm registry login -u ${{ secrets.QUAY_USER }} --password-stdin quay.io
 
+      # The charts only reference the schema of common by file path in the repository.
+      # Replace it with the full schema of the common version of each chart before packaging.
+      - name: Embed common schema in charts
+        shell: bash
+        run: |
+          ./.github/scripts/embed_common_schema.sh charts/stable/* charts/incubator/*
+
       - name: Release Charts
         shell: bash
         if: github.event_name == 'push'
@@ -225,7 +232,7 @@ jobs:
           mkdir -p ./website/truecharts/public/schemas/common
           cp "$schema" "./website/truecharts/public/schemas/common/${version}.schema.json"
 
-          # The $ref in the template must stay the same as in the values.schema.json of the charts
+          # The HelmRelease schema is used remotely, so it keeps the URL of the published common schema
           mkdir -p ./website/truecharts/public/schemas/helm-release
           sed "s/__COMMON_VERSION__/${version}/g" "$template" \
             > "./website/truecharts/public/schemas/helm-release/${version}.schema.json"

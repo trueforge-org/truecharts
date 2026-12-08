@@ -124,6 +124,12 @@ jobs:
           CHANGED=$(echo '${{ steps.list-changed.outputs.CHANGED_CHARTS }}' | jq --raw-output '.[]')
           ./temp/forgetool charts deps ${CHANGED}
 
+      - name: Embed common schema
+        if: steps.list-changed.outputs.detected == 'true'
+        shell: bash
+        run: |
+          echo '${{ steps.list-changed.outputs.CHANGED_CHARTS }}' | jq --raw-output '.[]' | xargs ./.github/scripts/embed_common_schema.sh
+
       - name: Run Chart Linting
         continue-on-error: true
         id: lint

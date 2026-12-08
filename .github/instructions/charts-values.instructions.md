@@ -12,7 +12,7 @@ description: "Rules for application chart values.yaml and ci values: common sche
 
 These rules apply to `values.yaml` and `ci/*-values.yaml` of application charts. They add to [`charts.instructions.md`](charts.instructions.md) and [`AGENTS.md`](../../AGENTS.md).
 
-- Keep the first line exactly: `# yaml-language-server: $schema=./values.schema.json`. The chart's `values.schema.json` is not committed, and is not added on release or while linting. To use it in your editor, copy `charts/library/common/values.schema.json` to the chart and do not commit it.
+- Keep the first line exactly: `# yaml-language-server: $schema=./values.schema.json`. The chart's committed `values.schema.json` only has a file `$ref` to `../../library/common/values.schema.json` (Helm does not allow URLs). CI and the release replace it with the full `common` schema for the `common` version in `Chart.yaml`, with `.github/scripts/embed_common_schema.sh`. Run that script on the chart before a local `helm lint` or `helm template`, and never commit the result (restore it with `git checkout -- <chart>/values.schema.json`).
 - Every key must be valid for the `common` values schema (`charts/library/common/values.schema.json`). CI validates every chart's `values.yaml` against it.
 - Only set values that differ from the `common` defaults in `charts/library/common/values.yaml`. Do not copy defaults.
 - Images: `image: { repository, pullPolicy: IfNotPresent, tag: <version>@sha256:<digest> }`. Put extra images in `<name>Image` keys (e.g. `postgresImage`) and select them in containers with `imageSelector: <name>Image`.
