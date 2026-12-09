@@ -68,10 +68,11 @@ with the settings of the user and of the integration in it.
           "port" (regexReplaceAll $hostRegex $host "${6}" | int) -}}
 
     {{- $path := "/api/authz/ext-authz/" -}}
-    {{- $requestHeaders := list "accept" "sec-fetch-mode" "sec-fetch-dest" "x-requested-with" "cookie" "authorization" "proxy-authorization" "x-forwarded-proto" -}}
+    {{/* Envoy only sends the listed headers, without x-forwarded-for the auth server sees Envoy instead of the client */}}
+    {{- $requestHeaders := list "accept" "sec-fetch-mode" "sec-fetch-dest" "x-requested-with" "cookie" "authorization" "proxy-authorization" "x-forwarded-proto" "x-forwarded-for" -}}
     {{- if eq $envoy.auth.type "authentik" -}}
       {{- $path = "/outpost.goauthentik.io/auth/envoy" -}}
-      {{- $requestHeaders = list "cookie" "authorization" "x-forwarded-proto" -}}
+      {{- $requestHeaders = list "cookie" "authorization" "x-forwarded-proto" "x-forwarded-for" -}}
     {{- end -}}
     {{- $headers := (include "tc.v1.common.lib.route.integration.authHeaders" (dict "auth" $envoy.auth) | fromYaml).headers -}}
     {{- $_ := set $securityPolicy "extAuth" (dict

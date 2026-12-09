@@ -79,6 +79,7 @@ tests:
               - authorization
               - proxy-authorization
               - x-forwarded-proto
+              - x-forwarded-for
             http:
               backendRefs:
                 - name: authelia
@@ -116,6 +117,14 @@ tests:
         equal:
           path: spec.extAuth.http.path
           value: /outpost.goauthentik.io/auth/envoy
+      - documentSelector: *sp
+        equal:
+          path: spec.extAuth.headersToExtAuth
+          value:
+            - cookie
+            - authorization
+            - x-forwarded-proto
+            - x-forwarded-for
       - documentSelector: *sp
         contains:
           path: spec.extAuth.http.headersToBackend
