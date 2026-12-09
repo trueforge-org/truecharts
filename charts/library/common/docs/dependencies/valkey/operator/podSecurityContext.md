@@ -16,7 +16,7 @@ title: podSecurityContext
 
 ## `podSecurityContext`
 
-Overrides of the security context of the pods. Defaults to the `securityContext` of the chart (`runAsUser`, `runAsGroup`, `fsGroup`).
+Overrides of the security context of the pods. Defaults to the `securityContext` of the chart (`runAsUser`, `runAsGroup`, `fsGroup`). `supplementalGroups` defaults to `[102]`, the valkey group of `valkeyImage`, which keeps `/etc/valkey` for that group only while the operator mounts the system passwords below it.
 
 | Field | Value |
 | --- | --- |
@@ -24,7 +24,7 @@ Overrides of the security context of the pods. Defaults to the `securityContext`
 | Type | `map` |
 | Required | ❌ |
 | Helm `tpl` | ❌ |
-| Default | `{}` |
+| Default | `{"supplementalGroups": [102]}` |
 
 ---
 

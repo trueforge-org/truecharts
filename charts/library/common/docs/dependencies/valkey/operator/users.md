@@ -74,13 +74,13 @@ Whether the user can authenticate. Users are enabled when unset. Rendered as `st
 
 ## `[].passwordSecret`
 
-Secret with the passwords of the user.
+Secret with the passwords of the user. Required with a `name` for an enabled user that does not set `nopass`, as valkey-operator 0.10 has no default Secret for the users anymore. The `default` user always uses the credentials of the dependency.
 
 | Field | Value |
 | --- | --- |
 | Key | `dependencies.valkey.operator.users[].passwordSecret` |
 | Type | `map` |
-| Required | ❌ |
+| Required | ✅ |
 | Helm `tpl` | ❌ |
 | Default | unset |
 

@@ -136,6 +136,8 @@ tests:
             runAsGroup: 568
             fsGroup: 568
             fsGroupChangePolicy: OnRootMismatch
+            supplementalGroups:
+              - 102
             seccompProfile:
               type: RuntimeDefault
       - documentSelector: *clusterDoc
@@ -817,6 +819,59 @@ tests:
       - failedTemplate:
           errorMessage: "Valkey Operator - Expected the names of [users] to be unique, but [alice] is defined more than once"
 
+  - it: should fail with an enabled user without a password secret
+    template: common.yaml
+    set:
+      dependencies:
+        valkey:
+          depconfig:
+            password: test-password
+          enabled: true
+          mode: operator
+          operator:
+            users:
+              - name: alice
+                permissions: "+@read ~*"
+    asserts:
+      - failedTemplate:
+          errorMessage: "Valkey Operator - Expected [passwordSecret.name] for the enabled user [alice], or [nopass] set to [true]"
+
+  - it: should allow a disabled user or a nopass user without a password secret
+    template: common.yaml
+    set:
+      dependencies:
+        valkey:
+          depconfig:
+            password: test-password
+          enabled: true
+          mode: operator
+          operator:
+            users:
+              - name: alice
+                enabled: false
+              - name: bob
+                nopass: true
+                permissions: "+ping"
+    asserts:
+      - documentSelector:
+          path: kind
+          value: ValkeyCluster
+        equal:
+          path: spec.acl.users[1]
+          value:
+            name: alice
+            state: Disabled
+      - documentSelector:
+          path: kind
+          value: ValkeyCluster
+        equal:
+          path: spec.acl.users[2]
+          value:
+            name: bob
+            password:
+              type: Any
+            permissions: "+ping"
+
   - it: should fail when the name of the StatefulSets is too long
     template: common.yaml
     release:
@@ -982,6 +1037,34 @@ tests:
         equal:
           path: spec.podSecurityContext.fsGroup
           value: 2002
+
+  - it: should let the supplemental groups of the pods be replaced
+    template: common.yaml
+    set:
+      dependencies:
+        valkey:
+          depconfig:
+            password: test-password
+          enabled: true
+          mode: operator
+          operator:
+            podSecurityContext:
+              supplementalGroups:
+                - 3000
+    asserts:
+      - documentSelector:
+          path: kind
+          value: ValkeyCluster
+        equal:
+          path: spec.podSecurityContext.supplementalGroups
+          value:
+            - 3000
+      - documentSelector:
+          path: kind
+          value: ValkeyCluster
+        equal:
+          path: spec.podSecurityContext.runAsUser
+          value: 568
 
   - it: should use the global pvcRetain fallback when retain is not set
     template: common.yaml
