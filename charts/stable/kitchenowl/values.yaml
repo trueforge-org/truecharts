@@ -2,7 +2,7 @@
 image:
   repository: docker.io/tombursch/kitchenowl-web
   pullPolicy: IfNotPresent
-  tag: v0.8.1@sha256:a2093eb32dfe501d6d9ce068ee5645654b806772a76138ab51b20c213bddf63a
+  tag: v0.9.1@sha256:0c81d8aae098deb3267b8af7d6b066ab1c22f47780755a2684cacb33925c314d
 backendImage:
   repository: docker.io/tombursch/kitchenowl
   pullPolicy: IfNotPresent
@@ -22,7 +22,8 @@ service:
         # Target frontend container
         targetSelector: frontend
         protocol: http
-        targetPort: 80
+        # kitchenowl-web listens on 8080 since v0.9.0
+        targetPort: 8080
         port: 10246
   backend:
     enabled: true
