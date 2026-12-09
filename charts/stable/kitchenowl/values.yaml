@@ -22,7 +22,8 @@ service:
         # Target frontend container
         targetSelector: frontend
         protocol: http
-        targetPort: 80
+        # kitchenowl-web listens on 8080 since v0.9.0
+        targetPort: 8080
         port: 10246
   backend:
     enabled: true
