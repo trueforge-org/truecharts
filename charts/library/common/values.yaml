@@ -1188,6 +1188,8 @@ route:
           internalHost: ""
           # Optional: override default response headers
           responseHeaders: []
+          # -- Send x-forwarded-for to the auth provider. Only when the gateway overwrites it, Envoy appends to a client value
+          forwardClientIP: false
         # Only for HTTPRoute. Buffers HTML responses, see the Route docs.
         themePark:
           enabled: false

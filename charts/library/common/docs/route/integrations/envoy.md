@@ -113,6 +113,20 @@ Override the default response headers passed on to the app.
 
 ---
 
+## `auth.forwardClientIP`
+
+Send `x-forwarded-for` to the auth provider, so it sees the client instead of Envoy. Only enable it when the gateway overwrites the header: Envoy appends to a value sent by the client, and Authelia uses the first entry, so a client could pick its own IP. Remove the header on the gateway, for example with a `ClientTrafficPolicy` with `headers.earlyRequestHeaders.remove: [X-Forwarded-For]`, or put it behind a load balancer that overwrites it.
+
+| Field | Value |
+| --- | --- |
+| Key | `route.$name.integrations.envoy.auth.forwardClientIP` |
+| Type | `bool` |
+| Required | ❌ |
+| Helm `tpl` | ❌ |
+| Default | `false` |
+
+---
+
 ## `themePark`
 
 `css` URL added to HTML responses with Lua. Only for `HTTPRoute`.
