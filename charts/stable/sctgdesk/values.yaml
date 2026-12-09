@@ -35,11 +35,18 @@ workload:
           enabled: true
           primary: false
           imageSelector: image
+          # Waits until hbbs has written the key pair (id_ed25519) to the shared data volume, the
+          # working directory: without it, hbbr would generate a different one on the first start
           command:
-            - hbbr
+            - /bin/sh
+            - -c
+            - until [ -s id_ed25519 ]; do sleep 1; done; exec hbbr
           env:
             # Serves GET /livez and /readyz for the probes
             HEALTH_PORT: "21120"
+            # Relay key: only clients with the server key may use the relay. "_" loads the
+            # key pair of hbbs; an empty key turns the check off
+            KEY: "_"
           probes:
             liveness:
               enabled: true
