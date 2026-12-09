@@ -85,6 +85,12 @@
       {{/* Create the Cluster object */}}
       {{- include "tc.v1.common.class.cnpg.cluster" (dict "rootCtx" $ "objectData" $objectData) -}}
 
+      {{/* Common manages the PodMonitor of the cluster, the one of the operator is deprecated */}}
+      {{- if and (kindIs "map" $objectData.monitoring) $objectData.monitoring.enablePodMonitor -}}
+        {{- $clusterMetrics := include "tc.v1.common.lib.cnpg.metrics.cluster" (dict "clusterName" $objectData.clusterName) | fromYaml -}}
+        {{- include "tc.v1.common.lib.cnpg.metrics.add" (dict "rootCtx" $ "name" (printf "cnpg-%s" $objectData.shortName) "metrics" $clusterMetrics) -}}
+      {{- end -}}
+
       {{/* TODO: Create configmaps for cluster.monitoring.customQueries */}}
 
       {{/* Handle the credentials secret, the connection urls are injected by the postgresql dependency */}}

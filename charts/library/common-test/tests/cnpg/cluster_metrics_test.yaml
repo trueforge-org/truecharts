@@ -1,0 +1,131 @@
+suite: cnpg cluster and pooler metrics test
+templates:
+  - common.yaml
+release:
+  name: test-release-name
+  namespace: test-release-namespace
+tests:
+  - it: should render a PodMonitor for the cluster instead of the operator one
+    set:
+      dependencies:
+        postgresql:
+          enabled: true
+          depconfig:
+            password: test-password
+          operator:
+            monitoring:
+              enablePodMonitor: true
+    asserts:
+      - documentSelector:
+          path: kind
+          value: Cluster
+        equal:
+          path: spec.monitoring.enablePodMonitor
+          value: false
+      - documentSelector:
+          path: kind
+          value: PodMonitor
+        equal:
+          path: metadata.name
+          value: test-release-name-common-test-cnpg-main
+      - documentSelector:
+          path: kind
+          value: PodMonitor
+        equal:
+          path: spec.selector
+          value:
+            matchLabels:
+              cnpg.io/cluster: test-release-name-common-test-cnpg-main
+      - documentSelector:
+          path: kind
+          value: PodMonitor
+        equal:
+          path: spec.podMetricsEndpoints
+          value:
+            - port: metrics
+
+  - it: should not render a PodMonitor without monitoring
+    set:
+      dependencies:
+        postgresql:
+          enabled: true
+          depconfig:
+            password: test-password
+          operator:
+            pooler:
+              enabled: true
+              createRO: true
+    asserts:
+      - containsDocument:
+          kind: PodMonitor
+          apiVersion: monitoring.coreos.com/v1
+        not: true
+
+  - it: should render PodMonitors for the cluster and both poolers
+    set:
+      dependencies:
+        postgresql:
+          enabled: true
+          depconfig:
+            password: test-password
+          operator:
+            monitoring:
+              enablePodMonitor: true
+            pooler:
+              enabled: true
+              createRO: true
+    asserts:
+      - documentSelector:
+          path: spec.selector.matchLabels["cnpg.io/cluster"]
+          value: test-release-name-common-test-cnpg-main
+        equal:
+          path: metadata.name
+          value: test-release-name-common-test-cnpg-main
+      - documentSelector:
+          path: spec.selector.matchLabels["cnpg.io/poolerName"]
+          value: test-release-name-common-test-cnpg-main-pooler-rw
+        equal:
+          path: metadata.name
+          value: test-release-name-common-test-cnpg-main-rw
+      - documentSelector:
+          path: spec.selector.matchLabels["cnpg.io/poolerName"]
+          value: test-release-name-common-test-cnpg-main-pooler-ro
+        equal:
+          path: metadata.name
+          value: test-release-name-common-test-cnpg-main-ro
+
+  - it: should keep the primary metrics of the chart when cnpg monitoring is enabled
+    set:
+      metrics:
+        main:
+          enabled: true
+          type: podmonitor
+          endpoints:
+            - port: main
+      workload:
+        my-workload:
+          enabled: true
+          primary: true
+          type: Deployment
+          podSpec: {}
+      dependencies:
+        postgresql:
+          enabled: true
+          depconfig:
+            password: test-password
+          operator:
+            monitoring:
+              enablePodMonitor: true
+    asserts:
+      - documentSelector:
+          path: spec.podMetricsEndpoints[0].port
+          value: main
+        equal:
+          path: metadata.name
+          value: test-release-name-common-test
+      - documentSelector:
+          path: spec.selector.matchLabels["cnpg.io/cluster"]
+          value: test-release-name-common-test-cnpg-main
+        equal:
+          path: metadata.name
+          value: test-release-name-common-test-cnpg-main

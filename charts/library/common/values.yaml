@@ -1880,8 +1880,11 @@ dependencies:
         # Number of instances
         instances: 2
 
-        # set to true on single-node clusters to allow PVCs to be kept on instance restart
+        # set to true on single-node clusters, to disable the PDB (1 instance) or keep PVCs during node drains (2+ instances)
         singleNode: false
+
+        # Whether the operator creates PodDisruptionBudgets, unset uses the operator default
+        # enablePDB: true
 
         ## set to configure the skipEmptyWalArchiveCheck annotation
         # skipEmptyWalArchiveCheck: true

@@ -1,0 +1,120 @@
+suite: cnpg cluster node maintenance and pdb test
+templates:
+  - common.yaml
+release:
+  name: test-release-name
+  namespace: test-release-namespace
+tests:
+  - it: should render neither the window nor enablePDB by default
+    set:
+      dependencies:
+        postgresql:
+          enabled: true
+          depconfig:
+            password: test-password
+    asserts:
+      - documentSelector: &cluster
+          path: kind
+          value: Cluster
+        notExists:
+          path: spec.nodeMaintenanceWindow
+      - documentSelector: *cluster
+        notExists:
+          path: spec.enablePDB
+
+  - it: should disable the PDB on a single node with one instance
+    set:
+      dependencies:
+        postgresql:
+          enabled: true
+          depconfig:
+            password: test-password
+          operator:
+            cluster:
+              singleNode: true
+              instances: 1
+    asserts:
+      - documentSelector: *cluster
+        equal:
+          path: spec.enablePDB
+          value: false
+      - documentSelector: *cluster
+        notExists:
+          path: spec.nodeMaintenanceWindow
+
+  - it: should keep the window on a single node with several instances
+    set:
+      dependencies:
+        postgresql:
+          enabled: true
+          depconfig:
+            password: test-password
+          operator:
+            cluster:
+              singleNode: true
+    asserts:
+      - documentSelector: *cluster
+        equal:
+          path: spec.nodeMaintenanceWindow
+          value:
+            inProgress: true
+            reusePVC: true
+      - documentSelector: *cluster
+        notExists:
+          path: spec.enablePDB
+
+  - it: should render enablePDB when set
+    set:
+      dependencies:
+        postgresql:
+          enabled: true
+          depconfig:
+            password: test-password
+          operator:
+            cluster:
+              enablePDB: false
+    asserts:
+      - documentSelector: *cluster
+        equal:
+          path: spec.enablePDB
+          value: false
+      - documentSelector: *cluster
+        notExists:
+          path: spec.nodeMaintenanceWindow
+
+  - it: should let enablePDB override singleNode with one instance
+    set:
+      dependencies:
+        postgresql:
+          enabled: true
+          depconfig:
+            password: test-password
+          operator:
+            cluster:
+              singleNode: true
+              instances: 1
+              enablePDB: true
+    asserts:
+      - documentSelector: *cluster
+        equal:
+          path: spec.enablePDB
+          value: true
+
+  - it: should render a window that is set
+    set:
+      dependencies:
+        postgresql:
+          enabled: true
+          depconfig:
+            password: test-password
+          operator:
+            cluster:
+              nodeMaintenanceWindow:
+                inProgress: true
+    asserts:
+      - documentSelector: *cluster
+        equal:
+          path: spec.nodeMaintenanceWindow
+          value:
+            inProgress: true
+            reusePVC: true

@@ -1991,8 +1991,12 @@
     },
     "singleNode": {
      "type": "boolean",
-     "description": "Whether this is a single-node cluster. Setting this to `true` would allow PVCs to be kept on instance restart.",
+     "description": "Whether all instances run on a single node. With one instance it disables the PodDisruptionBudgets (`enablePDB: false`), so node drains are not blocked. With more instances it enables the node maintenance window, so drained instances reuse their PVCs.",
      "default": false
+    },
+    "enablePDB": {
+     "type": "boolean",
+     "description": "Whether the operator creates PodDisruptionBudgets for the cluster. Not rendered when unset, so the operator default (`true`) applies, unless `singleNode` with one instance sets it to `false`."
     },
     "primaryUpdateMethod": {
      "allOf": [
@@ -2082,7 +2086,7 @@
       }
      },
      "additionalProperties": false,
-     "description": "Node maintenance window of the CNPG cluster."
+     "description": "Node maintenance window of the CNPG cluster. Only rendered when set, or when `singleNode` is set with more than one instance. CNPG recommends `enablePDB` instead."
     },
     "resources": {
      "allOf": [
@@ -2577,7 +2581,7 @@
      "properties": {
       "enablePodMonitor": {
        "type": "boolean",
-       "description": "Create a PodMonitor for the cluster.",
+       "description": "Create a PodMonitor for the cluster, and for its poolers when the pooler is enabled. Common renders the PodMonitors (named `<fullname>-cnpg-main`, `<fullname>-cnpg-main-rw` and `<fullname>-cnpg-main-ro`), the deprecated PodMonitor of the operator is disabled.",
        "default": false
       },
       "disableDefaultQueries": {
