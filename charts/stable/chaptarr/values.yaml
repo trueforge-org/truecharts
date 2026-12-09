@@ -1,0 +1,47 @@
+# yaml-language-server: $schema=./values.schema.json
+image:
+  repository: chaptarr/chaptarr
+  pullPolicy: IfNotPresent
+  tag: 0.9.1001@sha256:125405b7841eb6a316f9273b9ca6a15ee1b6367677d56920b0bc11a11eecbdbf
+# The image's entrypoint starts as root and drops to PUID/PGID (568, set by common's fixedEnv)
+securityContext:
+  container:
+    readOnlyRootFilesystem: false
+    runAsUser: 0
+    runAsGroup: 0
+service:
+  main:
+    ports:
+      main:
+        port: 8789
+workload:
+  main:
+    podSpec:
+      containers:
+        main:
+          probes:
+            liveness:
+              enabled: true
+              type: http
+              path: /ping
+              httpHeaders:
+                Host: localhost
+            readiness:
+              enabled: true
+              type: http
+              path: /ping
+              httpHeaders:
+                Host: localhost
+            startup:
+              enabled: true
+              type: http
+              path: /ping
+              httpHeaders:
+                Host: localhost
+          env:
+            # DisabledForLocalAddresses | Enabled
+            CHAPTARR__AUTH__REQUIRED: Enabled
+persistence:
+  config:
+    enabled: true
+    mountPath: /config
