@@ -315,7 +315,7 @@ Name of the Secret.
 
 ## `podSecurityContext`
 
-Overrides of the security context of the pods. Defaults to the `securityContext` of the chart (`runAsUser`, `runAsGroup`, `fsGroup`).
+Overrides of the security context of the pods. Defaults to the `securityContext` of the chart (`runAsUser`, `runAsGroup`, `fsGroup`). `supplementalGroups` defaults to `[102]`, the valkey group of `valkeyImage`, which keeps `/etc/valkey` for that group only while the operator mounts the system passwords below it.
 
 See [podSecurityContext](/truecharts-common/dependencies/valkey/operator/podSecurityContext) for all keys of this object.
 
@@ -325,7 +325,7 @@ See [podSecurityContext](/truecharts-common/dependencies/valkey/operator/podSecu
 | Type | `map` |
 | Required | ❌ |
 | Helm `tpl` | ❌ |
-| Default | `{}` |
+| Default | `{"supplementalGroups": [102]}` |
 
 ---
 

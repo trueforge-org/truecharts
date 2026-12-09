@@ -3980,8 +3980,12 @@
        "$ref": "#/definitions/dependencies.valkey.operator.podSecurityContext"
       }
      ],
-     "default": {},
-     "description": "Overrides of the security context of the pods. Defaults to the `securityContext` of the chart (`runAsUser`, `runAsGroup`, `fsGroup`)."
+     "default": {
+      "supplementalGroups": [
+       102
+      ]
+     },
+     "description": "Overrides of the security context of the pods. Defaults to the `securityContext` of the chart (`runAsUser`, `runAsGroup`, `fsGroup`). `supplementalGroups` defaults to `[102]`, the valkey group of `valkeyImage`, which keeps `/etc/valkey` for that group only while the operator mounts the system passwords below it."
     },
     "serviceAccountName": {
      "type": "string",
@@ -5023,7 +5027,7 @@
       }
      },
      "additionalProperties": false,
-     "description": "Secret with the passwords of the user."
+     "description": "Secret with the passwords of the user. Required with a `name` for an enabled user that does not set `nopass`, as valkey-operator 0.10 has no default Secret for the users anymore. The `default` user always uses the credentials of the dependency."
     },
     "nopass": {
      "type": "boolean",
