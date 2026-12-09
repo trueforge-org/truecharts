@@ -74,8 +74,8 @@ secret:
   litellm-secrets:
     enabled: true
     data:
-      LITELLM_MASTER_KEY: "{{ .Values.litellm.masterKey }}"
-      LITELLM_SALT_KEY: "{{ .Values.litellm.saltKey }}"
+      LITELLM_MASTER_KEY: "sk-CHANGE-ME-set-your-own-master-key"
+      LITELLM_SALT_KEY: "sk-CHANGE-ME-set-your-own-salt-key"
 
 dependencies:
   postgresql:
@@ -83,9 +83,3 @@ dependencies:
     depconfig:
       postgresqlUsername: litellm
       postgresqlDatabase: litellm
-
-litellm:
-  # -- Master key of the LiteLLM proxy, admin API and Admin UI login. MUST be replaced with your own sk- prefixed key.
-  masterKey: "sk-CHANGE-ME-set-your-own-master-key"
-  # -- Salt used to encrypt credentials stored in the database. MUST be replaced before first use; it can NOT be rotated afterwards.
-  saltKey: "sk-CHANGE-ME-set-your-own-salt-key"
