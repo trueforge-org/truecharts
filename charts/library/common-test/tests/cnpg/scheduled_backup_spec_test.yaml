@@ -100,7 +100,8 @@ tests:
       - documentIndex: *cnpgDoc2
         equal:
           path: metadata.name
-          value: test-release-name-common-test-cnpg-main-sched-backup-daily-magic-value
+          # The full name has 70 characters, longer than the label CNPG sets on each Backup allows
+          value: test-release-name-common-test-cnpg-main-sched-backup-d-774cac7a
       - documentIndex: *cnpgDoc2
         equal:
           path: spec
