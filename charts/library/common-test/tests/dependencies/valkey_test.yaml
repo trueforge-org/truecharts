@@ -126,7 +126,7 @@ tests:
           value: StatefulSet
         equal:
           path: spec.template.spec.containers[0].image
-          value: oci.trueforge.org/containerforge/valkey:9.0.4@sha256:ae7fe6bf2d849a671056ceb99a6ba5ed183c2aaf00e0da70a0821d373b643ff8
+          value: oci.trueforge.org/containerforge/valkey:9.0.4@sha256:7c358fce35009fa5db66d5482205c8f1a688856864b48f1a0cb39284c62a9490
 
   - it: should use the placeholder password without a password
     set:
