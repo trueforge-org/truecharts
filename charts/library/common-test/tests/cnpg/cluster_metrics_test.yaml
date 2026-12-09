@@ -27,7 +27,7 @@ tests:
           value: PodMonitor
         equal:
           path: metadata.name
-          value: test-release-name-common-test-cnpg-main
+          value: test-release-name-common-test-cnpg-main-cluster
       - documentSelector:
           path: kind
           value: PodMonitor
@@ -36,6 +36,7 @@ tests:
           value:
             matchLabels:
               cnpg.io/cluster: test-release-name-common-test-cnpg-main
+              cnpg.io/podRole: instance
       - documentSelector:
           path: kind
           value: PodMonitor
@@ -80,7 +81,7 @@ tests:
           value: test-release-name-common-test-cnpg-main
         equal:
           path: metadata.name
-          value: test-release-name-common-test-cnpg-main
+          value: test-release-name-common-test-cnpg-main-cluster
       - documentSelector:
           path: spec.selector.matchLabels["cnpg.io/poolerName"]
           value: test-release-name-common-test-cnpg-main-pooler-rw
@@ -128,4 +129,49 @@ tests:
           value: test-release-name-common-test-cnpg-main
         equal:
           path: metadata.name
+          value: test-release-name-common-test-cnpg-main-cluster
+
+  - it: should render the PodMonitors in the namespace of the cnpg objects
+    set:
+      dependencies:
+        postgresql:
+          enabled: true
+          depconfig:
+            password: test-password
+          operator:
+            namespace: database
+            monitoring:
+              enablePodMonitor: true
+            pooler:
+              enabled: true
+    asserts:
+      - documentSelector:
+          path: spec.selector.matchLabels["cnpg.io/cluster"]
           value: test-release-name-common-test-cnpg-main
+        equal:
+          path: metadata.namespace
+          value: database
+      - documentSelector:
+          path: spec.selector.matchLabels["cnpg.io/poolerName"]
+          value: test-release-name-common-test-cnpg-main-pooler-rw
+        equal:
+          path: metadata.namespace
+          value: database
+
+  - it: should render the PodMonitors in the release namespace by default
+    set:
+      dependencies:
+        postgresql:
+          enabled: true
+          depconfig:
+            password: test-password
+          operator:
+            monitoring:
+              enablePodMonitor: true
+    asserts:
+      - documentSelector:
+          path: spec.selector.matchLabels["cnpg.io/cluster"]
+          value: test-release-name-common-test-cnpg-main
+        equal:
+          path: metadata.namespace
+          value: test-release-namespace
