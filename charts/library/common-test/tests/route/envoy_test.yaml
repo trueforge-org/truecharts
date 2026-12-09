@@ -79,7 +79,6 @@ tests:
               - authorization
               - proxy-authorization
               - x-forwarded-proto
-              - x-forwarded-for
             http:
               backendRefs:
                 - name: authelia
@@ -124,11 +123,63 @@ tests:
             - cookie
             - authorization
             - x-forwarded-proto
-            - x-forwarded-for
       - documentSelector: *sp
         contains:
           path: spec.extAuth.http.headersToBackend
           content: X-authentik-username
+
+  - it: should send x-forwarded-for to the auth provider when forwardClientIP is set
+    set:
+      service: *service
+      route:
+        main:
+          enabled: true
+          gateway: external
+          integrations:
+            envoy:
+              enabled: true
+              auth:
+                type: authelia
+                internalHost: authelia.authelia.svc.cluster.local:9091
+                forwardClientIP: true
+    asserts:
+      - documentSelector: *sp
+        equal:
+          path: spec.extAuth.headersToExtAuth
+          value:
+            - accept
+            - sec-fetch-mode
+            - sec-fetch-dest
+            - x-requested-with
+            - cookie
+            - authorization
+            - proxy-authorization
+            - x-forwarded-proto
+            - x-forwarded-for
+
+  - it: should send x-forwarded-for to authentik when forwardClientIP is set
+    set:
+      service: *service
+      route:
+        main:
+          enabled: true
+          gateway: external
+          integrations:
+            envoy:
+              enabled: true
+              auth:
+                type: authentik
+                internalHost: outpost:9000
+                forwardClientIP: true
+    asserts:
+      - documentSelector: *sp
+        equal:
+          path: spec.extAuth.headersToExtAuth
+          value:
+            - cookie
+            - authorization
+            - x-forwarded-proto
+            - x-forwarded-for
 
   - it: should not create a policy without settings for it
     set:

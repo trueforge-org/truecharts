@@ -68,11 +68,15 @@ with the settings of the user and of the integration in it.
           "port" (regexReplaceAll $hostRegex $host "${6}" | int) -}}
 
     {{- $path := "/api/authz/ext-authz/" -}}
-    {{/* Envoy only sends the listed headers, without x-forwarded-for the auth server sees Envoy instead of the client */}}
-    {{- $requestHeaders := list "accept" "sec-fetch-mode" "sec-fetch-dest" "x-requested-with" "cookie" "authorization" "proxy-authorization" "x-forwarded-proto" "x-forwarded-for" -}}
+    {{- $requestHeaders := list "accept" "sec-fetch-mode" "sec-fetch-dest" "x-requested-with" "cookie" "authorization" "proxy-authorization" "x-forwarded-proto" -}}
     {{- if eq $envoy.auth.type "authentik" -}}
       {{- $path = "/outpost.goauthentik.io/auth/envoy" -}}
-      {{- $requestHeaders = list "cookie" "authorization" "x-forwarded-proto" "x-forwarded-for" -}}
+      {{- $requestHeaders = list "cookie" "authorization" "x-forwarded-proto" -}}
+    {{- end -}}
+    {{/* Envoy only sends the listed headers, so without x-forwarded-for the auth server sees Envoy instead of the client.
+         Opt-in: Envoy appends to a value sent by the client and Authelia uses the first entry, so the gateway has to overwrite it */}}
+    {{- if $envoy.auth.forwardClientIP -}}
+      {{- $requestHeaders = mustAppend $requestHeaders "x-forwarded-for" -}}
     {{- end -}}
     {{- $headers := (include "tc.v1.common.lib.route.integration.authHeaders" (dict "auth" $envoy.auth) | fromYaml).headers -}}
     {{- $_ := set $securityPolicy "extAuth" (dict
