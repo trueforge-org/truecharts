@@ -30,7 +30,7 @@ Monitoring of the cluster.
 
 ## `enablePodMonitor`
 
-Create a PodMonitor for the cluster.
+Create a PodMonitor for the cluster, and for its poolers when the pooler is enabled. Common renders the PodMonitors (named `<fullname>-cnpg-main-cluster`, `<fullname>-cnpg-main-rw` and `<fullname>-cnpg-main-ro`, in the namespace of the CNPG objects), the deprecated PodMonitor of the operator is disabled.
 
 | Field | Value |
 | --- | --- |

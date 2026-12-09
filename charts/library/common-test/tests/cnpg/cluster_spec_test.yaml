@@ -43,9 +43,6 @@ tests:
             postgresGID: 26
             logLevel: info
             instances: 2
-            nodeMaintenanceWindow:
-              reusePVC: true
-              inProgress: false
             resources:
               limits:
                 cpu: 1500m
@@ -115,9 +112,6 @@ tests:
             primaryUpdateMethod: switchover
             logLevel: info
             instances: 2
-            nodeMaintenanceWindow:
-              reusePVC: true
-              inProgress: false
             resources:
               limits:
                 cpu: 1500m
@@ -849,7 +843,7 @@ tests:
         equal:
           path: spec.monitoring
           value:
-            enablePodMonitor: true
+            enablePodMonitor: false
             disableDefaultQueries: false
 
   - it: should pass with override monitoring
@@ -897,7 +891,7 @@ tests:
         equal:
           path: spec.monitoring
           value:
-            enablePodMonitor: true
+            enablePodMonitor: false
             disableDefaultQueries: true
             customQueriesConfigMap:
               - name: test-release-name-common-test-cnpg-main-test-query

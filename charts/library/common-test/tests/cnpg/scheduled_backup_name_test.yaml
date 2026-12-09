@@ -72,3 +72,54 @@ tests:
         equal:
           path: metadata.name
           value: test-release-name-common-test-cnpg-main-sched-backup-weekly
+
+  - it: should keep a name of 63 characters and shorten a longer one with a hash
+    set:
+      credentials:
+        test:
+          type: s3
+          url: http://some-url
+          bucket: some-bucket
+          encrKey: some-encr-key
+          accessKey: some-access-key
+          secretKey: some-secret-key
+      dependencies:
+        postgresql:
+          enabled: true
+          depconfig:
+            postgresqlUsername: test-user
+            postgresqlDatabase: test-db
+            password: test-password
+          operator:
+            backups:
+              enabled: true
+              target: primary
+              retentionPolicy: 10d
+              credentials: test
+              destinationPath: some-path
+              scheduledBackups:
+                # 63 characters with the prefix, kept as it is
+                - name: daily-back
+                  schedule: "0 0 * * *"
+                  backupOwnerReference: self
+                # 64 characters with the prefix, too long for the label CNPG puts on each Backup
+                - name: daily-backu
+                  schedule: "0 0 * * 0"
+                  backupOwnerReference: self
+    asserts:
+      - documentSelector:
+          path: metadata.name
+          value: test-release-name-common-test-cnpg-main-sched-backup-daily-back
+        isKind:
+          of: ScheduledBackup
+      - documentSelector:
+          path: metadata.name
+          value: test-release-name-common-test-cnpg-main-sched-backup-d-be4a3e54
+        isKind:
+          of: ScheduledBackup
+      - documentSelector:
+          path: metadata.name
+          value: test-release-name-common-test-cnpg-main-sched-backup-d-be4a3e54
+        equal:
+          path: spec.schedule
+          value: "0 0 * * 0"
