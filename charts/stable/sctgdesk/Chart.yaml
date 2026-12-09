@@ -1,0 +1,40 @@
+annotations:
+  artifacthub.io/links: |-
+    - name: support
+      url: https://discord.com/invite/tVsPTHWTtr
+  truecharts.org/train: stable
+  trueforge.org/category: security
+  trueforge.org/max_helm_version: "4.1"
+  trueforge.org/max_kubernetes_version: 1.35.0
+  trueforge.org/min_helm_version: "3.14"
+  trueforge.org/train: stable
+apiVersion: v2
+appVersion: 1.1.16
+dependencies:
+  - name: common
+    version: 32.8.5
+    repository: oci://oci.trueforge.org/truecharts
+    condition: ""
+    alias: ""
+    tags: []
+    import-values: []
+deprecated: false
+description: RustDesk rendezvous and relay server with API server and web console
+home: https://truecharts.org/charts/stable/sctgdesk
+icon: https://truecharts.org/img/hotlink-ok/chart-icons/sctgdesk.webp
+keywords:
+  - sctgdesk
+  - rustdesk
+  - remote-desktop
+kubeVersion: '>=1.33.0-0'
+maintainers:
+  - name: TrueCharts
+    email: info@truecharts.org
+    url: https://truecharts.org
+name: sctgdesk
+sources:
+  - https://github.com/sctg-development/sctgdesk-server
+  - https://github.com/trueforge-org/truecharts/tree/master/charts/stable/sctgdesk
+  - https://hub.docker.com/r/sctg/sctgdesk-server
+type: application
+version: 1.0.0
