@@ -23,7 +23,7 @@ CERT_MANAGER_CHART_VERSION="v1.19.3"
 # renovate: datasource=docker depName=ghcr.io/cloudnative-pg/charts/cloudnative-pg
 CLOUDNATIVE_PG_CHART_VERSION="0.29.2"
 # renovate: datasource=helm depName=valkey-operator repository=https://valkey.io/valkey-helm
-VALKEY_OPERATOR_CHART_VERSION="0.9.0"
+VALKEY_OPERATOR_CHART_VERSION="0.10.1"
 # renovate: datasource=docker depName=ghcr.io/home-operations/charts-mirror/metrics-server
 METRICS_SERVER_CHART_VERSION="3.14.0"
 # renovate: datasource=docker depName=oci.trueforge.org/truecharts/volsync

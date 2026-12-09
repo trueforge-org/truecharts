@@ -132,6 +132,14 @@ objectData: The [operator] settings of the valkey dependency.
       {{- end -}}
       {{- $names = mustAppend $names $user.name -}}
     {{- end -}}
+    {{/* valkey-operator 0.10 no longer falls back to the [<cluster>-users] Secret and rejects an enabled user without a password Secret.
+         The default user always gets the password of the credentials */}}
+    {{- range $user := $objectData.users -}}
+      {{- $enabled := or (not (kindIs "bool" $user.enabled)) $user.enabled -}}
+      {{- if and (ne $user.name "default") $enabled (not $user.nopass) (not ($user.passwordSecret | default dict).name) -}}
+        {{- fail (printf "%s - Expected [passwordSecret.name] for the enabled user [%s], or [nopass] set to [true]" $caller $user.name) -}}
+      {{- end -}}
+    {{- end -}}
   {{- end -}}
 {{- end -}}
 

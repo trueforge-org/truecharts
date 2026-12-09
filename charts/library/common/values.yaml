@@ -2268,7 +2268,10 @@ dependencies:
       # -- Names of the secrets used to pull the images
       imagePullSecrets: []
       # -- Overrides of the security context of the pods, defaults to the one of the chart
-      podSecurityContext: {}
+      podSecurityContext:
+        # -- [valkeyImage] keeps /etc/valkey for its valkey group (102) only, the operator mounts the system passwords below it
+        supplementalGroups:
+          - 102
       # -- Name of an existing ServiceAccount for the pods
       serviceAccountName: ""
       # -- Grace period of the pods in seconds, the operator calculates it when unset
