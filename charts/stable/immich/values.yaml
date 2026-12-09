@@ -117,8 +117,13 @@ workload:
           env:
             NODE_ENV: production
             IMMICH_PORT: "{{ .Values.service.machinelearning.ports.machinelearning.port }}"
-            MACHINE_LEARNING_CACHE_FOLDER: "{{ .Values.persistence.mlcache.targetSelector.machinelearning.machinelearning.mountPath }}"
+            MACHINE_LEARNING_CACHE_FOLDER: "{{ .Values.persistence.mlmodels.targetSelector.machinelearning.machinelearning.mountPath }}"
             TRANSFORMERS_CACHE: "{{ .Values.persistence.mlcache.targetSelector.machinelearning.machinelearning.mountPath }}"
+            # The image defaults these to /cache, move them to the mlcache volume
+            HF_HOME: "{{ .Values.persistence.mlcache.targetSelector.machinelearning.machinelearning.mountPath }}/hf-cache"
+            CUDA_CACHE_PATH: "{{ .Values.persistence.mlcache.targetSelector.machinelearning.machinelearning.mountPath }}/jit/cuda"
+            AMD_COMGR_CACHE_DIR: "{{ .Values.persistence.mlcache.targetSelector.machinelearning.machinelearning.mountPath }}/jit/comgr"
+            NEO_CACHE_DIR: "{{ .Values.persistence.mlcache.targetSelector.machinelearning.machinelearning.mountPath }}/jit/neo"
           probes:
             readiness:
               enabled: true
@@ -241,6 +246,13 @@ persistence:
       machinelearning:
         machinelearning:
           mountPath: /mlcache
+  # Downloaded machine-learning models, kept so they are not downloaded again on restart
+  mlmodels:
+    enabled: "{{ .Values.immich.enable_ml }}"
+    targetSelector:
+      machinelearning:
+        machinelearning:
+          mountPath: /mlmodels
   microcache:
     enabled: true
     type: emptyDir
