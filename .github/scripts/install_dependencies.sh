@@ -21,7 +21,7 @@ METALLB_CHART_VERSION="0.15.3"
 # renovate: datasource=docker depName=quay.io/jetstack/charts/cert-manager
 CERT_MANAGER_CHART_VERSION="v1.19.3"
 # renovate: datasource=docker depName=ghcr.io/cloudnative-pg/charts/cloudnative-pg
-CLOUDNATIVE_PG_CHART_VERSION="0.29.2"
+CLOUDNATIVE_PG_CHART_VERSION="0.30.0"
 # renovate: datasource=helm depName=valkey-operator repository=https://valkey.io/valkey-helm
 VALKEY_OPERATOR_CHART_VERSION="0.10.1"
 # renovate: datasource=docker depName=ghcr.io/home-operations/charts-mirror/metrics-server
