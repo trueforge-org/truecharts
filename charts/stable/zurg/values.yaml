@@ -1,8 +1,8 @@
 # yaml-language-server: $schema=./values.schema.json
 image:
-  repository: ghcr.io/geek-cookbook/zurg
+  repository: ghcr.io/debridmediamanager/zurg-public
   pullPolicy: IfNotPresent
-  tag: v0.9.3-hotfix.11@sha256:f3110e087387d0584700d43708121135f6b2880290711c682d9f817a0637a3f6
+  tag: v1.0.1@sha256:88838fef470a44f7093d0793ef5e967fec7716c228865324ffe31dfe0112801f
 
 service:
   main:
@@ -16,6 +16,12 @@ workload:
     podSpec:
       containers:
         main:
+          # The official image runs ./zurg from /app, which is read-only here; zurg writes
+          # logs/, dump/ and data/ into its working directory, so it runs from /config.
+          command:
+            - /bin/sh
+            - -c
+            - cd /config && exec /app/zurg -c /config/config.yml
           probes:
             liveness:
               type: tcp
@@ -38,7 +44,7 @@ persistence:
     mountPath: "/config"
   data:
     enabled: true
-    mountPath: "/app/data"
+    mountPath: "/config/data"
   config-file:
     enabled: true
     type: configmap
