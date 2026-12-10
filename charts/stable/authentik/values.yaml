@@ -33,6 +33,10 @@ authentik:
     # Optional, only set if you want to use it
     bootstrapToken: ""
   general:
+    # URL under which authentik is reachable (scheme and host only), e.g. https://auth.example.com
+    # Defaults to the URL derived from the ingress or service.
+    # Only applied on first start; change it later under System > Settings in authentik.
+    baseUrl: ""
     disableUpdateCheck: false
     disableStartupAnalytics: true
     allowUserChangeName: true

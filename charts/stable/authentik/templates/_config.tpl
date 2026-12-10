@@ -74,6 +74,7 @@ server-worker:
     {{- end }}
 
     {{/* General */}}
+    AUTHENTIK_WEB__BASE_URL: {{ .Values.authentik.general.baseUrl | default $host | quote }}
     AUTHENTIK_DISABLE_UPDATE_CHECK: {{ .Values.authentik.general.disableUpdateCheck | quote }}
     AUTHENTIK_DISABLE_STARTUP_ANALYTICS: {{ .Values.authentik.general.disableStartupAnalytics | quote }}
     AUTHENTIK_DEFAULT_USER_CHANGE_NAME: {{ .Values.authentik.general.allowUserChangeName | quote }}
