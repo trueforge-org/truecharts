@@ -16,12 +16,13 @@ workload:
     podSpec:
       containers:
         main:
-          # The official image runs ./zurg from /app, which is read-only here; zurg writes
+          # The official image runs ./zurg from /app, which is read-only here, and zurg writes
           # logs/, dump/ and data/ into its working directory, so it runs from /config.
+          # data/ links to the data volume, which keeps its /app/data mount.
           command:
             - /bin/sh
             - -c
-            - cd /config && exec /app/zurg -c /config/config.yml
+            - cd /config && { [ -e data ] || ln -s /app/data data; } && exec /app/zurg -c /config/config.yml
           probes:
             liveness:
               type: tcp
@@ -44,7 +45,7 @@ persistence:
     mountPath: "/config"
   data:
     enabled: true
-    mountPath: "/config/data"
+    mountPath: "/app/data"
   config-file:
     enabled: true
     type: configmap
