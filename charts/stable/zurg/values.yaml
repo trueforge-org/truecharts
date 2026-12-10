@@ -1,8 +1,8 @@
 # yaml-language-server: $schema=./values.schema.json
 image:
-  repository: ghcr.io/geek-cookbook/zurg
+  repository: ghcr.io/debridmediamanager/zurg-public
   pullPolicy: IfNotPresent
-  tag: v0.9.3-hotfix.11@sha256:f3110e087387d0584700d43708121135f6b2880290711c682d9f817a0637a3f6
+  tag: v1.0.1@sha256:88838fef470a44f7093d0793ef5e967fec7716c228865324ffe31dfe0112801f
 
 service:
   main:
@@ -33,17 +33,24 @@ zurg:
   token: YOURTOKEN
 
 persistence:
-  config:
-    enabled: true
-    mountPath: "/config"
   data:
     enabled: true
     mountPath: "/app/data"
+  dump:
+    enabled: true
+    mountPath: "/app/dump"
+  strm:
+    enabled: true
+    mountPath: "/app/strm"
+  logs:
+    enabled: true
+    type: emptyDir
+    mountPath: "/app/logs"
   config-file:
     enabled: true
     type: configmap
     objectName: config-file
-    mountPath: /config/config.yml
+    mountPath: /app/config.yml
     subPath: config.yml
     items:
       - key: config.yml
@@ -52,7 +59,7 @@ persistence:
     enabled: true
     type: configmap
     objectName: plexupdate-file
-    mountPath: /config/plex_update.sh
+    mountPath: /app/plex_update.sh
     subPath: plex_update.sh
     items:
       - key: plex_update.sh
