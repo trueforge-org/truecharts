@@ -680,7 +680,7 @@ notes:
 
 gluetunImage:
   repository: oci.trueforge.org/containerforge/gluetun
-  tag: "3.41.3@sha256:7edcea81c634213c71438f65eb0f5e49b983406c2f02c49b26aab4f37b6f3ba9"
+  tag: "3.41.3@sha256:1e382ecdb75d6c38a3c9bda771c3aba916f7212996b5a6df1c97bc08ce2251e0"
   pullPolicy: IfNotPresent
 
 netshootImage:
@@ -1495,9 +1495,11 @@ addons:
             - NET_RAW
             - MKNOD
       env:
-        DOT: "off"
+        # gluetun 3.41 renamed DOT to DNS_SERVER
+        DNS_SERVER: "off"
         DNS_KEEP_NAMESERVER: "on"
-        FIREWALL: "off"
+        # gluetun 3.39 replaced FIREWALL with this key, FIREWALL is ignored upstream
+        FIREWALL_ENABLED_DISABLING_IT_SHOOTS_YOU_IN_YOUR_FOOT: "off"
         FIREWALL_OUTBOUND_SUBNETS: ""
         FIREWALL_INPUT_PORTS: ""
 

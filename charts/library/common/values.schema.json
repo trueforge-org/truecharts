@@ -195,7 +195,7 @@
    "description": "Image of the gluetun VPN client, used by the gluetun addon.",
    "default": {
     "repository": "oci.trueforge.org/containerforge/gluetun",
-    "tag": "3.41.3@sha256:7edcea81c634213c71438f65eb0f5e49b983406c2f02c49b26aab4f37b6f3ba9",
+    "tag": "3.41.3@sha256:1e382ecdb75d6c38a3c9bda771c3aba916f7212996b5a6df1c97bc08ce2251e0",
     "pullPolicy": "IfNotPresent"
    }
   },
@@ -881,10 +881,14 @@
    ],
    "description": "Environment variables for gluetun addon.",
    "properties": {
+    "DNS_SERVER": {
+     "type": "string",
+     "description": "Run the DNS server of gluetun (`on` or `off`). Replaces `DOT` since gluetun 3.41.",
+     "default": "off"
+    },
     "DOT": {
      "type": "string",
-     "description": "DNS over TLS provider setting.",
-     "default": "off"
+     "description": "Deprecated, use `DNS_SERVER`. When set, it is copied to `DNS_SERVER` and removed."
     },
     "DNS_KEEP_NAMESERVER": {
      "type": [
@@ -894,10 +898,14 @@
      "description": "Keep nameserver from host.",
      "default": "on"
     },
+    "FIREWALL_ENABLED_DISABLING_IT_SHOOTS_YOU_IN_YOUR_FOOT": {
+     "type": "string",
+     "description": "Firewall mode (`on` or `off`). Replaces `FIREWALL` since gluetun 3.39. When `on`, the pod and service CIDRs are added to `FIREWALL_OUTBOUND_SUBNETS` and the main service port to `FIREWALL_INPUT_PORTS`.",
+     "default": "off"
+    },
     "FIREWALL": {
      "type": "string",
-     "description": "Firewall mode.",
-     "default": "off"
+     "description": "Deprecated, use `FIREWALL_ENABLED_DISABLING_IT_SHOOTS_YOU_IN_YOUR_FOOT`. When set, it is copied to that key and removed."
     },
     "FIREWALL_OUTBOUND_SUBNETS": {
      "type": "string",
