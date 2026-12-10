@@ -29,12 +29,13 @@ workload:
       containers:
         main:
           probes:
+            # Wiki.js 3.x replaced /healthz with /_live and /_ready
             liveness:
-              path: "/healthz"
+              path: "/_live"
             readiness:
-              path: "/healthz"
+              path: "/_ready"
             startup:
-              path: "/healthz"
+              path: "/_ready"
           env:
             DB_TYPE: "postgres"
             DB_NAME: "{{ .Values.dependencies.postgresql.depconfig.postgresqlDatabase }}"
