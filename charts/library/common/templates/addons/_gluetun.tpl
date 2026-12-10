@@ -9,7 +9,21 @@ It will include / inject the required templates based on the given values.
       {{- $_ := set $glue.container "env" dict -}}
     {{- end -}}
 
-    {{- $fw := $glue.container.env.FIREWALL -}}
+    {{- $env := $glue.container.env -}}
+    {{- $fwKey := "FIREWALL_ENABLED_DISABLING_IT_SHOOTS_YOU_IN_YOUR_FOOT" -}}
+    {{/* Map the legacy keys, which gluetun no longer reads, to their new names */}}
+    {{- if hasKey $env "FIREWALL" -}}
+      {{- $_ := set $env $fwKey (toString $env.FIREWALL) -}}
+      {{- $_ := unset $env "FIREWALL" -}}
+    {{- end -}}
+    {{- if hasKey $env "DOT" -}}
+      {{- $_ := set $env "DNS_SERVER" (toString $env.DOT) -}}
+      {{- $_ := unset $env "DOT" -}}
+    {{- end -}}
+
+    {{/* gluetun enables the firewall when the key is unset */}}
+    {{- $fw := "on" -}}
+    {{- if hasKey $env $fwKey -}}{{- $fw = (get $env $fwKey) | toString -}}{{- end -}}
     {{- if (eq $fw "on") -}}
       {{- $nets := $glue.container.env.FIREWALL_OUTBOUND_SUBNETS | default list -}}
       {{- if $nets -}}{{- $nets = $nets | splitList "," -}}{{- end -}}
@@ -50,7 +64,7 @@ It will include / inject the required templates based on the given values.
     {{- range $secName, $secValues := $glue.secret -}}
       {{- $secretName := printf "gluetun-%s" $secName -}}
       {{- if not $secValues.basePath -}}
-        {{- fail (printf "Gluetun - Secret [%s] does not have basePath") -}}
+        {{- fail (printf "Gluetun - Secret [%s] does not have basePath" $secName) -}}
       {{- end -}}
       {{- $_ := set $secValues "enabled" true -}}
       {{- $_ := set $.Values.secret $secretName $secValues -}}

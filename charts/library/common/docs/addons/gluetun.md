@@ -88,9 +88,23 @@ Takes the same keys as the [Env](/truecharts-common/workload/podSpec/containers/
 
 ---
 
+## `container.env.DNS_SERVER`
+
+Run the DNS server of gluetun (`on` or `off`). Replaces `DOT` since gluetun 3.41.
+
+| Field | Value |
+| --- | --- |
+| Key | `addons.gluetun.container.env.DNS_SERVER` |
+| Type | `string` |
+| Required | ❌ |
+| Helm `tpl` | ❌ |
+| Default | `"off"` |
+
+---
+
 ## `container.env.DOT`
 
-DNS over TLS provider setting.
+Deprecated, use `DNS_SERVER`. When set, it is copied to `DNS_SERVER` and removed.
 
 | Field | Value |
 | --- | --- |
@@ -98,7 +112,7 @@ DNS over TLS provider setting.
 | Type | `string` |
 | Required | ❌ |
 | Helm `tpl` | ❌ |
-| Default | `"off"` |
+| Default | unset |
 
 ---
 
@@ -116,9 +130,23 @@ Keep nameserver from host.
 
 ---
 
+## `container.env.FIREWALL_ENABLED_DISABLING_IT_SHOOTS_YOU_IN_YOUR_FOOT`
+
+Firewall mode (`on` or `off`). Replaces `FIREWALL` since gluetun 3.39. When `on`, the pod and service CIDRs are added to `FIREWALL_OUTBOUND_SUBNETS` and the main service port to `FIREWALL_INPUT_PORTS`.
+
+| Field | Value |
+| --- | --- |
+| Key | `addons.gluetun.container.env.FIREWALL_ENABLED_DISABLING_IT_SHOOTS_YOU_IN_YOUR_FOOT` |
+| Type | `string` |
+| Required | ❌ |
+| Helm `tpl` | ❌ |
+| Default | `"off"` |
+
+---
+
 ## `container.env.FIREWALL`
 
-Firewall mode.
+Deprecated, use `FIREWALL_ENABLED_DISABLING_IT_SHOOTS_YOU_IN_YOUR_FOOT`. When set, it is copied to that key and removed.
 
 | Field | Value |
 | --- | --- |
@@ -126,7 +154,7 @@ Firewall mode.
 | Type | `string` |
 | Required | ❌ |
 | Helm `tpl` | ❌ |
-| Default | `"off"` |
+| Default | unset |
 
 ---
 
