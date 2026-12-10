@@ -18,13 +18,3 @@ For new installations, use that chart rather than the legacy PlexRipper chart.
 
 This page is a rename notice, not a tested migration procedure. Do not assume that
 replacing the container image or switching charts in place will preserve a working installation.
-
-Before making changes:
-
-- Back up configuration and database files, and record the existing chart values and storage mappings.
-- Compare the PlexRipper and Reaparr chart configuration, including persistent storage and container mount paths.
-- Review the [upstream storage documentation](https://www.reaparr.rocks/docs/installation/docker).
-  It documents `/Config` with a capital `C`; check the actual mappings in your deployment.
-- Test the proposed change using copies of persistent data before modifying the existing installation.
-
-For chart-specific guidance, use the support links on the Reaparr chart page.
