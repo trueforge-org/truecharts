@@ -3,36 +3,58 @@ image:
   pullPolicy: IfNotPresent
   repository: ghcr.io/recyclarr/recyclarr
   tag: 9.0.0@sha256:4973d11b18b5ef09fb226f4161eecb16434ff7e6b43c56d50fceb52fb22c66c7
+recyclarr:
+  # -- API key for the recyclarr server (at least 32 characters), change it
+  apiKey: PLACEHOLDERAPIKEY-CHANGEME-00000000000000
 service:
   main:
-    enabled: false
     ports:
       main:
-        enabled: false
+        # HTTP API
+        port: 7982
+        protocol: http
+        targetPort: 7982
+  management:
+    enabled: true
+    type: ClusterIP
+    ports:
+      management:
+        enabled: true
+        # Health checks (/livez, /readyz) and /metrics
+        port: 7983
+        protocol: http
+        targetPort: 7983
+secret:
+  api-key:
+    enabled: true
+    data:
+      RECYCLARR_API_KEY: "{{ .Values.recyclarr.apiKey }}"
 workload:
   main:
     podSpec:
-      initContainers:
-        initconfig:
-          type: install
-          enabled: true
-          imageSelector: "image"
-          command:
-            - recyclarr
-            - config
-            - create
       containers:
         main:
           probes:
             liveness:
-              enabled: false
+              type: http
+              path: /livez
+              port: "{{ .Values.service.management.ports.management.targetPort }}"
             readiness:
-              enabled: false
+              type: http
+              path: /readyz
+              port: "{{ .Values.service.management.ports.management.targetPort }}"
+            # The server opens its ports only after the first guide download
             startup:
-              enabled: false
+              type: http
+              path: /livez
+              port: "{{ .Values.service.management.ports.management.targetPort }}"
           env:
-            CRON_SCHEDULE: "@daily"
+            RECYCLARR_API_KEY:
+              secretKeyRef:
+                name: api-key
+                key: RECYCLARR_API_KEY
 persistence:
+  # Holds recyclarr.yml, settings.yml (schedule), configs/ and the server state
   config:
     enabled: true
     mountPath: /config
