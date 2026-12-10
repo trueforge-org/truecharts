@@ -46,7 +46,7 @@ securityContext:
   container:
     seccompProfile:
       type: Localhost
-      localhostProfile: browserbox-chrome.json
+      profile: browserbox-chrome.json
 ```
 
 Nodes must also allow unprivileged user namespaces (for example `kernel.apparmor_restrict_unprivileged_userns=0` on Ubuntu 24.04).
