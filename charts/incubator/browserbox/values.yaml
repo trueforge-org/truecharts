@@ -1,0 +1,162 @@
+# yaml-language-server: $schema=./values.schema.json
+image:
+  repository: ghcr.io/browserbox/browserbox
+  pullPolicy: IfNotPresent
+  tag: 21.1.2@sha256:b115f1dee7a9b3339f097deddafa562f801c8fc336df0c467aab0db7bab0f337
+
+browserbox:
+  # BrowserBox is commercial software: bring your own license key.
+  # Get a license or a 7-day evaluation at https://browserbox.io
+  # Eight groups of four uppercase letters/digits. Without it the container exits at its license check.
+  licenseKey: ""
+  # Set to true only if you accept the DOSAYGO Terms (https://dosaygo.com/terms.txt)
+  # and the BrowserBox License (https://github.com/BrowserBox/BrowserBox/blob/main/LICENSE.md).
+  # While false, BrowserBox refuses to start.
+  acceptAgreement: false
+  # Optional first-start login token, 32 to 128 hex characters.
+  # Leave empty and BrowserBox generates one in /home/bbuser/.config/dosaygo/bbpro/login.link.
+  loginToken: ""
+  # Four distinct public hostnames. Each must route through your HTTPS ingress to the main service.
+  # BrowserBox answers 421 for any other Host header.
+  hosts:
+    main: browser.example.com
+    audio: audio.browser.example.com
+    docs: docs.browser.example.com
+    devtools: devtools.browser.example.com
+
+securityContext:
+  container:
+    # The image entrypoint starts as root to admit the license and own /home/bbuser,
+    # then drops to its own bbuser (uid 1000) with setpriv. Running as root makes common
+    # add only CHOWN, SETUID, SETGID, FOWNER and DAC_OVERRIDE for that step.
+    runAsUser: 0
+    runAsGroup: 0
+    # Chromium, nginx and pm2 write outside the mounted volumes.
+    readOnlyRootFilesystem: false
+    # Chromium's sandbox creates unprivileged user namespaces (clone/unshare),
+    # which the RuntimeDefault seccomp profile blocks. See docs/how-to.md for a Localhost profile.
+    seccompProfile:
+      type: Unconfined
+  pod:
+    fsGroup: 1000
+
+podOptions:
+  # BrowserBox setup expects its four hostnames in /etc/hosts on loopback.
+  # BBX_SUDOLESS=true stops it editing /etc/hosts itself, so Kubernetes writes them.
+  hostAliases:
+    - ip: 127.0.0.1
+      hostnames:
+        - "{{ .Values.browserbox.hosts.main }}"
+        - "{{ .Values.browserbox.hosts.audio }}"
+        - "{{ .Values.browserbox.hosts.docs }}"
+        - "{{ .Values.browserbox.hosts.devtools }}"
+    - ip: "::1"
+      hostnames:
+        - "{{ .Values.browserbox.hosts.main }}"
+        - "{{ .Values.browserbox.hosts.audio }}"
+        - "{{ .Values.browserbox.hosts.docs }}"
+        - "{{ .Values.browserbox.hosts.devtools }}"
+
+service:
+  main:
+    ports:
+      main:
+        port: 8080
+        protocol: http
+
+ingress:
+  main:
+    # BrowserBox needs HTTPS (TLS terminates at the ingress) and all four hosts.
+    # Allow WebSocket upgrades and long-lived connections in your ingress controller.
+    hosts:
+      - host: "{{ .Values.browserbox.hosts.main }}"
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: "{{ .Values.browserbox.hosts.audio }}"
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: "{{ .Values.browserbox.hosts.docs }}"
+        paths:
+          - path: /
+            pathType: Prefix
+      - host: "{{ .Values.browserbox.hosts.devtools }}"
+        paths:
+          - path: /
+            pathType: Prefix
+
+secret:
+  browserbox-secrets:
+    enabled: true
+    data:
+      LICENSE_KEY: "{{ .Values.browserbox.licenseKey }}"
+      LOGIN_TOKEN: "{{ .Values.browserbox.loginToken }}"
+
+workload:
+  main:
+    podSpec:
+      # Matches BrowserBox's graceful stop budget.
+      terminationGracePeriodSeconds: 300
+      containers:
+        main:
+          env:
+            PORT: "{{ .Values.service.main.ports.main.port }}"
+            BBX_TLS_MODE: external
+            BBX_SUDOLESS: "true"
+            BBX_TEST_AGREEMENT: '{{ ternary "true" "false" .Values.browserbox.acceptAgreement }}'
+            BBX_SERVICE_HOSTS: "{{ .Values.browserbox.hosts | toJson }}"
+            LICENSE_KEY:
+              secretKeyRef:
+                name: browserbox-secrets
+                key: LICENSE_KEY
+            LOGIN_TOKEN:
+              secretKeyRef:
+                name: browserbox-secrets
+                key: LOGIN_TOKEN
+          resources:
+            requests:
+              cpu: 500m
+              memory: 2Gi
+            limits:
+              cpu: 4000m
+              memory: 4Gi
+          # Unknown Host headers get 421, so probe the image's own health check instead of HTTP.
+          probes:
+            liveness:
+              type: exec
+              command:
+                - /usr/sbin/runuser
+                - -u
+                - bbuser
+                - --
+                - /usr/local/bin/bbx-container-health
+            readiness:
+              type: exec
+              command:
+                - /usr/sbin/runuser
+                - -u
+                - bbuser
+                - --
+                - /usr/local/bin/bbx-container-health
+            startup:
+              type: exec
+              command:
+                - /usr/sbin/runuser
+                - -u
+                - bbuser
+                - --
+                - /usr/local/bin/bbx-container-health
+              spec:
+                initialDelaySeconds: 10
+                periodSeconds: 10
+                timeoutSeconds: 10
+                failureThreshold: 30
+
+persistence:
+  home:
+    enabled: true
+    mountPath: /home/bbuser
+    size: 10Gi
+  devshm:
+    size: 1Gi

@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=./values.schema.json
+browserbox:
+  # CI has no license key, and without a valid one BrowserBox stops at its license check.
+  # So CI checks what this chart sets up with the image's own tools, then keeps running.
+  licenseKey: TEST-0000-0000-0000-0000-0000-0000-0000
+  acceptAgreement: true
+
+workload:
+  main:
+    podSpec:
+      containers:
+        main:
+          command:
+            - /usr/bin/tini
+            - --
+            - /bin/bash
+            - -c
+          args:
+            - >-
+              set -euo pipefail;
+              test "$(id -u)" = 0;
+              test -x /usr/local/bin/bbx-container-root;
+              chown bbuser:bbuser /home/bbuser;
+              runuser -u bbuser -- touch /home/bbuser/.ci-write;
+              test "$(df -k --output=size /dev/shm | tail -n 1)" -ge 1000000;
+              test "$BBX_TEST_AGREEMENT" = true;
+              test "$BBX_TLS_MODE" = external;
+              test "$BBX_SUDOLESS" = true;
+              test "$PORT" = 8080;
+              [[ "$LICENSE_KEY" =~ ^[A-Z0-9]{4}(-[A-Z0-9]{4}){7}$ ]];
+              jq -e '.main and .audio and .docs and .devtools' <<< "$BBX_SERVICE_HOSTS" >/dev/null;
+              echo 'BrowserBox CI checks passed';
+              touch /tmp/ci-ready;
+              exec sleep infinity
+          probes:
+            liveness:
+              command:
+                - test
+                - -f
+                - /tmp/ci-ready
+            readiness:
+              command:
+                - test
+                - -f
+                - /tmp/ci-ready
+            startup:
+              command:
+                - test
+                - -f
+                - /tmp/ci-ready
