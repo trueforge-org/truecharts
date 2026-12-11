@@ -25,6 +25,6 @@ jobs:
         uses: pascalgn/automerge-action@7961b8b5eec56cc088c140b56d864285eabd3f67 # v0.16.4
         env:
           GITHUB_TOKEN: "${{ secrets.BOT_TOKEN }}"
-          UPDATE_RETRIES: 24
-          UPDATE_RETRY_SLEEP: 60000
+          UPDATE_RETRIES: 36
+          UPDATE_RETRY_SLEEP: 600000
           MERGE_METHOD: "squash"
