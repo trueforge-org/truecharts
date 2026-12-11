@@ -1,36 +1,31 @@
 # yaml-language-server: $schema=./values.schema.json
 image:
-  repository: docker.io/octoprint/octoprint
-  tag: 2.0.2@sha256:8966e455ba4f4b17ab7cd7d7430c78329f141cab228e6d5194da593df8802aa8
+  repository: oci.trueforge.org/containerforge/octoprint
+  tag: 2.0.2@sha256:6d1022cdd1a6e2f6b844fdecedf6a155e7ff5007fffddd5c33ca7ccb6bf9cb37
   pullPolicy: IfNotPresent
 service:
   main:
     ports:
       main:
         port: 10021
-        targetPort: 80
+        targetPort: 5000
 persistence:
   data:
     enabled: true
-    mountPath: "/octoprint"
-  varrun:
-    enabled: true
-
-securityContext:
-  container:
-    runAsNonRoot: false
-    runAsUser: 0
-    runAsGroup: 0
+    mountPath: "/config"
 workload:
   main:
     podSpec:
       containers:
         main:
+          args:
+            - /app/venv/bin/octoprint
+            - --basedir
+            - /config/octoprint
+            - serve
+            - --host
+            - 0.0.0.0
+            - --port
+            - "5000"
           env:
-            ENABLE_MJPG_STREAMER: "true"
-            # -- sets the Mjpg stream imput parameters
-            # Example "-y -n -r 640x480"
-            MJPG_STREAMER_INPUT:
-            # -- sets the camera dev parameters
-            # Example "/dev/video0"
-            CAMERA_DEV:
+            PYTHONPATH: /config/plugins
