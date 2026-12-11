@@ -45,7 +45,8 @@ workload:
               secretKeyRef:
                 name: env-secrets
                 key: ENCRYPTION_KEY
-            DB_CONNECTION_STRING: file:data/pocket-id.db
+            # v3+: folder holding pocket-id.db, not the file itself
+            DB_CONNECTION_STRING: data
 
 secret:
   env-secrets:
