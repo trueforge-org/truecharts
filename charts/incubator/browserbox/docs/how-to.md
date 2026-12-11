@@ -2,7 +2,7 @@
 title: How-To
 ---
 
-BrowserBox is commercial software. You bring your own license key: get a license or a 7-day evaluation at [browserbox.io](https://browserbox.io). Without a valid key and `browserbox.acceptAgreement: true`, the container exits at its license check.
+BrowserBox is commercial software. You bring your own license key: get a license or a 7-day evaluation at [BrowserBox key guide](https://browserbox.io/go/cat-truecharts?to=truenas). Without a valid key and `browserbox.acceptAgreement: true`, the container exits at its license check.
 
 ## Hostnames and ingress
 
