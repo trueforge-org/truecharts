@@ -42,6 +42,20 @@ Whether to enable data checksums when the database is initialized.
 
 ---
 
+## `allowPublicConnectToPostgres`
+
+Whether `PUBLIC` keeps `CONNECT` on the `postgres` database. Since CloudNativePG 1.31, the operator revokes it on new clusters, so the application user can no longer connect to `postgres`. Set to `true` for apps that connect to the `postgres` database, for example to check whether their own database exists. Unset uses the default of the operator. Needs CloudNativePG 1.31 or later.
+
+| Field | Value |
+| --- | --- |
+| Key | `dependencies.postgresql.operator.cluster.initdb.allowPublicConnectToPostgres` |
+| Type | `bool` |
+| Required | ❌ |
+| Helm `tpl` | ❌ |
+| Default | unset |
+
+---
+
 ## `encoding`
 
 Encoding of the database, for example `UTF8`.
