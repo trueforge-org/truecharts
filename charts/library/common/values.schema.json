@@ -2132,6 +2132,10 @@
      "type": "boolean",
      "description": "Whether to enable data checksums when the database is initialized."
     },
+    "allowPublicConnectToPostgres": {
+     "type": "boolean",
+     "description": "Whether `PUBLIC` keeps `CONNECT` on the `postgres` database. Since CloudNativePG 1.31, the operator revokes it on new clusters, so the application user can no longer connect to `postgres`. Set to `true` for apps that connect to the `postgres` database, for example to check whether their own database exists. Unset uses the default of the operator. Needs CloudNativePG 1.31 or later."
+    },
     "encoding": {
      "type": "string",
      "description": "Encoding of the database, for example `UTF8`."
