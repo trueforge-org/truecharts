@@ -26,9 +26,10 @@ These rules apply to `values.yaml` and `ci/*-values.yaml` of application charts.
 
 ## Recommended defaults
 
-- When the app supports PostgreSQL, enable `dependencies.postgresql` by default and make the chart use it. SQLite and other local-file databases are not a recommended setup on Kubernetes (they break with multiple replicas), so never make one the default when the app offers a server database. Do not add dedicated values keys, `ci/` files or docs for the SQLite setup; users who want it override the `env` themselves.
-- When the chart needs credentials or keys, enable the chart Secret by default (`secret.<name>.enabled: true`) and give them to the container with `secretKeyRef`. Do not add template logic that enables or disables the Secret based on other values.
-- Never ship an app's upstream default login or an empty password. When the app creates an initial admin account, set the password in the chart Secret to a visible placeholder such as `PLACEHOLDERPASSWORD`, reference it with `secretKeyRef`, and document that the user must override it before or right after the first start. The initial value only applies when the app creates the account; existing accounts must change the password in the app.
+Golden rule 13 in [`AGENTS.md`](../../AGENTS.md) covers the default PostgreSQL dependency and the chart Secret. The chart-specific rules are:
+
+- SQLite and other local-file databases are not a recommended setup on Kubernetes (they break with multiple replicas). Do not add dedicated values keys, `ci/` files or docs for the SQLite setup; users who want it override the `env` themselves.
+- Valkey: enable `dependencies.valkey` by default when the app needs a Redis-compatible cache or queue; the connection details are below. Do not use the legacy `redis` key or a Helm subchart, and do not add a `ci/` file just for Valkey.
 - Add optional features (e.g. metrics) only when they are complete and secure. Do not ship a half-configured feature: an endpoint that needs credentials must get them from a Secret, and a feature that is not wired correctly is left out.
 
 ## Databases and caches
@@ -36,7 +37,7 @@ These rules apply to `values.yaml` and `ci/*-values.yaml` of application charts.
 Use the built-in options of `common`, never Helm chart dependencies or custom deployments. Never set a real password in the chart values; dependency passwords come from the dependency Secret, and chart Secrets use the visible placeholders such as `PLACEHOLDERPASSWORD`.
 
 - PostgreSQL: enable `dependencies.postgresql` (set `postgresqlUsername` and `postgresqlDatabase` in `depconfig`). It defaults to `mode: operator`, a single CloudNativePG cluster configured in `dependencies.postgresql.operator`. `mode: standalone` merges a plain PostgreSQL server instead.
-- Valkey (also for apps that expect Redis) and MariaDB: enable `dependencies.valkey` or `dependencies.mariadb`, and only override what the app needs.
+- Valkey (also for apps that expect Redis): connect through `.Values.dependencies.valkey.depconfig.creds`, see the example below. MariaDB: use `dependencies.mariadb`, and only override what the app needs.
 - The connection details are in the `<release>-postgresqlcreds`, `<release>-valkeycreds` and `<release>-mariadbcreds` Secrets, e.g. `postgresql-password`, `valkey-password` or `mariadb-password`. Load credentials from them with `secretKeyRef` and `expandObjectName: false`:
 
   ```yaml
@@ -49,5 +50,5 @@ Use the built-in options of `common`, never Helm chart dependencies or custom de
         key: valkey-password
   ```
 
-- The same details are in `.Values.dependencies.<name>.depconfig.creds`, as quoted strings. Use `plainhost` and `plainport` with `| trimAll "\""`, and prefer the prebuilt connection strings (`complete`, `urlnossl`, `jdbc` and their `RO` variants) over building or hardcoding one. A password from `creds` only goes into a Secret, never into a plain `env` value.
+- The same details are in `.Values.dependencies.<name>.depconfig.creds`, as quoted strings, e.g. `plainhost`, `plainport` and `plainporthost`. Do not hardcode a host, port or password. A password from `creds` only goes into a Secret, never into a plain `env` value.
 - `dependencies.postgresql`, `mariadb`, `valkey`, `mongodb`, `clickhouse` and `memcached` are predefined in the `values.yaml` of `common` and disabled by default. The legacy top-level `redis`, `cnpg`, `valkey`, `mariadb`, `mongodb`, `clickhouse` and `memcached` keys fail rendering when enabled (the `solr` key always fails, as Solr was removed). Move them to `dependencies.<name>` (`redis` becomes `valkey`, `cnpg` becomes `postgresql`). See `charts/library/common/docs/dependencies/index.md`.

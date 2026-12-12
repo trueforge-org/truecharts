@@ -26,7 +26,7 @@ This is a condensed summary. The full, canonical instructions are in [`AGENTS.md
 - Chart values must be valid for the `common` values schema (`charts/library/common/values.schema.json`).
 - The committed `values.schema.json` of a chart only has a file `$ref` to the `common` schema. Run `.github/scripts/embed_common_schema.sh <chart>` before `helm lint` or `helm template`, and never commit the result.
 - Every `values.yaml` and `ci/*-values.yaml` starts with `# yaml-language-server: $schema=./values.schema.json` on the first line.
-- Enable `dependencies.postgresql` when the app supports PostgreSQL, and enable the chart Secret when the chart needs credentials. Never make SQLite or another local-file database the default, don't add template logic to switch databases or credentials, and don't add `ci/` files for non-recommended setups. Users switch setups by overriding values or `env`.
+- Enable `dependencies.postgresql` when the app supports PostgreSQL, `dependencies.valkey` when it needs a Redis-compatible cache or queue, and the chart Secret when it needs credentials. Never make SQLite or another local-file database the default, don't add template logic to switch databases or credentials, and don't add `ci/` files for non-recommended setups. Users switch setups by overriding values or `env`.
 - No real or reusable passwords are committed: dependency passwords default to the visible placeholders `PLACEHOLDERPASSWORD` / `PLACEHOLDERROOTPASSWORD`, the render fails when a password is set empty, and charts or users must override the placeholder. Never use Helm `lookup` or `randAlphaNum` in templates (common and charts), they are strictly prohibited, also as a fallback.
 - User data must be stored on persistent volumes.
 - Security:

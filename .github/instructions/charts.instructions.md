@@ -37,10 +37,11 @@ Charts are thin wrappers around the `common` library. Express everything through
 
 ## New charts
 
-- Create new charts in `charts/incubator/<chart>/` with `version: 0.1.0`, even when the chart already runs and is tested outside this repository. Never open a PR that adds a new chart under `charts/stable/`, and never start a chart at `1.0.0` (golden rule 12 in [`AGENTS.md`](../../AGENTS.md)).
+Golden rule 12 in [`AGENTS.md`](../../AGENTS.md) covers where a new chart starts and its version. The other steps are:
+
 - Use `charts/stable/app-template` as the reference for the file structure, and leave out what the new chart does not need.
 - The chart must install with its defaults; CI installs it with the default values when it has no `ci/` files.
-- Moving the chart to `charts/stable/`: open a **separate** PR after the user has install-tested the incubator chart. Move the directory and set `version: 1.0.0` (or the next major). Do not hand-edit the train metadata; the daily `forgetool charts genmeta` run regenerates it (golden rule 4 in [`AGENTS.md`](../../AGENTS.md)).
+- Promotion to `charts/stable/` is the separate PR from golden rule 12: move the directory and do not hand-edit the train metadata; the daily `forgetool charts genmeta` run regenerates it (golden rule 4 in [`AGENTS.md`](../../AGENTS.md)).
 
 ## `Chart.yaml`
 

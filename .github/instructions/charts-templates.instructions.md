@@ -17,7 +17,7 @@ Charts are thin wrappers. A new chart needs only the loader:
 {{ include "tc.v1.common.loader.all" . }}
 ```
 
-Only add templates when values alone are not enough, and never hand-write Kubernetes manifests. Do not wrap or reimplement `common` behavior, and do not add template branches to choose a database, credentials source or Secret: set the recommended option in `values.yaml` and let users override `env` (golden rule 13 in [`AGENTS.md`](../../AGENTS.md)). If a template really is needed, follow the existing pattern (see `charts/stable/anonaddy`):
+Only add templates when values alone are not enough, and never hand-write Kubernetes manifests. Do not wrap or reimplement `common` behavior. Keep database, credentials and Secret choices in `values.yaml`, not in template branches (golden rule 13 in [`AGENTS.md`](../../AGENTS.md)); users override `env` for another setup. If a template really is needed, follow the existing pattern (see `charts/stable/anonaddy`):
 
 ```yaml
 {{/* templates/common.yaml */}}
@@ -41,5 +41,5 @@ Only add templates when values alone are not enough, and never hand-write Kubern
   {{- if eq $enabled "true" }}
   ```
 
-- Use the resolved dependency values instead of hardcoding them: `plainhost`, `plainport` (quoted strings, with `| trimAll "\""`), the prebuilt connection strings (`complete`, `urlnossl`, `jdbc` and their `RO` variants), and the generated `<release>-<name>creds` Secret via `secretKeyRef` with `expandObjectName: false`. A hardcoded port, host or secret name breaks `mode: standalone` with a non-default service port.
+- Do not hardcode a dependency's host, port, password or Secret name. Use the values that `common` resolves in `.Values.dependencies.<name>.depconfig.creds`, or reference the generated `<release>-<name>creds` Secret with `secretKeyRef` and `expandObjectName: false`. The dependency details are in [`charts-values.instructions.md`](charts-values.instructions.md).
 - Never use Helm `lookup` or `randAlphaNum` in templates (common and charts). They are strictly prohibited, also as a fallback. Dependency passwords default to the visible placeholders `PLACEHOLDERPASSWORD` / `PLACEHOLDERROOTPASSWORD`, the render fails when a password is set empty, and charts or users must override the placeholder.

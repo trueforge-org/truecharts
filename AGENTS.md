@@ -13,7 +13,7 @@ These are the instructions for AI coding agents working in the TrueCharts reposi
 | `charts/library/**` (`common` library and `common-test` harness) | [`.github/instructions/common-library.instructions.md`](.github/instructions/common-library.instructions.md), plus the area file for the path: [templates](.github/instructions/common-library-templates.instructions.md), [schema](.github/instructions/common-library-schema.instructions.md), [dependencies](.github/instructions/common-library-dependencies.instructions.md), [docs and generated files](.github/instructions/common-library-docs.instructions.md), [tests](.github/instructions/common-library-tests.instructions.md) |
 | `templates/helm-release.schema.json.tpl` (HelmRelease schema published to the website) | [`.github/instructions/helm-release-schema.instructions.md`](.github/instructions/helm-release-schema.instructions.md) |
 
-When you change a rule, update `AGENTS.md` and the scoped files first, then keep `.github/copilot-instructions.md` in sync.
+When you change a rule, update `AGENTS.md` first. Scoped files link to it instead of repeating it. The one exception is `.github/copilot-instructions.md`: keep it in sync, because some Copilot surfaces only read that file.
 
 ## Repository overview
 
