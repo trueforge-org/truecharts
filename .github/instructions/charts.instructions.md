@@ -41,7 +41,7 @@ Golden rule 12 in [`AGENTS.md`](../../AGENTS.md) covers where a new chart starts
 
 - Use `charts/stable/app-template` as the reference for the file structure, and leave out what the new chart does not need.
 - The chart must install with its defaults; CI installs it with the default values when it has no `ci/` files.
-- Promotion to `charts/stable/` is the separate PR from golden rule 12: move the directory and do not hand-edit the train metadata; the daily `forgetool charts genmeta` run regenerates it (golden rule 4 in [`AGENTS.md`](../../AGENTS.md)).
+- Promotion to `charts/stable/` is the separate PR from golden rule 12: move the directory and set the `truecharts.org/train` and `trueforge.org/train` annotations to `stable` in that PR. The release packages the chart from git before the daily `forgetool charts genmeta` run, so a wrong train value is published and is not corrected later; this is the one time to edit a genmeta-managed annotation by hand (golden rule 4 in [`AGENTS.md`](../../AGENTS.md)). The same applies when copying a chart into `charts/incubator/`: set both annotations to `incubator`.
 
 ## `Chart.yaml`
 
