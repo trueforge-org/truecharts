@@ -1,0 +1,82 @@
+# yaml-language-server: $schema=./values.schema.json
+image:
+  repository: ghcr.io/muety/wakapi
+  pullPolicy: IfNotPresent
+  tag: 2.19.0@sha256:37eb795c9c228b95a1e61ee173f6def1bbbed00b686683a62a7218a487aeec51
+
+service:
+  main:
+    ports:
+      main:
+        port: 3000
+
+persistence:
+  data:
+    enabled: true
+    mountPath: /data
+
+workload:
+  main:
+    podSpec:
+      containers:
+        main:
+          probes:
+            liveness:
+              enabled: true
+              type: http
+              path: /api/health
+            readiness:
+              enabled: true
+              type: http
+              path: /api/health
+            startup:
+              enabled: true
+              type: http
+              path: /api/health
+          env:
+            # See https://github.com/muety/wakapi#-configuration-options
+            ENVIRONMENT: production
+            WAKAPI_PORT: "{{ .Values.service.main.ports.main.port }}"
+            WAKAPI_LISTEN_IPV4: "0.0.0.0"
+            # Public URL used for links in e-mails, taken from the primary ingress
+            WAKAPI_PUBLIC_URL: "{{ .Values.chartContext.appUrl }}"
+            WAKAPI_DB_TYPE: postgres
+            WAKAPI_DB_HOST:
+              secretKeyRef:
+                expandObjectName: false
+                name: '{{ printf "%s-%s" .Release.Name "postgresqlcreds" }}'
+                key: plainhost
+            WAKAPI_DB_PORT: '{{ .Values.dependencies.postgresql.depconfig.creds.plainport | trimAll "\"" }}'
+            WAKAPI_DB_USER: "{{ .Values.dependencies.postgresql.depconfig.postgresqlUsername }}"
+            WAKAPI_DB_PASSWORD:
+              secretKeyRef:
+                expandObjectName: false
+                name: '{{ printf "%s-%s" .Release.Name "postgresqlcreds" }}'
+                key: postgresql-password
+            WAKAPI_DB_NAME: "{{ .Values.dependencies.postgresql.depconfig.postgresqlDatabase }}"
+            WAKAPI_PASSWORD_SALT:
+              secretKeyRef:
+                name: wakapi-secrets
+                key: WAKAPI_PASSWORD_SALT
+            WAKAPI_COOKIE_KEY:
+              secretKeyRef:
+                name: wakapi-secrets
+                key: WAKAPI_COOKIE_KEY
+            # Set to false when the app is only reachable over HTTPS
+            # WAKAPI_INSECURE_COOKIES: false
+
+secret:
+  wakapi-secrets:
+    enabled: true
+    data:
+      # Must be changed. Pepper for password hashing; changing it later invalidates existing passwords.
+      WAKAPI_PASSWORD_SALT: "PLACEHOLDERWAKAPIPASSWORDSALT"
+      # Must be changed. Base64 encoded key of at least 32 bytes, used to sign session cookies.
+      WAKAPI_COOKIE_KEY: "UExBQ0VIT0xERVJXQUtBUElDT09LSUVLRVkwMDAwMDA="
+
+dependencies:
+  postgresql:
+    enabled: true
+    depconfig:
+      postgresqlUsername: wakapi
+      postgresqlDatabase: wakapi
