@@ -22,7 +22,7 @@ TrueCharts is a catalog of Helm charts (~800 apps). All of them are built on one
 | Path | Contents |
 | --- | --- |
 | `charts/stable/<chart>/` | Application charts. This is where almost every chart lives. |
-| `charts/incubator/<chart>/` | Application charts that are not yet considered stable. |
+| `charts/incubator/<chart>/` | New charts and charts that are not yet considered stable. Every new chart starts here and moves to `stable` only after an install test. |
 | `charts/library/common/` | The `common` library chart (`type: library`), which provides all templates (`tc.v1.common.*`). |
 | `charts/library/common-test/` | Test harness for `common`: helm-unittest suites in `tests/` and install-test values in `ci/`. |
 | `templates/` | Templates used by `forgetool` to generate chart READMEs, etc. |
@@ -46,6 +46,8 @@ Every directory under `charts/<train>/` is treated as a chart by CI and release 
 9. **Run the validation** described below and in the scoped instructions before finishing. If you cannot run something, say so explicitly in your summary or PR.
 10. **No placeholder open schemas in `common`.** `"additionalProperties": true` is ONLY allowed on the values root. Everywhere else, use `"additionalProperties": false` on fixed objects, list every key the chart and templates use, `$ref` shared parts, and type every key. Arbitrary keys (name-keyed collections and anything with a spawner) use the typed pattern, never `true`. Only keys that `common` reads or defines belong in the schema, never a key that only a stable or incubator chart sets: fix the chart instead. See [Values schema](.github/instructions/common-library-schema.instructions.md).
 11. **Never use Helm `lookup` or `randAlphaNum` in templates (common and charts).** They are strictly prohibited, also as a fallback. Dependency passwords default to the visible placeholders `PLACEHOLDERPASSWORD` / `PLACEHOLDERROOTPASSWORD`, the render fails when a password is set empty, and charts or users must override the placeholder.
+12. **Start every new chart in `charts/incubator/<chart>/` with `version: 0.1.0`.** A chart that already runs outside this repository is still new here. Only after the chart has been install-tested, open a **separate** PR that moves it to `charts/stable/` and sets `version: 1.0.0` (or the next major). Never add a new chart directly under `charts/stable/`, and never open a chart at `1.0.0`.
+13. **Keep charts KISS: recommended defaults in `values.yaml`, no custom switching logic.** A chart is a thin wrapper around `common`. When the app supports PostgreSQL, enable `dependencies.postgresql` by default; when it needs credentials, enable the chart Secret by default. Users switch to another database or setup by overriding values or `env`. Do not add template branches to choose a database, credentials source or Secret. When the app offers a server database, never make SQLite or another local-file database the default on Kubernetes: it breaks with multiple replicas.
 
 ## Agent workflow
 
@@ -64,6 +66,7 @@ Chart versions follow [Semantic Versioning](https://semver.org/). The bump size 
 | Changes only inside the chart's `docs/` | none | `docs(<scope>): ...` or `chore(<scope>): ...` |
 
 - Bump only in PRs that target `master`. For PRs into any other branch, do not change `version`.
+- A new chart starts at `version: 0.1.0` in `charts/incubator/` (golden rule 12). Moving it to `charts/stable/` is the first **major** bump, to `1.0.0`.
 - The scope is the chart name (e.g. `fix(plex): ...`), `common` for the library, or `ci` / `charts` for repository-wide changes.
 - Don't use the `(helm-deps): update chart common ...` title for manual PRs. CI uses that title to recognise Renovate's mass `common` bumps and skips install tests for them.
 - `charts/library/common-test` stays at version `1.0.0`. Do not bump it.
@@ -76,6 +79,7 @@ These rules follow the organization's [security policy](https://github.com/truef
   - Never commit real secrets, tokens, private keys or credentials, not even in tests, `ci/` values or docs examples. Use obvious placeholders. The `detect-private-key` pre-commit hook and GitGuardian in CI look for leaks, but do not rely on them.
   - No real or reusable passwords are committed. Dependency passwords default to the visible placeholders `PLACEHOLDERPASSWORD` / `PLACEHOLDERROOTPASSWORD`, the render fails when a password is set empty, and charts or users must override the placeholder. Never use `lookup` or `randAlphaNum` (strictly prohibited) to generate or reuse passwords.
   - Keep credentials in Secrets. Give them to containers with `secretKeyRef` (or `envFrom` a Secret), never as plain `env` values and never in ConfigMaps.
+  - Never ship an app's built-in default login. When an app creates an initial admin account (e.g. Gotify's `admin`/`admin`), provide the initial password or key through the chart Secret with `secretKeyRef`, using a visible `PLACEHOLDER...` value, and document that the user must change it. This only affects first start; existing accounts must change the password in the app.
   - Never use `lookup` or `randAlphaNum` in templates.
   - Do not print credentials in `NOTES.txt`, logs or `fail` messages.
 - **Pod security**
@@ -155,6 +159,7 @@ Afterwards, remove generated dependency artifacts and undo the embedded schema: 
 
 - Use conventional-commit style for commits and PR titles, e.g. `feat(jellyfin): add hardware transcoding option`, `fix(common): correct service port validation`. PRs are squash-merged, so the PR title becomes the commit message.
 - Target `master`. Make one logical change per PR; separate unrelated chart changes into separate PRs.
+- While a PR is under review, add commits. Do not force-push, amend or rebase the branch to "tidy up" the history: reviewers need to see what changed since their last review, and the PR is squash-merged anyway.
 - Use the organization's PR template, [`.github/PULL_REQUEST_TEMPLATE.md` in `trueforge-org/.github`](https://github.com/trueforge-org/.github/blob/main/.github/PULL_REQUEST_TEMPLATE.md). It is not in this repository, so tools that create PRs from a body do not pick it up: fetch it and fill it in, keeping its sections and checkboxes. Only check the boxes that apply.
 - When an AI agent wrote the PR, say so with this notice in the Notes section of the template: `🤖 This PR is AI generated.` Use it instead of a "Generated with ..." line or similar tool attribution, which should not be added.
 - Tell the user that contributions need a signed Contributor License Agreement, when you open a PR or prepare one for them. They can sign it at <https://cla-assistant.io/trueforge-org/truecharts>, and the `license/cla` check on the PR shows the status. Only the user can sign it, so never sign it for them.

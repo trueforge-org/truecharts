@@ -10,7 +10,14 @@ description: "Rules for custom templates in application charts"
 
 These rules apply to `templates/` of application charts. They add to [`charts.instructions.md`](charts.instructions.md) and [`AGENTS.md`](../../AGENTS.md).
 
-Only add templates when values alone are not enough, and never hand-write Kubernetes manifests. Follow the existing pattern (see `charts/stable/anonaddy`):
+Charts are thin wrappers. A new chart needs only the loader:
+
+```gotemplate
+{{/* templates/common.yaml */}}
+{{ include "tc.v1.common.loader.all" . }}
+```
+
+Only add templates when values alone are not enough, and never hand-write Kubernetes manifests. Do not wrap or reimplement `common` behavior, and do not add template branches to choose a database, credentials source or Secret: set the recommended option in `values.yaml` and let users override `env` (golden rule 13 in [`AGENTS.md`](../../AGENTS.md)). If a template really is needed, follow the existing pattern (see `charts/stable/anonaddy`):
 
 ```yaml
 {{/* templates/common.yaml */}}
@@ -25,4 +32,14 @@ Only add templates when values alone are not enough, and never hand-write Kubern
 ```
 
 - Define helpers in `templates/_<name>.tpl`, named `<chart>.<name>`.
+- Read `enabled` flags with `tc.v1.common.lib.util.enabled`, and compare the result with `"true"`. A plain `if` treats `"false"` and `"{{ false }}"` as true, so the chart renders references to an object that the `common` spawner did not create:
+
+  ```gotemplate
+  {{- $enabled := include "tc.v1.common.lib.util.enabled" (dict
+        "rootCtx" $ "objectData" .Values.dependencies.postgresql
+        "name" "postgresql" "caller" "PostgreSQL" "key" "dependencies.postgresql") -}}
+  {{- if eq $enabled "true" }}
+  ```
+
+- Use the resolved dependency values instead of hardcoding them: `plainhost`, `plainport` (quoted strings, with `| trimAll "\""`), the prebuilt connection strings (`complete`, `urlnossl`, `jdbc` and their `RO` variants), and the generated `<release>-<name>creds` Secret via `secretKeyRef` with `expandObjectName: false`. A hardcoded port, host or secret name breaks `mode: standalone` with a non-default service port.
 - Never use Helm `lookup` or `randAlphaNum` in templates (common and charts). They are strictly prohibited, also as a fallback. Dependency passwords default to the visible placeholders `PLACEHOLDERPASSWORD` / `PLACEHOLDERROOTPASSWORD`, the render fails when a password is set empty, and charts or users must override the placeholder.
