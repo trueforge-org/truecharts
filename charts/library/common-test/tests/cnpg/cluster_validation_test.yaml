@@ -192,6 +192,23 @@ tests:
       - failedTemplate:
           errorPattern: 'at ''/dependencies/postgresql/operator/cluster/initdb/walSegmentSize'': maximum: got 1,025, want 1,024'
 
+  - it: should fail with allowPublicConnectToPostgres not a bool
+    set:
+      dependencies:
+        postgresql:
+          enabled: true
+          depconfig:
+            postgresqlUsername: test-user
+            postgresqlDatabase: test-db
+            password: test-password
+          operator:
+            cluster:
+              initdb:
+                allowPublicConnectToPostgres: "true"
+    asserts:
+      - failedTemplate:
+          errorPattern: 'at ''/dependencies/postgresql/operator/cluster/initdb/allowPublicConnectToPostgres'': got string, want boolean'
+
   - it: should fail without recovery object when mode is recovery
     set:
       dependencies:
