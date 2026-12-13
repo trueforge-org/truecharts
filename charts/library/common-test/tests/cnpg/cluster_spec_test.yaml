@@ -510,6 +510,7 @@ tests:
               instances: 3
               initdb:
                 dataChecksums: false
+                allowPublicConnectToPostgres: true
                 encoding: some-encoding
                 localeCollate: some-locale
                 localeCtype: some-locale
@@ -588,6 +589,7 @@ tests:
                 database: test-db
                 owner: test-user
                 dataChecksums: false
+                allowPublicConnectToPostgres: true
                 encoding: some-encoding
                 localeCollate: some-locale
                 localeCtype: some-locale
@@ -601,6 +603,28 @@ tests:
                 postInitTemplateSQL:
                   - CREATE EXTENSION IF NOT EXISTS some-extension1;
                   - CREATE EXTENSION IF NOT EXISTS some-other-extension2;
+
+  - it: should render allowPublicConnectToPostgres when set to false
+    set:
+      dependencies:
+        postgresql:
+          enabled: true
+          depconfig:
+            postgresqlUsername: test-user
+            postgresqlDatabase: test-db
+            password: test-password
+          operator:
+            cluster:
+              initdb:
+                allowPublicConnectToPostgres: false
+    asserts:
+      - documentIndex: *clusterDoc
+        isKind:
+          of: Cluster
+      - documentIndex: *clusterDoc
+        equal:
+          path: spec.bootstrap.initdb.allowPublicConnectToPostgres
+          value: false
 
   - it: should override resources from top level
     set:
