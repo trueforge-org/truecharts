@@ -4,7 +4,7 @@ title: Installation Notes
 
 ## Requirements
 
-Ingress is required to be configured. The preferred and supported method for ingress is Traefik. More information can be found on our [getting started guide](/.
+An Ingress (`ingress.main`) or a Gateway API route (`route.main`) is required to be configured. The chart adds the `/collabora/` path (when Collabora is enabled) and the `/.well-known/caldav` and `/.well-known/carddav` redirects to either of them. The preferred and supported method for ingress is Traefik. More information can be found on our [getting started guide](/.
 
 ## Nextcloud Configurations
 
