@@ -8,6 +8,10 @@
 {{- if and (.Values.ingress.main.enabled) (gt (len .Values.ingress.main.hosts) 0) -}}
   {{- $DOMAIN = (index .Values.ingress.main.hosts 0).host -}}
   {{- $URL = (printf "https://%s/" (index .Values.ingress.main.hosts 0).host) -}}
+{{/* Without an ingress, take the host of the primary route, as common worked it out */}}
+{{- else if and (include "tc.v1.common.lib.util.route.primary" $) (ne .Values.chartContext.appHost "127.0.0.1") -}}
+  {{- $DOMAIN = .Values.chartContext.appHost -}}
+  {{- $URL = (printf "%s/" .Values.chartContext.appUrl) -}}
 {{- end -}}
 
 secret:
