@@ -60,11 +60,19 @@ configmap:
       graphite_mapping.conf: >-
         mappings:
 
+        # Netdata in TrueNAS 27+ emits anomaly_detection.* charts; they collide with the broad
+        # cgroup rules below and make /metrics return HTTP 500. Drop them first.
+        - match: 'truenas\.[^.]+\.anomaly_detection\..*'
+          match_type: "regex"
+          name: "dropped"
+          action: drop
+
+
         ################################################
         # memory mapping
         ################################################
 
-        - match: 'truenas\.(.*)\.system\.ram\.(.*)'
+        - match: 'truenas\.([^.]+)\.system\.ram\.(.*)'
           match_type: "regex"
           name: "physical_memory"
           labels:
@@ -72,7 +80,7 @@ configmap:
             instance: "${1}"
             kind: "${2}"
 
-        - match: 'truenas\.(.*)\.mem\.(.*)\.(.*)'
+        - match: 'truenas\.([^.]+)\.mem\.(.*)\.(.*)'
           match_type: "regex"
           name: "memory_${2}"
           labels:
@@ -80,7 +88,7 @@ configmap:
             instance: "${1}"
             kind: "${3}"
 
-        - match: 'truenas\.(.*)\.system\.swap\.(.*)'
+        - match: 'truenas\.([^.]+)\.system\.swap\.(.*)'
           match_type: "regex"
           name: "swap"
           labels:
@@ -92,7 +100,7 @@ configmap:
         # service mapping
         ################################################
 
-        - match: 'truenas\.(.*)\.services\.cpu\.(.*)'
+        - match: 'truenas\.([^.]+)\.services\.cpu\.(.*)'
           match_type: "regex"
           name: "services_cpu"
           labels:
@@ -100,7 +108,7 @@ configmap:
             instance: "${1}"
             service: "${2}"
 
-        - match: 'truenas\.(.*)\.services\.io_ops_read\.(.*)'
+        - match: 'truenas\.([^.]+)\.services\.io_ops_read\.(.*)'
           match_type: "regex"
           name: "services_iops"
           labels:
@@ -109,7 +117,7 @@ configmap:
             op: "read"
             service: "${2}"
 
-        - match: 'truenas\.(.*)\.services\.io_ops_write\.(.*)'
+        - match: 'truenas\.([^.]+)\.services\.io_ops_write\.(.*)'
           match_type: "regex"
           name: "services_iops"
           labels:
@@ -118,7 +126,7 @@ configmap:
             op: "write"
             service: "${2}"
 
-        - match: 'truenas\.(.*)\.services\.io_read\.(.*)'
+        - match: 'truenas\.([^.]+)\.services\.io_read\.(.*)'
           match_type: "regex"
           name: "services_io"
           labels:
@@ -127,7 +135,7 @@ configmap:
             op: "read"
             service: "${2}"
 
-        - match: 'truenas\.(.*)\.services\.io_write\.(.*)'
+        - match: 'truenas\.([^.]+)\.services\.io_write\.(.*)'
           match_type: "regex"
           name: "services_io"
           labels:
@@ -136,7 +144,7 @@ configmap:
             op: "write"
             service: "${2}"
 
-        - match: 'truenas\.(.*)\.services\.mem_usage\.(.*)'
+        - match: 'truenas\.([^.]+)\.services\.mem_usage\.(.*)'
           match_type: "regex"
           name: "services_mem"
           labels:
@@ -148,7 +156,7 @@ configmap:
         # disk smart metrics
         ################################################
 
-        - match: 'truenas\.(.*)\.smart\.log\.smart\.disktemp\.(.*)\.(.*)'
+        - match: 'truenas\.([^.]+)\.smart\.log\.smart\.disktemp\.(.*)\.(.*)'
           match_type: "regex"
           name: "disk_temperature"
           labels:
@@ -156,7 +164,7 @@ configmap:
             instance: "${1}"
             serial: "${2}"
 
-        - match: 'truenas\.(.*)\.smart_log_smart\.disktemp\.(.*)\.(.*)'
+        - match: 'truenas\.([^.]+)\.smart_log_smart\.disktemp\.(.*)\.(.*)'
           match_type: "regex"
           name: "disk_temperature"
           labels:
@@ -168,7 +176,7 @@ configmap:
         # disk operation mappings
         ################################################
 
-        - match: 'truenas\.(.*)\.disk\.(.*)\.(.*)'
+        - match: 'truenas\.([^.]+)\.disk\.(.*)\.(.*)'
           match_type: "regex"
           name: "disk_io"
           labels:
@@ -177,7 +185,7 @@ configmap:
             disk: "${2}"
             op: "${3}"
 
-        - match: 'truenas\.(.*)\.disk_ops\.(.*)\.(.*)'
+        - match: 'truenas\.([^.]+)\.disk_ops\.(.*)\.(.*)'
           match_type: "regex"
           name: "disk_io_ops"
           labels:
@@ -186,7 +194,7 @@ configmap:
             disk: "${2}"
             op: "${3}"
 
-        - match: 'truenas\.(.*)\.disk_ext\.(.*)\.(.*)'
+        - match: 'truenas\.([^.]+)\.disk_ext\.(.*)\.(.*)'
           match_type: "regex"
           name: "disk_io"
           labels:
@@ -195,7 +203,7 @@ configmap:
             disk: "${2}"
             op: "${3}"
 
-        - match: 'truenas\.(.*)\.disk_ext_ops\.(.*)\.(.*)'
+        - match: 'truenas\.([^.]+)\.disk_ext_ops\.(.*)\.(.*)'
           match_type: "regex"
           name: "disk_io_ops"
           labels:
@@ -204,7 +212,7 @@ configmap:
             disk: "${2}"
             op: "${3}"
 
-        - match: 'truenas\.(.*)\.disk_backlog\.(.*)\.backlog'
+        - match: 'truenas\.([^.]+)\.disk_backlog\.(.*)\.backlog'
           match_type: "regex"
           name: "disk_io_backlog"
           labels:
@@ -212,7 +220,7 @@ configmap:
             instance: "${1}"
             disk: "${2}"
 
-        - match: 'truenas\.(.*)\.disk_busy\.(.*)\.busy'
+        - match: 'truenas\.([^.]+)\.disk_busy\.(.*)\.busy'
           match_type: "regex"
           name: "disk_busy"
           labels:
@@ -220,7 +228,7 @@ configmap:
             instance: "${1}"
             disk: "${2}"
 
-        - match: 'truenas\.(.*)\.disk_util\.(.*)\.utilization'
+        - match: 'truenas\.([^.]+)\.disk_util\.(.*)\.utilization'
           match_type: "regex"
           name: "disk_utilization"
           labels:
@@ -228,7 +236,7 @@ configmap:
             instance: "${1}"
             disk: "${2}"
 
-        - match: 'truenas\.(.*)\.disk_mops\.(.*)\.(.*)'
+        - match: 'truenas\.([^.]+)\.disk_mops\.(.*)\.(.*)'
           match_type: "regex"
           name: "disk_io"
           labels:
@@ -237,7 +245,7 @@ configmap:
             disk: "${2}"
             op: "merged_${3}"
 
-        - match: 'truenas\.(.*)\.disk_ext_mops\.(.*)\.(.*)'
+        - match: 'truenas\.([^.]+)\.disk_ext_mops\.(.*)\.(.*)'
           match_type: "regex"
           name: "disk_io"
           labels:
@@ -246,7 +254,7 @@ configmap:
             disk: "${2}"
             op: "merged_${3}"
 
-        - match: 'truenas\.(.*)\.disk_iotime\.(.*)\.(.*)'
+        - match: 'truenas\.([^.]+)\.disk_iotime\.(.*)\.(.*)'
           match_type: "regex"
           name: "disk_iotime"
           labels:
@@ -255,7 +263,7 @@ configmap:
             disk: "${2}"
             op: "${3}"
 
-        - match: 'truenas\.(.*)\.disk_ext_iotime\.(.*)\.(.*)'
+        - match: 'truenas\.([^.]+)\.disk_ext_iotime\.(.*)\.(.*)'
           match_type: "regex"
           name: "disk_iotime"
           labels:
@@ -264,7 +272,7 @@ configmap:
             disk: "${2}"
             op: "${3}"
 
-        - match: 'truenas\.(.*)\.disk_qops\.(.*)\.operations'
+        - match: 'truenas\.([^.]+)\.disk_qops\.(.*)\.operations'
           match_type: "regex"
           name: "disk_qops"
           labels:
@@ -272,7 +280,7 @@ configmap:
             instance: "${1}"
             disk: "${2}"
 
-        - match: 'truenas\.(.*)\.disk_await\.(.*)\.(.*)'
+        - match: 'truenas\.([^.]+)\.disk_await\.(.*)\.(.*)'
           match_type: "regex"
           name: "disk_await"
           labels:
@@ -281,7 +289,7 @@ configmap:
             disk: "${2}"
             op: "${3}"
 
-        - match: 'truenas\.(.*)\.disk_ext_await\.(.*)\.(.*)'
+        - match: 'truenas\.([^.]+)\.disk_ext_await\.(.*)\.(.*)'
           match_type: "regex"
           name: "disk_await"
           labels:
@@ -290,7 +298,7 @@ configmap:
             disk: "${2}"
             op: "${3}"
 
-        - match: 'truenas\.(.*)\.disk_avgsz\.(.*)\.(.*)'
+        - match: 'truenas\.([^.]+)\.disk_avgsz\.(.*)\.(.*)'
           match_type: "regex"
           name: "disk_io_size"
           labels:
@@ -299,7 +307,7 @@ configmap:
             disk: "${2}"
             op: "${3}"
 
-        - match: 'truenas\.(.*)\.disk_ext_avgsz\.(.*)\.(.*)'
+        - match: 'truenas\.([^.]+)\.disk_ext_avgsz\.(.*)\.(.*)'
           match_type: "regex"
           name: "disk_io_size"
           labels:
@@ -308,7 +316,7 @@ configmap:
             disk: "${2}"
             op: "${3}"
 
-        - match: 'truenas\.(.*)\.disk_svctm\.(.*)\.svctm'
+        - match: 'truenas\.([^.]+)\.disk_svctm\.(.*)\.svctm'
           match_type: "regex"
           name: "disk_svctm"
           labels:
@@ -316,7 +324,7 @@ configmap:
             instance: "${1}"
             disk: "${2}"
 
-        - match: 'truenas\.(.*)\.system\.io\.(.*)'
+        - match: 'truenas\.([^.]+)\.system\.io\.(.*)'
           match_type: "regex"
           name: "system_io"
           labels:
@@ -328,7 +336,7 @@ configmap:
         # CPU mapping
         ################################################
 
-        - match: 'truenas\.(.*)\.system\.intr\.interrupts'
+        - match: 'truenas\.([^.]+)\.system\.intr\.interrupts'
           match_type: "regex"
           name: "interrupts"
           labels:
@@ -336,7 +344,7 @@ configmap:
             instance: "${1}"
             kind: "hard"
 
-        - match: 'truenas\.(.*)\.system\.cpu\.softirq'
+        - match: 'truenas\.([^.]+)\.system\.cpu\.softirq'
           match_type: "regex"
           name: "interrupts"
           labels:
@@ -344,7 +352,7 @@ configmap:
             instance: "${1}"
             kind: "soft"
 
-        - match: 'truenas\.(.*)\.cpu\.(.*)\.softirq'
+        - match: 'truenas\.([^.]+)\.cpu\.(.*)\.softirq'
           match_type: "regex"
           name: "cpu_softirq"
           labels:
@@ -352,14 +360,14 @@ configmap:
             instance: "${1}"
             cpu: "${2}"
 
-        - match: 'truenas\.(.*)\.system\.ctxt\.switches'
+        - match: 'truenas\.([^.]+)\.system\.ctxt\.switches'
           match_type: "regex"
           name: "context_switches"
           labels:
             job: "truenas"
             instance: "${1}"
 
-        - match: 'truenas\.(.*)\.system\.cpu\.(.*)'
+        - match: 'truenas\.([^.]+)\.system\.cpu\.(.*)'
           match_type: "regex"
           name: "cpu_total"
           labels:
@@ -367,7 +375,7 @@ configmap:
             instance: "${1}"
             kind: "${2}"
 
-        - match: 'truenas\.(.*)\.cputemp\.temperatures\.(.*)'
+        - match: 'truenas\.([^.]+)\.cputemp\.temperatures\.(.*)'
           match_type: "regex"
           name: "cpu_temperature"
           labels:
@@ -375,7 +383,7 @@ configmap:
             instance: "${1}"
             cpu: "cpu${2}"
 
-        - match: 'truenas\.(.*)\.cpu\.core_throttling\.(.*)'
+        - match: 'truenas\.([^.]+)\.cpu\.core_throttling\.(.*)'
           match_type: "regex"
           name: "cpu_throttling"
           labels:
@@ -383,7 +391,7 @@ configmap:
             instance: "${1}"
             cpu: "${2}"
 
-        - match: 'truenas\.(.*)\.cpu\.cpufreq\.(.*)'
+        - match: 'truenas\.([^.]+)\.cpu\.cpufreq\.(.*)'
           match_type: "regex"
           name: "cpu_frequency"
           labels:
@@ -391,7 +399,7 @@ configmap:
             instance: "${1}"
             cpu: "${2}"
 
-        - match: 'truenas\.(.*)\.cpu\.(.*)_cpuidle\.(.*)'
+        - match: 'truenas\.([^.]+)\.cpu\.(.*)_cpuidle\.(.*)'
           match_type: "regex"
           name: "cpu_idlestate"
           labels:
@@ -400,7 +408,7 @@ configmap:
             cpu: "${2}"
             state: "${3}"
 
-        - match: 'truenas\.(.*)\.cpu\.(.*)\.(.*)'
+        - match: 'truenas\.([^.]+)\.cpu\.(.*)\.(.*)'
           match_type: "regex"
           name: "cpu_usage"
           labels:
@@ -413,14 +421,14 @@ configmap:
         # process mapping
         ################################################
 
-        - match: 'truenas\.(.*)\.system\.forks\.started'
+        - match: 'truenas\.([^.]+)\.system\.forks\.started'
           match_type: "regex"
           name: "processes_forks"
           labels:
             job: "truenas"
             instance: "${1}"
 
-        - match: 'truenas\.(.*)\.system\.processes\.(.*)'
+        - match: 'truenas\.([^.]+)\.system\.processes\.(.*)'
           match_type: "regex"
           name: "processes"
           labels:
@@ -428,7 +436,7 @@ configmap:
             instance: "${1}"
             kind: "${2}"
 
-        - match: 'truenas\.(.*)\.system\.active_processes\.(.*)'
+        - match: 'truenas\.([^.]+)\.system\.active_processes\.(.*)'
           match_type: "regex"
           name: "processes"
           labels:
@@ -440,21 +448,21 @@ configmap:
         # uptime mapping
         ################################################
 
-        - match: 'truenas\.(.*)\.system\.uptime\.uptime'
+        - match: 'truenas\.([^.]+)\.system\.uptime\.uptime'
           match_type: "regex"
           name: "uptime"
           labels:
             job: "truenas"
             instance: "${1}"
 
-        - match: 'truenas\.(.*)\.system\.clock_sync_state\.state'
+        - match: 'truenas\.([^.]+)\.system\.clock_sync_state\.state'
           match_type: "regex"
           name: "clock_synced"
           labels:
             job: "truenas"
             instance: "${1}"
 
-        - match: 'truenas\.(.*)\.system\.clock_status\.(.*)'
+        - match: 'truenas\.([^.]+)\.system\.clock_status\.(.*)'
           match_type: "regex"
           name: "clock_status"
           labels:
@@ -462,7 +470,7 @@ configmap:
             instance: "${1}"
             state: "${2}"
 
-        - match: 'truenas\.(.*)\.system\.clock_sync_offset\.offset'
+        - match: 'truenas\.([^.]+)\.system\.clock_sync_offset\.offset'
           match_type: "regex"
           name: "clock_offset"
           labels:
@@ -473,7 +481,7 @@ configmap:
         # load mapping
         ################################################
 
-        - match: 'truenas\.(.*)\.system\.load\.(.*)'
+        - match: 'truenas\.([^.]+)\.system\.load\.(.*)'
           match_type: "regex"
           name: "system_load"
           labels:
@@ -485,7 +493,7 @@ configmap:
         # nsfd mappings
         ################################################
 
-        - match: 'truenas\.(.*)\.nfsd\.(.*)\.(.*)'
+        - match: 'truenas\.([^.]+)\.nfsd\.(.*)\.(.*)'
           match_type: "regex"
           name: "nfs_${2}"
           labels:
@@ -497,7 +505,7 @@ configmap:
         # zfs mappings
         ################################################
 
-        - match: 'truenas\.(.*)\.zfs\.(.*)\.(.*)'
+        - match: 'truenas\.([^.]+)\.zfs\.(.*)\.(.*)'
           match_type: "regex"
           name: "zfs_${2}"
           labels:
@@ -505,7 +513,17 @@ configmap:
             instance: "${1}"
             op: "${3}"
 
-        - match: 'truenas\.(.*)\.zfspool\.state_(.*)\.(.*)'
+        - match: 'truenas\.([^.]+)\.zfspool\.state_(.*)\.(.*)'
+          match_type: "regex"
+          name: "zfs_pool"
+          labels:
+            job: "truenas"
+            instance: "${1}"
+            pool: "${2}"
+            state: "${3}"
+
+        # Netdata >= 2.x (TrueNAS 27+) renamed the pool state chart to zfspool_<pool>_health_state
+        - match: 'truenas\.([^.]+)\.zfspool\.zfspool_(.+)_health_state\.(.*)'
           match_type: "regex"
           name: "zfs_pool"
           labels:
@@ -518,7 +536,7 @@ configmap:
         # network mappings
         ################################################
 
-        - match: 'truenas\.(.*)\.net\.(.*)\.(.*)'
+        - match: 'truenas\.([^.]+)\.net\.(.*)\.(.*)'
           match_type: "regex"
           name: "interface_io"
           labels:
@@ -527,7 +545,7 @@ configmap:
             interface: "${2}"
             op: "${3}"
 
-        - match: 'truenas\.(.*)\.net_speed\.(.*)\.speed'
+        - match: 'truenas\.([^.]+)\.net_speed\.(.*)\.speed'
           match_type: "regex"
           name: "interface_speed"
           labels:
@@ -535,7 +553,7 @@ configmap:
             instance: "${1}"
             interface: "${2}"
 
-        - match: 'truenas\.(.*)\.net_duplex\.(.*)\.(.*)'
+        - match: 'truenas\.([^.]+)\.net_duplex\.(.*)\.(.*)'
           match_type: "regex"
           name: "interface_duplex"
           labels:
@@ -544,7 +562,7 @@ configmap:
             interface: "${2}"
             state: "${3}"
 
-        - match: 'truenas\.(.*)\.net_operstate\.(.*)\.(.*)'
+        - match: 'truenas\.([^.]+)\.net_operstate\.(.*)\.(.*)'
           match_type: "regex"
           name: "interface_operationstate"
           labels:
@@ -553,7 +571,7 @@ configmap:
             interface: "${2}"
             state: "${3}"
 
-        - match: 'truenas\.(.*)\.net_carrier\.(.*)\.(.*)'
+        - match: 'truenas\.([^.]+)\.net_carrier\.(.*)\.(.*)'
           match_type: "regex"
           name: "interface_carrierstate"
           labels:
@@ -562,7 +580,7 @@ configmap:
             interface: "${2}"
             state: "${3}"
 
-        - match: 'truenas\.(.*)\.net_mtu\.(.*)\.mtu'
+        - match: 'truenas\.([^.]+)\.net_mtu\.(.*)\.mtu'
           match_type: "regex"
           name: "interface_mtu"
           labels:
@@ -570,7 +588,7 @@ configmap:
             instance: "${1}"
             interface: "${2}"
 
-        - match: 'truenas\.(.*)\.net_packets\.(.*)\.(.*)'
+        - match: 'truenas\.([^.]+)\.net_packets\.(.*)\.(.*)'
           match_type: "regex"
           name: "interface_packets"
           labels:
@@ -579,7 +597,7 @@ configmap:
             interface: "${2}"
             op: "${3}"
 
-        - match: 'truenas\.(.*)\.net_errors\.(.*)\.(.*)'
+        - match: 'truenas\.([^.]+)\.net_errors\.(.*)\.(.*)'
           match_type: "regex"
           name: "interface_errors"
           labels:
@@ -588,7 +606,7 @@ configmap:
             interface: "${2}"
             op: "${3}"
 
-        - match: 'truenas\.(.*)\.net_drops\.(.*)\.(.*)'
+        - match: 'truenas\.([^.]+)\.net_drops\.(.*)\.(.*)'
           match_type: "regex"
           name: "interface_drops"
           labels:
@@ -597,7 +615,7 @@ configmap:
             interface: "${2}"
             op: "${3}"
 
-        - match: 'truenas\.(.*)\.system\.net\.(.*)'
+        - match: 'truenas\.([^.]+)\.system\.net\.(.*)'
           match_type: "regex"
           name: "system_net_io"
           labels:
@@ -609,7 +627,7 @@ configmap:
         # k3s mappings
         ################################################
 
-        - match: 'truenas\.(.*)\.k3s_stats\.k3s_pod_stats\.(.*)\.cpu'
+        - match: 'truenas\.([^.]+)\.k3s_stats\.k3s_pod_stats\.(.*)\.cpu'
           match_type: "regex"
           name: "k3s_pod_cpu"
           labels:
@@ -617,7 +635,7 @@ configmap:
             instance: "${1}"
             pod: "${2}"
 
-        - match: 'truenas\.(.*)\.k3s_stats\.k3s_pod_stats\.(.*)\.mem'
+        - match: 'truenas\.([^.]+)\.k3s_stats\.k3s_pod_stats\.(.*)\.mem'
           match_type: "regex"
           name: "k3s_pod_mem"
           labels:
@@ -625,7 +643,7 @@ configmap:
             instance: "${1}"
             pod: "${2}"
 
-        - match: 'truenas\.(.*)\.k3s_stats\.k3s_pod_stats\.(.*)\.net\.(.*)'
+        - match: 'truenas\.([^.]+)\.k3s_stats\.k3s_pod_stats\.(.*)\.net\.(.*)'
           match_type: "regex"
           name: "k3s_pod_net"
           labels:
@@ -638,7 +656,7 @@ configmap:
         # cgroup mappings
         ################################################
 
-        - match: 'truenas\.(.*)\.(.*)\.cpu_full_pressure\.(.*)'
+        - match: 'truenas\.([^.]+)\.(.*)\.cpu_full_pressure\.(.*)'
           match_type: "regex"
           name: "cgroup_cpu_full_pressure"
           labels:
@@ -648,7 +666,7 @@ configmap:
             cgroup: "${2}"
             unit: "percent"
 
-        - match: 'truenas\.(.*)\.(.*)\.cpu_full_pressure_stall_time\.time'
+        - match: 'truenas\.([^.]+)\.(.*)\.cpu_full_pressure_stall_time\.time'
           match_type: "regex"
           name: "cgroup_cpu_full_pressure_stall_time"
           labels:
@@ -658,7 +676,7 @@ configmap:
             cgroup: "${2}"
             unit: "ms"
 
-        - match: 'truenas\.(.*)\.(.*)\.cpu_limit\.used'
+        - match: 'truenas\.([^.]+)\.(.*)\.cpu_limit\.used'
           match_type: "regex"
           name: "cgroup_cpu_limit"
           labels:
@@ -667,7 +685,7 @@ configmap:
             cgroup: "${2}"
             unit: "percent"
 
-        - match: 'truenas\.(.*)\.(.*)\.cpu_some_pressure\.(.*)'
+        - match: 'truenas\.([^.]+)\.(.*)\.cpu_some_pressure\.(.*)'
           match_type: "regex"
           name: "cgroup_cpu_some_pressure"
           labels:
@@ -677,7 +695,7 @@ configmap:
             cgroup: "${2}"
             unit: "percent"
 
-        - match: 'truenas\.(.*)\.(.*)\.cpu_some_pressure_stall_time\.time'
+        - match: 'truenas\.([^.]+)\.(.*)\.cpu_some_pressure_stall_time\.time'
           match_type: "regex"
           name: "cgroup_cpu_some_pressure_stall_time"
           labels:
@@ -687,7 +705,7 @@ configmap:
             cgroup: "${2}"
             unit: "ms"
 
-        - match: 'truenas\.(.*)\.(.*)\.cpu\.(.*)'
+        - match: 'truenas\.([^.]+)\.(.*)\.cpu\.(.*)'
           match_type: "regex"
           name: "cgroup_cpu_usage"
           labels:
@@ -697,7 +715,17 @@ configmap:
             cgroup: "${2}"
             unit: "percent"
 
-        - match: 'truenas\.(.*)\.(.*)\.io_full_pressure\.(.*)'
+        - match: 'truenas\.([^.]+)\.(.*)\.io\.(.*)'
+          match_type: "regex"
+          name: "cgroup_io_usage"
+          labels:
+            job: "truenas"
+            type: "${3}"
+            instance: "${1}"
+            cgroup: "${2}"
+            unit: "KiB/s"
+
+        - match: 'truenas\.([^.]+)\.(.*)\.io_full_pressure\.(.*)'
           match_type: "regex"
           name: "cgroup_io_full_pressure"
           labels:
@@ -707,7 +735,7 @@ configmap:
             cgroup: "${2}"
             unit: "percent"
 
-        - match: 'truenas\.(.*)\.(.*)\.io_full_pressure_stall_time\.time'
+        - match: 'truenas\.([^.]+)\.(.*)\.io_full_pressure_stall_time\.time'
           match_type: "regex"
           name: "cgroup_io_full_pressure_stall_time"
           labels:
@@ -717,7 +745,7 @@ configmap:
             cgroup: "${2}"
             unit: "ms"
 
-        - match: 'truenas\.(.*)\.(.*)\.io_some_pressure\.(.*)'
+        - match: 'truenas\.([^.]+)\.(.*)\.io_some_pressure\.(.*)'
           match_type: "regex"
           name: "cgroup_io_some_pressure"
           labels:
@@ -727,7 +755,7 @@ configmap:
             cgroup: "${2}"
             unit: "percent"
 
-        - match: 'truenas\.(.*)\.(.*)\.io_some_pressure_stall_time\.time'
+        - match: 'truenas\.([^.]+)\.(.*)\.io_some_pressure_stall_time\.time'
           match_type: "regex"
           name: "cgroup_io_some_pressure_stall_time"
           labels:
@@ -737,7 +765,17 @@ configmap:
             cgroup: "${2}"
             unit: "ms"
 
-        - match: 'truenas\.(.*)\.(.*)\.mem_full_pressure\.(.*)'
+        - match: 'truenas\.([^.]+)\.(.*)\.mem\.(.*)'
+          match_type: "regex"
+          name: "cgroup_memory_detailed_usage"
+          labels:
+            job: "truenas"
+            type: "${3}"
+            instance: "${1}"
+            cgroup: "${2}"
+            unit: "MiB"
+
+        - match: 'truenas\.([^.]+)\.(.*)\.mem_full_pressure\.(.*)'
           match_type: "regex"
           name: "cgroup_mem_full_pressure"
           labels:
@@ -747,7 +785,7 @@ configmap:
             cgroup: "${2}"
             unit: "percent"
 
-        - match: 'truenas\.(.*)\.(.*)\.mem_full_pressure_stall_time\.time'
+        - match: 'truenas\.([^.]+)\.(.*)\.memory_full_pressure_stall_time\.time'
           match_type: "regex"
           name: "cgroup_mem_full_pressure_stall_time"
           labels:
@@ -757,7 +795,7 @@ configmap:
             cgroup: "${2}"
             unit: "ms"
 
-        - match: 'truenas\.(.*)\.(.*)\.mem_some_pressure\.(.*)'
+        - match: 'truenas\.([^.]+)\.(.*)\.mem_some_pressure\.(.*)'
           match_type: "regex"
           name: "cgroup_mem_some_pressure"
           labels:
@@ -767,7 +805,7 @@ configmap:
             cgroup: "${2}"
             unit: "percent"
 
-        - match: 'truenas\.(.*)\.(.*)\.mem_some_pressure_stall_time\.time'
+        - match: 'truenas\.([^.]+)\.(.*)\.memory_some_pressure_stall_time\.time'
           match_type: "regex"
           name: "cgroup_mem_some_pressure_stall_time"
           labels:
@@ -777,7 +815,7 @@ configmap:
             cgroup: "${2}"
             unit: "ms"
 
-        - match: 'truenas\.(.*)\.(.*)\.mem_usage\.(.*)'
+        - match: 'truenas\.([^.]+)\.(.*)\.mem_usage\.(.*)'
           match_type: "regex"
           name: "cgroup_mem_usage"
           labels:
@@ -787,7 +825,7 @@ configmap:
             cgroup: "${2}"
             unit: "MiB"
 
-        - match: 'truenas\.(.*)\.(.*)\.mem_usage_limit\.(.*)'
+        - match: 'truenas\.([^.]+)\.(.*)\.mem_usage_limit\.(.*)'
           match_type: "regex"
           name: "cgroup_mem_usage_limit"
           labels:
@@ -797,7 +835,7 @@ configmap:
             cgroup: "${2}"
             unit: "MiB"
 
-        - match: 'truenas\.(.*)\.(.*)\.mem_utilization'
+        - match: 'truenas\.([^.]+)\.(.*)\.mem_utilization'
           match_type: "regex"
           name: "cgroup_mem_utilization"
           labels:
@@ -806,7 +844,7 @@ configmap:
             cgroup: "${2}"
             unit: "percent"
 
-        - match: 'truenas\.(.*)\.(.*)\.pgfaults\.(.*)'
+        - match: 'truenas\.([^.]+)\.(.*)\.pgfaults\.(.*)'
           match_type: "regex"
           name: "cgroup_pgfaults"
           labels:
@@ -816,7 +854,7 @@ configmap:
             cgroup: "${2}"
             unit: "MiB/s"
 
-        - match: 'truenas\.(.*)\.(.*)\.throttled'
+        - match: 'truenas\.([^.]+)\.(.*)\.throttled'
           match_type: "regex"
           name: "cgroup_cpu_throttled"
           labels:
@@ -825,7 +863,7 @@ configmap:
             cgroup: "${2}"
             unit: "percent"
 
-        - match: 'truenas\.(.*)\.(.*)\.throttled_duration'
+        - match: 'truenas\.([^.]+)\.(.*)\.throttled_duration'
           match_type: "regex"
           name: "cgroup_cpu_throttled_duration"
           labels:
@@ -834,7 +872,7 @@ configmap:
             cgroup: "${2}"
             unit: "ms"
 
-        - match: 'truenas\.(.*)\.(.*)\.writeback\.(.*)'
+        - match: 'truenas\.([^.]+)\.(.*)\.writeback\.(.*)'
           match_type: "regex"
           name: "cgroup_writeback"
           labels:
@@ -843,3 +881,117 @@ configmap:
             instance: "${1}"
             cgroup: "${2}"
             unit: "MiB"
+
+        - match: 'truenas\.([^.]+)\.(.*)\.serviced_ops\.(.*)'
+          match_type: "regex"
+          name: "cgroup_serviced_ops"
+          labels:
+            job: "truenas"
+            type: "${3}"
+            instance: "${1}"
+            cgroup: "${2}"
+            unit: "op/s"
+
+        ################################################
+        # arcstat mapping
+        ################################################
+
+        - match: 'truenas\.([^.]+)\.truenas_arcstats\.(.*)\.(.*)'
+          match_type: "regex"
+          name: "truenas_arcstats"
+          labels:
+            job: "truenas"
+            type: "${2}"
+            subtype: "${3}"
+            instance: "${1}"
+
+        ################################################
+        # disk by ID mapping
+        ################################################
+
+        - match: 'truenas\.([^.]+)\.truenas_disk_stats\.(.*)\.(reads|writes)'
+          match_type: "regex"
+          name: "disk_io"
+          labels:
+            job: "truenas"
+            disk: "${2}"
+            instance: "${1}"
+            op: "${3}"
+            unit: "KiB/s"
+
+        - match: 'truenas\.([^.]+)\.truenas_disk_stats\.ops\.(.*)\.(read_ops|write_ops)'
+          match_type: "regex"
+          name: "disk_io_ops"
+          labels:
+            job: "truenas"
+            disk: "${2}"
+            instance: "${1}"
+            op: "${3}"
+            unit: "op/s"
+
+        - match: 'truenas\.([^.]+)\.truenas_disk_stats\.busy\.(.*)\.busy'
+          match_type: "regex"
+          name: "disk_busy"
+          labels:
+            job: "truenas"
+            disk: "${2}"
+            instance: "${1}"
+            unit: "ms"
+
+        ################################################
+        # disk space and inodes
+        ################################################
+
+        - match: 'truenas\.([^.]+)\.disk_space\.(.*)\.used'
+          match_type: "regex"
+          name: "disk_bytes_used"
+          labels:
+            job: "truenas"
+            mountpoint: "${2}"
+            instance: "${1}"
+            unit: "GiB"
+
+        - match: 'truenas\.([^.]+)\.disk_space\.(.*)\.avail'
+          match_type: "regex"
+          name: "disk_bytes_avail"
+          labels:
+            job: "truenas"
+            mountpoint: "${2}"
+            instance: "${1}"
+            unit: "GiB"
+
+        - match: 'truenas\.([^.]+)\.disk_space\.(.*)\.reserved_for_root'
+          match_type: "regex"
+          name: "disk_bytes_reserved_for_root"
+          labels:
+            job: "truenas"
+            mountpoint: "${2}"
+            instance: "${1}"
+            unit: "GiB"
+
+        - match: 'truenas\.([^.]+)\.disk_inodes\.(.*)\.used'
+          match_type: "regex"
+          name: "disk_inodes_used"
+          labels:
+            job: "truenas"
+            mountpoint: "${2}"
+            instance: "${1}"
+            unit: "inodes"
+
+        - match: 'truenas\.([^.]+)\.disk_inodes\.(.*)\.avail'
+          match_type: "regex"
+          name: "disk_inodes_avail"
+          labels:
+            job: "truenas"
+            mountpoint: "${2}"
+            instance: "${1}"
+            unit: "inodes"
+
+        - match: 'truenas\.([^.]+)\.disk_inodes\.(.*)\.reserved_for_root'
+          match_type: "regex"
+          name: "disk_inodes_reserved_for_root"
+          labels:
+            job: "truenas"
+            mountpoint: "${2}"
+            instance: "${1}"
+            unit: "inodes"
