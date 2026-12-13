@@ -28,7 +28,7 @@ These rules apply to `values.yaml` and `ci/*-values.yaml` of application charts.
 
 Golden rule 13 in [`AGENTS.md`](../../AGENTS.md) covers the default PostgreSQL dependency and the chart Secret. The chart-specific rules are:
 
-- SQLite and other local-file databases are not a recommended setup on Kubernetes (they break with multiple replicas). Do not make one the default when the app offers a server database, and do not add dedicated values keys or `ci/` files for it. When the app supports both, users who want SQLite override the `env` themselves; when the app only supports SQLite, document the single-replica limitation and any required setup in the chart docs.
+- SQLite and other local-file databases are not a recommended setup on Kubernetes (they break with multiple replicas). Do not make one the default when the app offers a server database, and do not add dedicated values keys or `ci/` files for it.
 - Valkey: enable `dependencies.valkey` by default when the app needs a Redis-compatible cache or queue; the connection details are below. Do not use the legacy `redis` key or a Helm subchart, and do not add a `ci/` file just for Valkey.
 - Add optional features (e.g. metrics) only when they are complete and secure. Do not ship a half-configured feature: an endpoint that needs credentials must get them from a Secret, and a feature that is not wired correctly is left out.
 
