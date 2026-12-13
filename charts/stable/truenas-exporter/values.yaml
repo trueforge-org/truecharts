@@ -671,7 +671,7 @@ configmap:
           name: "cgroup_cpu_full_pressure_stall_time"
           labels:
             job: "truenas"
-            dimension: "${3}"
+            dimension: "time"
             instance: "${1}"
             cgroup: "${2}"
             unit: "ms"
@@ -700,7 +700,7 @@ configmap:
           name: "cgroup_cpu_some_pressure_stall_time"
           labels:
             job: "truenas"
-            dimension: "${3}"
+            dimension: "time"
             instance: "${1}"
             cgroup: "${2}"
             unit: "ms"
@@ -740,7 +740,7 @@ configmap:
           name: "cgroup_io_full_pressure_stall_time"
           labels:
             job: "truenas"
-            dimension: "${3}"
+            dimension: "time"
             instance: "${1}"
             cgroup: "${2}"
             unit: "ms"
@@ -760,7 +760,7 @@ configmap:
           name: "cgroup_io_some_pressure_stall_time"
           labels:
             job: "truenas"
-            dimension: "${3}"
+            dimension: "time"
             instance: "${1}"
             cgroup: "${2}"
             unit: "ms"
@@ -790,7 +790,7 @@ configmap:
           name: "cgroup_mem_full_pressure_stall_time"
           labels:
             job: "truenas"
-            dimension: "${3}"
+            dimension: "time"
             instance: "${1}"
             cgroup: "${2}"
             unit: "ms"
@@ -810,7 +810,7 @@ configmap:
           name: "cgroup_mem_some_pressure_stall_time"
           labels:
             job: "truenas"
-            dimension: "${3}"
+            dimension: "time"
             instance: "${1}"
             cgroup: "${2}"
             unit: "ms"
