@@ -12,7 +12,7 @@ description: "Rules for application chart values.yaml and ci values: common sche
 
 These rules apply to `values.yaml` and `ci/*-values.yaml` of application charts. They add to [`charts.instructions.md`](charts.instructions.md) and [`AGENTS.md`](../../AGENTS.md).
 
-- Keep the first line exactly: `# yaml-language-server: $schema=./values.schema.json`. The chart's committed `values.schema.json` only has a file `$ref` to `../../library/common/values.schema.json` (Helm does not allow URLs). CI and the release replace it with the full `common` schema for the `common` version in `Chart.yaml`, with `.github/scripts/embed_common_schema.sh`. Run that script on the chart before a local `helm lint` or `helm template`, and never commit the result (restore it with `git checkout -- <chart>/values.schema.json`).
+- Keep the first line of `values.yaml` exactly `# yaml-language-server: $schema=./values.schema.json`, and the first line of every `ci/*-values.yaml` exactly `# yaml-language-server: $schema=../values.schema.json`. The path is resolved relative to the YAML file, so CI values point at the chart root. The chart's committed `values.schema.json` only has a file `$ref` to `../../library/common/values.schema.json` (Helm does not allow URLs). CI and the release replace it with the full `common` schema for the `common` version in `Chart.yaml`, with `.github/scripts/embed_common_schema.sh`. Run that script on the chart before a local `helm lint` or `helm template`, and never commit the result (restore it with `git checkout -- <chart>/values.schema.json`).
 - Every key must be valid for the `common` values schema (`charts/library/common/values.schema.json`). CI validates every chart's `values.yaml` against it.
 - Only set values that differ from the `common` defaults in `charts/library/common/values.yaml`. Do not copy defaults.
 - Images: `image: { repository, pullPolicy: IfNotPresent, tag: <version>@sha256:<digest> }`. Put extra images in `<name>Image` keys (e.g. `postgresImage`) and select them in containers with `imageSelector: <name>Image`.
@@ -24,12 +24,20 @@ These rules apply to `values.yaml` and `ci/*-values.yaml` of application charts.
 - Most `common` value strings are rendered with `tpl`, so you can reference other values, e.g. `"{{ .Values.service.main.ports.main.port }}"`.
 - The app must work without manual config-file editing, with sensible, secure defaults.
 
+## Recommended defaults
+
+Golden rule 13 in [`AGENTS.md`](../../AGENTS.md) covers the default PostgreSQL dependency and the chart Secret. The chart-specific rules are:
+
+- SQLite and other local-file databases are not a recommended setup on Kubernetes (they break with multiple replicas). Do not make one the default when the app offers a server database, and do not add dedicated values keys or `ci/` files for it.
+- Valkey: enable `dependencies.valkey` by default when the app needs a Redis-compatible cache or queue; the connection details are below. Do not use the legacy `redis` key or a Helm subchart, and do not add a `ci/` file just for Valkey.
+- Add optional features (e.g. metrics) only when they are complete and secure. Do not ship a half-configured feature: an endpoint that needs credentials must get them from a Secret, and a feature that is not wired correctly is left out.
+
 ## Databases and caches
 
-Use the built-in options of `common`, never Helm chart dependencies or custom deployments. Do not set passwords in the chart values.
+Use the built-in options of `common`, never Helm chart dependencies or custom deployments. Never set a real password in the chart values; dependency passwords come from the dependency Secret, and chart Secrets use the visible placeholders such as `PLACEHOLDERPASSWORD`.
 
 - PostgreSQL: enable `dependencies.postgresql` (set `postgresqlUsername` and `postgresqlDatabase` in `depconfig`). It defaults to `mode: operator`, a single CloudNativePG cluster configured in `dependencies.postgresql.operator`. `mode: standalone` merges a plain PostgreSQL server instead.
-- Valkey (also for apps that expect Redis) and MariaDB: enable `dependencies.valkey` or `dependencies.mariadb`, and only override what the app needs.
+- Valkey (also for apps that expect Redis): connect through `.Values.dependencies.valkey.depconfig.creds`, see the example below. MariaDB: use `dependencies.mariadb`, and only override what the app needs.
 - The connection details are in the `<release>-postgresqlcreds`, `<release>-valkeycreds` and `<release>-mariadbcreds` Secrets, e.g. `postgresql-password`, `valkey-password` or `mariadb-password`. Load credentials from them with `secretKeyRef` and `expandObjectName: false`:
 
   ```yaml
@@ -42,5 +50,5 @@ Use the built-in options of `common`, never Helm chart dependencies or custom de
         key: valkey-password
   ```
 
-- The same details are in `.Values.dependencies.<name>.depconfig.creds`, as quoted strings. Only use the host and port from there, with `| trimAll "\""`.
+- The same details are in `.Values.dependencies.<name>.depconfig.creds`, as quoted strings, e.g. `plainhost`, `plainport` and `plainporthost`. Do not hardcode a host, port or password. A password from `creds` only goes into a Secret, never into a plain `env` value.
 - `dependencies.postgresql`, `mariadb`, `valkey`, `mongodb`, `clickhouse` and `memcached` are predefined in the `values.yaml` of `common` and disabled by default. The legacy top-level `redis`, `cnpg`, `valkey`, `mariadb`, `mongodb`, `clickhouse` and `memcached` keys fail rendering when enabled (the `solr` key always fails, as Solr was removed). Move them to `dependencies.<name>` (`redis` becomes `valkey`, `cnpg` becomes `postgresql`). See `charts/library/common/docs/dependencies/index.md`.

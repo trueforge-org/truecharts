@@ -89,6 +89,7 @@
 
 {{/* TODO: Do we have to cleanup when something (eg Collabora) is disabled? */}}
 {{- include "nextcloud.ingressInjector" $ -}}
+{{- include "nextcloud.routeInjector" $ -}}
 
 {{/* Render the templates */}}
 {{/* Store the configs that contain credentials as secrets, not configmaps */}}

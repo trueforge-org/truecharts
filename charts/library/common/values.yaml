@@ -92,7 +92,7 @@ image:
 
 ubuntuImage:
   repository: oci.trueforge.org/containerforge/ubuntu
-  tag: "26.4@sha256:ece8b52b33ca016ef131e8a3b28e4bc692bd4c8ee25a2ff44d6a37a916ab7d76"
+  tag: "26.4@sha256:66565a95632db5908fdffaa1e3a11ca1f37149f4c5a647232a046a4e970b0692"
   pullPolicy: IfNotPresent
 
 chartContext:
@@ -690,7 +690,7 @@ netshootImage:
 
 tailscaleImage:
   repository: oci.trueforge.org/containerforge/tailscale
-  tag: "1.104.7@sha256:9d71f2ee1bbd5bd064f4d536bf8f68119c40fef44e53c1412e1dc6b0408db7e9"
+  tag: "1.106.5@sha256:865d4a614aadd2a2f7fe3f4336f0a8495839f09f07780ea9fafc8b031f7a7b7f"
   pullPolicy: IfNotPresent
 
 codeserverImage:
@@ -735,7 +735,7 @@ memcachedImage:
 # -- Image of the mongodb dependency (see [dependencies.mongodb])
 mongodbImage:
   repository: oci.trueforge.org/containerforge/mongodb
-  tag: "9.0.4@sha256:5a8f6f0342bf3ac9784c3ee2b642566a5da2dcf56bfd03a4ba6ca222d5fd1847"
+  tag: "9.0.4@sha256:55221b46a6ff3c0d8d1595618e82b44e348ee239a3ec7308191b932464d23d91"
   pullPolicy: IfNotPresent
 
 # -- Image of the valkey dependency (see [dependencies.valkey])
@@ -747,7 +747,7 @@ valkeyImage:
 # -- Image of the metrics exporter of the valkey dependency in operator mode (see [dependencies.valkey.operator.exporter])
 valkeyExporterImage:
   repository: oci.trueforge.org/containerforge/redis-exporter
-  tag: "1.99.0@sha256:4f85751ea571d7374a62c2598f7eecbff66739e52dfd7ceef10d366093f3fff2"
+  tag: "1.100.0@sha256:6c75b231c8be8f05e5bd5b7be21c72232c457234c69cfb9895a77fe4afb5a05d"
   pullPolicy: IfNotPresent
 
 mariadbClientImage:
@@ -761,7 +761,7 @@ valkeyClientImage:
   pullPolicy: IfNotPresent
 mongodbClientImage:
   repository: oci.trueforge.org/containerforge/mongosh
-  tag: "2.14.3@sha256:8e30446115380f52ceb9ecfb49aac5bb7ae279ff755d3fa569daf3d75294a1cb"
+  tag: "2.14.4@sha256:4c5f765783a98d7c6be9529f1bd7094d7244740289a211d7d28d32fa5e47de7a"
   pullPolicy: IfNotPresent
 
 postgres15Image:
