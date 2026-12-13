@@ -854,15 +854,6 @@ configmap:
             cgroup: "${2}"
             unit: "MiB/s"
 
-        - match: 'truenas\.([^.]+)\.(.*)\.throttled'
-          match_type: "regex"
-          name: "cgroup_cpu_throttled"
-          labels:
-            job: "truenas"
-            instance: "${1}"
-            cgroup: "${2}"
-            unit: "percent"
-
         - match: 'truenas\.([^.]+)\.(.*)\.throttled_duration'
           match_type: "regex"
           name: "cgroup_cpu_throttled_duration"
@@ -871,6 +862,15 @@ configmap:
             instance: "${1}"
             cgroup: "${2}"
             unit: "ms"
+
+        - match: 'truenas\.([^.]+)\.(.*)\.throttled'
+          match_type: "regex"
+          name: "cgroup_cpu_throttled"
+          labels:
+            job: "truenas"
+            instance: "${1}"
+            cgroup: "${2}"
+            unit: "percent"
 
         - match: 'truenas\.([^.]+)\.(.*)\.writeback\.(.*)'
           match_type: "regex"
