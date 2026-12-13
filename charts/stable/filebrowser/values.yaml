@@ -1,8 +1,18 @@
 # yaml-language-server: $schema=./values.schema.json
 image:
-  repository: docker.io/filebrowser/filebrowser
+  repository: ghcr.io/gtsteffaniak/filebrowser
   pullPolicy: IfNotPresent
-  tag: v2.63.23@sha256:a469ea076d4a1b4b1d86a41d130f2f536cd9da996a2b1fb39c0d7635f9d89b9a
+  tag: 2.1.0-stable@sha256:17de8d0ac6a6bcfd5ef9aca43d6c0aa2fd031a07d6ee9b8a3b7c6c646efe35bf
+
+# The image's baked config uses /srv and port 80. To add sources or change
+# settings, mount your own config.yaml at /home/filebrowser/data/config.yaml.
+securityContext:
+  container:
+    capabilities:
+      # The image's baked config listens on port 80.
+      add:
+        - NET_BIND_SERVICE
+
 workload:
   main:
     podSpec:
@@ -11,32 +21,43 @@ workload:
           probes:
             liveness:
               type: http
-              path: /
+              path: /health
             readiness:
               type: http
-              path: /
+              path: /health
             startup:
               type: http
-              path: /
+              path: /health
           env:
-            FB_ADDRESS: ""
-            FB_BASEURL: ""
-            FB_DATABASE: "/database/filebrowser.db"
-            FB_CONFIG: "/config/filebrowser.json"
-            FB_ROOT: "/data"
-            FB_PORT: "{{ .Values.service.main.ports.main.port }}"
+            FILEBROWSER_DATABASE_PATH: /database/filebrowser.sqlite
+            # Reapplied on every start. Override the Secret and remove this
+            # variable after the first start to change the password in the UI.
+            FILEBROWSER_ADMIN_PASSWORD:
+              secretKeyRef:
+                name: credentials
+                key: admin-password
+
 service:
   main:
     ports:
       main:
         port: 10187
+        targetPort: 80
+
 persistence:
-  config:
-    enabled: true
-    mountPath: /config
   database:
     enabled: true
     mountPath: /database
   data:
     enabled: true
-    mountPath: /data
+    mountPath: /srv
+  cache:
+    enabled: true
+    type: emptyDir
+    mountPath: /home/filebrowser/tmp
+
+secret:
+  credentials:
+    enabled: true
+    data:
+      admin-password: "PLACEHOLDERPASSWORD"

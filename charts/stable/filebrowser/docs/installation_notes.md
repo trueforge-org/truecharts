@@ -2,19 +2,13 @@
 title: Installation notes
 ---
 
-## Credentials
+## Initial admin credentials
 
-- **Default Email**: `admin`
-- **Default Password**: `admin`
+- **Username**: `admin`
+- **Password**: read from the chart Secret `credentials`, key `admin-password`. The chart ships the visible placeholder `PLACEHOLDERPASSWORD`, so set a real password before installing.
 
-## Base Url
+FileBrowser Quantum reapplies `FILEBROWSER_ADMIN_PASSWORD` on every start. After the first start, either keep the Secret in sync with the password you use, or remove the `FILEBROWSER_ADMIN_PASSWORD` environment variable from the chart values so password changes made in the UI survive restarts.
 
-- Leave `BASEURL` field empty if you want ingress for the chart, otherwise the page loops on the loading screen
+## Custom configuration
 
-## Storage Access
-
-- Mount Hostpath to `App Data Storage` and point it to the location you want to access from filebrowser
-
-## Additional App Storage
-
-- To add `Additional App Storage` add `/data` to the beginning of the `Mount Path`. For example, if you want to add a mount for `/photos` the `Mount Path` would be `/data/photos`.
+The chart uses the image's baked `config.yaml`, which serves `/srv` on port 80. To add sources, change the port, enable OIDC, or run behind a reverse-proxy subpath, mount your own `config.yaml` at `/home/filebrowser/data/config.yaml`. See the [upstream configuration docs](https://filebrowserquantum.com/en/docs/getting-started/config/).
