@@ -15,7 +15,7 @@ By default, the chart sets:
 
 ### Upgrading from chart versions before `28.0.0`
 
-Starting with `28.0.0`, `HOME` moved from `/config` to `/cache` and `ESPHOME_DATA_DIR` is set to `/cache`. Device YAML configs remain in `/config`, while any toolchain caches previously downloaded into `/config/.cache` will be re-downloaded into `/cache` (you can remove `/config/.cache` manually to reclaim space). If you previously had an `ignored-devices.json` in `/config/.esphome/` or `/cache/data/`, copy it to `/cache/ignored-devices.json` so the dashboard keeps your ignored-devices list.
+Starting with `28.0.0`, `HOME` moved from `/config` to `/cache` and `ESPHOME_DATA_DIR` is set to `/cache`. Device YAML configs remain in `/config`, while any toolchain caches previously downloaded into `/config/.cache` will be re-downloaded into `/cache` (you can remove `/config/.cache` manually to reclaim space). If you are upgrading from chart `<= 25.9.4` (`appVersion <= 2026.6.5`) and have an `ignored-devices.json` in `/cache/data/` (or in `/config/.esphome/` if `ESPHOME_DATA_DIR` was manually unset), copy it to `/cache/ignored-devices.json` so the dashboard keeps your ignored-devices list.
 
 ## Preventing Compile OOM Kills
 
