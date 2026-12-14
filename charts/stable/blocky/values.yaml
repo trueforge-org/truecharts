@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=./values.schema.json
 image:
   repository: ghcr.io/0xerr0r/blocky
-  tag: v0.37.0@sha256:d9b6344d7c8f3fe577a47bc97b523faa116f7ea8a8901bfaf800a4dbdce64c96
+  tag: v0.38.0@sha256:04a5467be7b950b04e0070a50bf6d5e8b701f60ca58dc5753f514390dc884092
   pullPolicy: IfNotPresent
 k8sgatewayImage:
   repository: codeberg.org/k8s-gateway/k8s_gateway
@@ -221,27 +221,25 @@ blocking:
   # -- Number of errors allowed in a list before it is considered invalid
   maxErrorsPerSource: 5
 
-  # --  Add blocky whitelists
-  # `default` name is reservered for TrueCharts included default whitelist
-  # example shows the structure, though name should be changed when used
-  whitelist:
-    []
-    # - name: default
-    #  lists:
-    #   - https://raw.githubusercontent.com/anudeepND/whitelist/master/domains/optional-list.txt
-    #   - https://raw.githubusercontent.com/anudeepND/whitelist/master/domains/whitelist.txt
-    #   - https://raw.githubusercontent.com/rahilpathan/pihole-whitelist/main/1.LowWL.txt
+   # -- Additional Blocky whitelists.
+  # The "default" group is reserved for the built-in TrueCharts whitelist.
+  # Assign custom groups to clients using clientGroupsBlock.
+  whitelist: []
+  # - name: custom
+  #   lists:
+  #     - https://example.com/whitelist.txt
 
-  # -- Blocky blacklists
-  # `default` name is reservered for TrueCharts included default blacklist
-  # example shows the structure, though name should be changed when used
-  blacklist:
-    []
-    # - name: default
-    #  lists:
-    #   - https://big.oisd.nl/domainswild
+  # -- Additional Blocky blacklists.
+  # The following group names are reserved for the built-in TrueCharts blacklists:
+  # default, default-ads, default-tracking, default-malicious, default-suspicious.
+  # Assign custom groups to clients using clientGroupsBlock.
+  blacklist: []
+  # - name: custom
+  #   lists:
+  #     - https://example.com/blacklist.txt
 
-  # -- Blocky clientGroupsBlock
+  # -- Assign blocking groups to clients.
+  # The "default" client group applies to all clients without a specific assignment.
   clientGroupsBlock:
     - name: default
       groups:
@@ -250,6 +248,7 @@ blocking:
         - default-tracking
         - default-malicious
         - default-suspicious
+        # - custom
 
 # -- configure using hostsfile for lookups
 # Allows for using the hosts configured in kubernetes and such

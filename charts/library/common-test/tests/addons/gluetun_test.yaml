@@ -184,6 +184,18 @@ tests:
             value: 8080,8443,8089
       - documentIndex: *DeploymentDocument
         contains:
+          path: spec.template.spec.containers[1].env
+          content:
+            name: FIREWALL_ENABLED_DISABLING_IT_SHOOTS_YOU_IN_YOUR_FOOT
+            value: "on"
+      - documentIndex: *DeploymentDocument
+        notContains:
+          path: spec.template.spec.containers[1].env
+          content:
+            name: FIREWALL
+            value: "on"
+      - documentIndex: *DeploymentDocument
+        contains:
           path: spec.template.spec.containers[1].volumeMounts
           content: *content
       - documentIndex: *DeploymentDocument
@@ -325,3 +337,94 @@ tests:
                   path: up.sh
               optional: false
               secretName: test-release-name-common-test-gluetun-scripts
+
+  - it: addon gluetun renders the default env with the current gluetun keys
+    set:
+      addons:
+        gluetun:
+          enabled: true
+      workload: *workload
+      service: &simpleService
+        main:
+          enabled: true
+          primary: true
+          ports:
+            main:
+              enabled: true
+              primary: true
+              port: 8080
+    asserts:
+      - documentSelector: &deploy
+          path: kind
+          value: Deployment
+        contains:
+          path: spec.template.spec.containers[1].env
+          content:
+            name: DNS_SERVER
+            value: "off"
+      - documentSelector: *deploy
+        contains:
+          path: spec.template.spec.containers[1].env
+          content:
+            name: FIREWALL_ENABLED_DISABLING_IT_SHOOTS_YOU_IN_YOUR_FOOT
+            value: "off"
+      - documentSelector: *deploy
+        contains:
+          path: spec.template.spec.containers[1].env
+          content:
+            name: FIREWALL_INPUT_PORTS
+            value: ""
+      - documentSelector: *deploy
+        notContains:
+          path: spec.template.spec.containers[1].env
+          content:
+            name: DOT
+            value: "off"
+
+  - it: addon gluetun maps the legacy DOT key to DNS_SERVER
+    set:
+      addons:
+        gluetun:
+          enabled: true
+          container:
+            env:
+              DOT: "on"
+      workload: *workload
+      service: *simpleService
+    asserts:
+      - documentSelector: *deploy
+        contains:
+          path: spec.template.spec.containers[1].env
+          content:
+            name: DNS_SERVER
+            value: "on"
+      - documentSelector: *deploy
+        notContains:
+          path: spec.template.spec.containers[1].env
+          content:
+            name: DOT
+            value: "on"
+
+  - it: addon gluetun with the new firewall key on adds the cluster subnets and the main port
+    set:
+      addons:
+        gluetun:
+          enabled: true
+          container:
+            env:
+              FIREWALL_ENABLED_DISABLING_IT_SHOOTS_YOU_IN_YOUR_FOOT: "on"
+      workload: *workload
+      service: *simpleService
+    asserts:
+      - documentSelector: *deploy
+        contains:
+          path: spec.template.spec.containers[1].env
+          content:
+            name: FIREWALL_OUTBOUND_SUBNETS
+            value: 172.16.0.0/16,172.17.0.0/16
+      - documentSelector: *deploy
+        contains:
+          path: spec.template.spec.containers[1].env
+          content:
+            name: FIREWALL_INPUT_PORTS
+            value: "8080"

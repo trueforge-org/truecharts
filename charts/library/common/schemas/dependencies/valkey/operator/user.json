@@ -29,7 +29,8 @@
         }
       },
       "additionalProperties": false,
-      "description": "Secret with the passwords of the user."
+      "description": "Secret with the passwords of the user. Required with a `name` for an enabled user that does not set `nopass`, as valkey-operator 0.10 has no default Secret for the users anymore. The `default` user always uses the credentials of the dependency.",
+      "x-docs-required": true
     },
     "nopass": {
       "type": "boolean",

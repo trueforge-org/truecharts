@@ -1,0 +1,106 @@
+# yaml-language-server: $schema=./values.schema.json
+image:
+  repository: sctg/sctgdesk-server
+  pullPolicy: IfNotPresent
+  tag: sctg-v1.1.16-sctg.11@sha256:4f4bdb04024e9c6df89140a6cb460b71e3d7e3a92002196338e9d2517ed764b2
+workload:
+  main:
+    podSpec:
+      containers:
+        # hbbs: rendezvous (ID) server, API server and web console
+        main:
+          command:
+            - hbbs
+          # RELAY: public address of the relay (hbbr) that hbbs gives to clients, e.g. "rustdesk.example.com".
+          # Without it, clients use the ID server's host.
+          # env:
+          #   RELAY: ""
+          probes:
+            liveness:
+              enabled: true
+              type: http
+              path: /livez
+              port: 21114
+            readiness:
+              enabled: true
+              type: http
+              path: /readyz
+              port: 21114
+            startup:
+              enabled: true
+              type: tcp
+              port: 21114
+        # hbbr: relay server
+        hbbr:
+          enabled: true
+          primary: false
+          imageSelector: image
+          # Waits until hbbs has written the key pair (id_ed25519) to the shared data volume, the
+          # working directory: without it, hbbr would generate a different one on the first start
+          command:
+            - /bin/sh
+            - -c
+            - until [ -s id_ed25519 ]; do sleep 1; done; exec hbbr
+          env:
+            # Serves GET /livez and /readyz for the probes
+            HEALTH_PORT: "21120"
+            # Relay key: only clients with the server key may use the relay. "_" loads the
+            # key pair of hbbs; an empty key turns the check off
+            KEY: "_"
+          probes:
+            liveness:
+              enabled: true
+              type: http
+              path: /livez
+              port: 21120
+            readiness:
+              enabled: true
+              type: http
+              path: /readyz
+              port: 21120
+            startup:
+              enabled: true
+              type: tcp
+              port: 21117
+service:
+  # Web console and REST API (client login, address book)
+  main:
+    ports:
+      main:
+        port: 21114
+  # RustDesk protocol ports. Clients need 21115-21117 TCP and 21116 UDP, e.g. through a LoadBalancer
+  hbb:
+    enabled: true
+    ports:
+      relay:
+        enabled: true
+        primary: true
+        port: 21117
+        protocol: tcp
+      nat:
+        enabled: true
+        port: 21115
+        protocol: tcp
+      id:
+        enabled: true
+        port: 21116
+        protocol: tcp
+      id-udp:
+        enabled: true
+        port: 21116
+        protocol: udp
+      # WebSocket ports of the web client
+      hbbs-ws:
+        enabled: true
+        port: 21118
+        protocol: tcp
+      hbbr-ws:
+        enabled: true
+        port: 21119
+        protocol: tcp
+persistence:
+  data:
+    enabled: true
+    mountPath: /usr/local/share/sctgdesk
+    # hbbs and hbbr both work in this directory (key pair)
+    targetSelectAll: true

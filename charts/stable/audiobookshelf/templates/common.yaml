@@ -7,8 +7,5 @@
   {{- $_ := set .Values.secret "secrets" $secrets -}}
 {{- end -}}
 
-{{- $newMiddlewares :=  list "tc-opencors-chain" }}
-{{- $_ := set .Values.ingress.main "fixedMiddlewares" $newMiddlewares -}}
-
 {{/* Render the templates */}}
 {{ include "tc.v1.common.loader.apply" . }}

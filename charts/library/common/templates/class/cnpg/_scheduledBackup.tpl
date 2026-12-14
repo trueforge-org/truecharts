@@ -4,7 +4,14 @@
 
   {{/* Naming */}}
   {{- $backupName := printf "%v-sched-backup-%v" $objectData.name $objectData.backupName -}}
+  {{/* Validate the full name first, so the hash below can not hide invalid characters */}}
   {{- include "tc.v1.common.lib.chart.names.validation" (dict "name" $backupName "length" 253) -}}
+  {{/* CNPG puts the name in a label of every Backup it creates, which allows 63 characters.
+       A longer name is shortened with a hash of the full name, so it stays unique and stable. Shorter names stay as they are */}}
+  {{- if gt (len $backupName) 63 -}}
+    {{- $backupName = printf "%s-%s" (trunc 54 $backupName | trimSuffix "-") (sha256sum $backupName | trunc 8) -}}
+  {{- end -}}
+  {{- include "tc.v1.common.lib.chart.names.validation" (dict "name" $backupName "length" 63) -}}
 
   {{/* Metadata */}}
   {{- $objLabels := $objectData.labels | default dict -}}

@@ -145,8 +145,12 @@
           "$ref": "podSecurityContext.json"
         }
       ],
-      "default": {},
-      "description": "Overrides of the security context of the pods. Defaults to the `securityContext` of the chart (`runAsUser`, `runAsGroup`, `fsGroup`)."
+      "default": {
+        "supplementalGroups": [
+          102
+        ]
+      },
+      "description": "Overrides of the security context of the pods. Defaults to the `securityContext` of the chart (`runAsUser`, `runAsGroup`, `fsGroup`). `supplementalGroups` defaults to `[102]`, the valkey group of `valkeyImage`, which keeps `/etc/valkey` for that group only while the operator mounts the system passwords below it."
     },
     "serviceAccountName": {
       "type": "string",

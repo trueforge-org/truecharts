@@ -98,12 +98,27 @@
     {{- $enableSuperUser = $objectData.cluster.enableSuperuserAccess -}}
   {{- end -}}
 
-  {{/* Node Maintenance Window */}}
+  {{/* Node Maintenance Window and PodDisruptionBudgets */}}
+  {{/* The window is only rendered when it is needed, CNPG recommends [enablePDB] instead */}}
+  {{- $renderWindow := false -}}
+  {{- $enablePDB := "" -}}
   {{- if $objectData.cluster.singleNode -}}
-    {{- $inProgress = true -}}
+    {{- if gt ($instances | int) 1 -}}
+      {{/* Several instances on one node: keep the window, so drained instances reuse their PVCs without waiting for the others */}}
+      {{- $inProgress = true -}}
+      {{- $renderWindow = true -}}
+    {{- else -}}
+      {{/* A single instance can not move, so a PDB would only block node drains */}}
+      {{- $enablePDB = false -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- if (kindIs "bool" $objectData.cluster.enablePDB) -}}
+    {{- $enablePDB = $objectData.cluster.enablePDB -}}
   {{- end -}}
 
   {{- with $objectData.cluster.nodeMaintenanceWindow -}}
+    {{- $renderWindow = true -}}
     {{- if (kindIs "bool" .inProgress) -}}
       {{ $inProgress = .inProgress -}}
     {{- end -}}
@@ -221,9 +236,14 @@ spec:
       {{- end -}}
     {{- end -}}
   {{- end }}
+  {{- if kindIs "bool" $enablePDB }}
+  enablePDB: {{ $enablePDB }}
+  {{- end }}
+  {{- if $renderWindow }}
   nodeMaintenanceWindow:
     inProgress: {{ $inProgress }}
     reusePVC: {{ $reusePVC }}
+  {{- end }}
   {{- with (include "tc.v1.common.lib.container.resources" (dict "rootCtx" $rootCtx "objectData" $objectData.cluster) | trim) }}
   resources:
     {{- . | nindent 4 }}
@@ -242,7 +262,8 @@ spec:
       {{- include "tc.v1.common.lib.storage.pvc.spec" (dict "rootCtx" $rootCtx "objectData" $objectData.cluster.walStorage) | trim | nindent 6 }}
   {{- if $enableMonitoring }}
   monitoring:
-    enablePodMonitor: {{ $enableMonitoring }}
+    {{/* Common renders the PodMonitor, the operator-managed one is deprecated */}}
+    enablePodMonitor: false
     disableDefaultQueries: {{ $disableDefaultQueries }}
     {{- if $customQueries }}
     customQueriesConfigMap:

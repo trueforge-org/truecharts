@@ -87,6 +87,7 @@ tests:
           enabled: "true"
           container:
             env:
+              DNS_SERVER: "on"
               DNS_KEEP_NAMESERVER: "on"
     asserts:
       - documentSelector:

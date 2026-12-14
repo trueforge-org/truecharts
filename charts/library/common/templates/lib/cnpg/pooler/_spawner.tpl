@@ -9,9 +9,11 @@
   {{- $monitoring := false -}}
   {{- if (hasKey $objectData "monitoring") -}}
     {{- if (kindIs "bool" $objectData.monitoring.enablePodMonitor) -}}
-      {{- $monitoring := $objectData.monitoring.enablePodMonitor -}}
+      {{- $monitoring = $objectData.monitoring.enablePodMonitor -}}
     {{- end -}}
   {{- end -}}
+
+  {{- $namespace := include "tc.v1.common.lib.metadata.namespace" (dict "rootCtx" $rootCtx "objectData" $objectData "caller" "CNPG Pooler") -}}
 
   {{- $_ := set $objectData.pooler "type" "rw" -}}
   {{/* Validate Pooler */}}
@@ -20,9 +22,9 @@
   {{/* Create the RW Pooler object  */}}
   {{- include "tc.v1.common.class.cnpg.pooler" (dict "rootCtx" $rootCtx "objectData" $objectData) -}}
 
-  {{- if $monitoring -}} {{/* TODO: Unit tests for Pooler Metrics */}}
-    {{- $poolerMetrics := include "tc.v1.common.lib.cnpg.metrics.pooler" (dict "poolerName" (printf "%s-rw" $objectData.name)) | fromYaml -}}
-    {{- $_ := set $.Values.metrics (printf "cnpg-%s-rw" $objectData.shortName) $poolerMetrics -}}
+  {{- if $monitoring -}}
+    {{- $poolerMetrics := include "tc.v1.common.lib.cnpg.metrics.pooler" (dict "poolerName" (printf "%s-pooler-rw" $objectData.name) "namespace" $namespace) | fromYaml -}}
+    {{- include "tc.v1.common.lib.cnpg.metrics.add" (dict "rootCtx" $rootCtx "name" (printf "cnpg-%s-rw" $objectData.shortName) "metrics" $poolerMetrics) -}}
   {{- end -}}
 
   {{- if $objectData.pooler.createRO -}}
@@ -33,9 +35,9 @@
     {{/* Create the RO Pooler object  */}}
     {{- include "tc.v1.common.class.cnpg.pooler" (dict "rootCtx" $rootCtx "objectData" $objectData) -}}
 
-    {{- if $monitoring -}} {{/* TODO: Unit tests for Pooler Metrics */}}
-      {{- $poolerMetrics := include "tc.v1.common.lib.cnpg.metrics.pooler" (dict "poolerName" (printf "%s-rw" $objectData.name)) | fromYaml -}}
-      {{- $_ := set $.Values.metrics (printf "cnpg-%s-ro" $objectData.shortName) $poolerMetrics -}}
+    {{- if $monitoring -}}
+      {{- $poolerMetrics := include "tc.v1.common.lib.cnpg.metrics.pooler" (dict "poolerName" (printf "%s-pooler-ro" $objectData.name) "namespace" $namespace) | fromYaml -}}
+      {{- include "tc.v1.common.lib.cnpg.metrics.add" (dict "rootCtx" $rootCtx "name" (printf "cnpg-%s-ro" $objectData.shortName) "metrics" $poolerMetrics) -}}
     {{- end -}}
   {{- end -}}
 {{- end -}}

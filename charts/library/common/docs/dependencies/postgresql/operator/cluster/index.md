@@ -209,7 +209,7 @@ Number of instances
 
 ## `singleNode`
 
-Whether this is a single-node cluster. Setting this to `true` would allow PVCs to be kept on instance restart.
+Whether all instances run on a single node. With one instance it disables the PodDisruptionBudgets (`enablePDB: false`), so node drains are not blocked. With more instances it enables the node maintenance window, so drained instances reuse their PVCs.
 
 | Field | Value |
 | --- | --- |
@@ -218,6 +218,20 @@ Whether this is a single-node cluster. Setting this to `true` would allow PVCs t
 | Required | ❌ |
 | Helm `tpl` | ❌ |
 | Default | `false` |
+
+---
+
+## `enablePDB`
+
+Whether the operator creates PodDisruptionBudgets for the cluster. Not rendered when unset, so the operator default (`true`) applies, unless `singleNode` with one instance sets it to `false`.
+
+| Field | Value |
+| --- | --- |
+| Key | `dependencies.postgresql.operator.cluster.enablePDB` |
+| Type | `bool` |
+| Required | ❌ |
+| Helm `tpl` | ❌ |
+| Default | unset |
 
 ---
 
@@ -394,7 +408,7 @@ Shared libraries to preload when the PostgreSQL server starts.
 
 ## `nodeMaintenanceWindow`
 
-Node maintenance window of the CNPG cluster.
+Node maintenance window of the CNPG cluster. Only rendered when set, or when `singleNode` is set with more than one instance. CNPG recommends `enablePDB` instead.
 
 | Field | Value |
 | --- | --- |
