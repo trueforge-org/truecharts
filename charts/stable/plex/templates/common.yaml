@@ -17,22 +17,21 @@
   {{- $serverURL = (printf "%v://%v:%v" $protocol .Values.plex.serverIP .Values.service.main.ports.main.port) -}}
 {{- end -}}
 
-{{- $serverIngressURL := "" -}}
+{{/* Host of the main ingress, or else of the primary route, as common worked it out */}}
 {{- $host := "" -}}
 {{- if .Values.ingress.main.enabled -}}
   {{- with (first .Values.ingress.main.hosts) -}}
     {{- $host = .host -}}
-    {{- $serverIngressURL = (printf "https://%v" .host) -}}
   {{- end -}}
+{{- else if and (include "tc.v1.common.lib.util.route.primary" $) (ne .Values.chartContext.appHost "127.0.0.1") -}}
+  {{- $host = .Values.chartContext.appHost -}}
 {{- end -}}
 
+{{- $serverIngressURL := "" -}}
 {{- $serverIngressURLHTTPS := "" -}}
-{{- $host := "" -}}
-{{- if .Values.ingress.main.enabled -}}
-  {{- with (first .Values.ingress.main.hosts) -}}
-    {{- $host = .host -}}
-    {{- $serverIngressURL = (printf "https://%v:443" .host) -}}
-  {{- end -}}
+{{- if $host -}}
+  {{- $serverIngressURL = (printf "https://%v" $host) -}}
+  {{- $serverIngressURLHTTPS = (printf "https://%v:443" $host) -}}
 {{- end -}}
 
 {{- $serverIngressURLPort := "" -}}

@@ -2,7 +2,7 @@
 image:
   repository: oci.trueforge.org/containerforge/esphome
   pullPolicy: IfNotPresent
-  tag: "2026.11.3@sha256:428bbf349598cbf1d24108e02df47753dad0a3fad455e8e8bdd9cdaf3c74280d"
+  tag: "2026.12.0@sha256:56e9fc8a1253dcd9222b3f1d5fd62a0af3fc029d02c0ef4532db07434df4ff9e"
 securityContext:
   container:
     runAsNonRoot: false
@@ -35,6 +35,14 @@ workload:
           env:
             ESPHOME_DASHBOARD_USE_PING: false
             ESPHOME_DASHBOARD_RELATIVE_URL: /
+            # Point caches/builds to the /cache and /build PVCs instead of /tmp or /config
+            HOME: /cache
+            PLATFORMIO_CORE_DIR: /cache/platformio
+            ESPHOME_BUILD_PATH: /build
+            ESPHOME_DATA_DIR: /cache
+            TMPDIR: /tmp
+            # Cap parallel ESP-IDF/ninja jobs to avoid OOM-killing the pod on many-core nodes
+            # IDF_PY_BUILD_JOBS: 2
             # ESPHOME_QUICKWIZARD:
             # ESPHOME_IS_HASSIO:
             # DISABLE_HA_AUTHENTICATION:
@@ -52,3 +60,6 @@ persistence:
   build:
     enabled: true
     mountPath: /build
+  # disk-backed emptyDir instead of RAM tmpfs so compiles do not OOM-kill the pod
+  tmp:
+    medium: ""

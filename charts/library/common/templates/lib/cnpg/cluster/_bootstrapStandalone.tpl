@@ -46,6 +46,9 @@ initdb:
   database: {{ $objectData.database }}
   owner: {{ $objectData.user }}
   dataChecksums: {{ $dataChecksums }}
+  {{- if (kindIs "bool" $objectData.cluster.initdb.allowPublicConnectToPostgres) }}
+  allowPublicConnectToPostgres: {{ $objectData.cluster.initdb.allowPublicConnectToPostgres }}
+  {{- end -}}
   {{- with $objectData.cluster.initdb.encoding }}
   encoding: {{ . }}
   {{- end -}}

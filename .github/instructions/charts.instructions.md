@@ -35,7 +35,13 @@ charts/stable/<chart>/
 
 Charts are thin wrappers around the `common` library. Express everything through values that `common` understands, such as `workload`, `service`, `persistence`, `configmap`, `secret`, `ingress`, `dependencies`, `metrics` and `addons`. The library documentation is at <https://trueforge.org/truecharts-common>, with the sources in `charts/library/common/docs/`.
 
-Use `charts/stable/app-template` as the reference for the file structure of a new chart, and leave out what the new chart does not need.
+## New charts
+
+Golden rule 12 in [`AGENTS.md`](../../AGENTS.md) covers where a new chart starts and its version. The other steps are:
+
+- Use `charts/stable/app-template` as the reference for the file structure, and leave out what the new chart does not need.
+- The chart must install with its defaults; CI installs it with the default values when it has no `ci/` files.
+- Promotion to `charts/stable/` is the separate PR from golden rule 12: move the directory and set the `truecharts.org/train` and `trueforge.org/train` annotations to `stable` in that PR. The release packages the chart from git before the daily `forgetool charts genmeta` run, so a wrong train value is published and is not corrected later; this is the one time to edit a genmeta-managed annotation by hand (golden rule 4 in [`AGENTS.md`](../../AGENTS.md)). The same applies when copying a chart into `charts/incubator/`: set both annotations to `incubator`.
 
 ## `Chart.yaml`
 
@@ -49,19 +55,27 @@ Use `charts/stable/app-template` as the reference for the file structure of a ne
 ## Tests (`ci/`)
 
 - CI installs each changed chart in a k3d cluster with `ct install`, once per `ci/*-values.yaml` file, or with the default values if there are none. If a chart has a `test-chart/` subdirectory, CI installs that wrapper chart instead.
-- Add or update a `ci/*-values.yaml` file when a change can't be exercised with the defaults (e.g. optional features, alternative databases).
+- Add or update a `ci/*-values.yaml` file only for a setup the chart recommends but the defaults do not cover. Do not add a file for the default configuration, do not commit an empty file, and do not add files for setups the chart does not recommend: testing upstream app features and alternative databases such as SQLite is not CI's job. When PostgreSQL and the chart Secret are enabled by default (the standard new-chart setup), no `ci/` file is needed.
+- Every `ci/*-values.yaml` file starts with the schema modeline, see [`charts-values.instructions.md`](charts-values.instructions.md).
 - Charts that cannot run in CI (game servers, hardware-dependent apps, etc.) are listed in `.github/ct-install.yaml` `excluded-charts`. Do not add charts there just to make CI pass.
 
 ## Docs
 
 User-facing docs go in `charts/<train>/<chart>/docs/*.md`, each with frontmatter with a `title:`. Changes that only touch `docs/` do not need a version bump.
 
+- Document only what is specific to this app, preferably as short comments in `values.yaml`, with a `docs/` page only when it needs more than a few lines. Do not repeat how `common` works (ingress, persistence, TLS, metrics, ...) in every chart; link to <https://trueforge.org/truecharts-common> instead. Copying the library docs into every chart makes the docs horrible to maintain.
+- Document what the defaults do not make safe or obvious:
+  - values the user must override, such as passwords, the initial admin account and other credentials
+  - prerequisites of the selected setup, e.g. the CloudNativePG operator for `dependencies.postgresql` in the default `mode: operator`
+  - caveats that break the app when left alone, e.g. a public URL that defaults to localhost when no ingress is enabled
+- Do not document options that the chart enables by default; users only need the non-default path.
+
 ## Validate locally
 
 Run from the repository root, using the latest Helm 4 (see `AGENTS.md` → Toolchain):
 
 ```bash
-chart=charts/stable/<chart>
+chart=charts/<train>/<chart>   # train is stable or incubator
 
 helm dependency build "$chart"      # retry if oci.trueforge.org returns "unexpected EOF"
 .github/scripts/embed_common_schema.sh "$chart"   # replaces values.schema.json with the full common schema, do not commit it
