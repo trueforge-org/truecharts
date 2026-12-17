@@ -1,21 +1,15 @@
 # yaml-language-server: $schema=./values.schema.json
 image:
   pullPolicy: IfNotPresent
-  repository: docker.io/llalon/github-backup
-  tag: latest@sha256:75ddc2f699bc171df6d3149cdd9afb94cf2740fece872930d59fb9c8d39c0433
+  repository: oci.trueforge.org/containerforge/llalon-github-backup
+  tag: 0.1.0@sha256:c58e5b82a0b9b9c49dd3537eb6d33c99467cec0bd165aee0c7ff27779c5a2e7d
 persistence:
-  backuplocation:
-    enabled: true
-    mountPath: /home/docker/backups
   config:
     enabled: true
-    mountPath: /home/docker/github-backup/config/
-
-securityContext:
-  container:
-    readOnlyRootFilesystem: false
-    runAsGroup: 0
-    runAsUser: 0
+    mountPath: /config
+  backuplocation:
+    enabled: true
+    mountPath: /config/backups
 service:
   main:
     enabled: false
@@ -28,11 +22,14 @@ workload:
       containers:
         main:
           env:
-            SCHEDULE: "3600"
-            TOKEN:
+            # Seconds between backup runs; 0 runs once and then idles
+            BACKUP_INTERVAL_SECONDS: "3600"
+            # Comma-separated users/orgs; empty backs up every repo the token can read
+            GITHUB_OWNERS: ""
+            GITHUB_TOKEN:
               secretKeyRef:
                 name: env-secrets
-                key: TOKEN
+                key: GITHUB_TOKEN
           probes:
             liveness:
               enabled: false
@@ -44,4 +41,4 @@ secret:
   env-secrets:
     enabled: true
     data:
-      TOKEN: "1a2b3c4d5e6f71a2b3c4d5e6f71a2b3c4d5e6f7b"
+      GITHUB_TOKEN: "PLACEHOLDERTOKEN"
