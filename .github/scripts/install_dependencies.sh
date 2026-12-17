@@ -19,7 +19,7 @@ SNAPSHOT_CONTROLLER_CHART_VERSION="8.2.0"
 # renovate: datasource=docker depName=quay.io/metallb/chart/metallb
 METALLB_CHART_VERSION="0.16.2"
 # renovate: datasource=docker depName=quay.io/jetstack/charts/cert-manager
-CERT_MANAGER_CHART_VERSION="v1.19.6"
+CERT_MANAGER_CHART_VERSION="v1.21.3"
 # renovate: datasource=docker depName=ghcr.io/cloudnative-pg/charts/cloudnative-pg
 CLOUDNATIVE_PG_CHART_VERSION="0.30.0"
 # renovate: datasource=helm depName=valkey-operator repository=https://valkey.io/valkey-helm
