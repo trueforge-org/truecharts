@@ -59,7 +59,7 @@
                 },
                 "probes": {
                   "$ref": "podSpec/containers/probes.json",
-                  "description": "Liveness, readiness and startup probes of the container. Does **not** apply to `initContainers`. See [probes](/truecharts-common/workload/podSpec/containers/probes).",
+                  "description": "Liveness, readiness and startup probes of the container. Does **not** apply to ordinary `initContainers`; native sidecars with `restartPolicy: Always` support probes. See [probes](/truecharts-common/workload/podSpec/containers/probes).",
                   "x-docs-required": true
                 },
                 "command": {

@@ -1,6 +1,47 @@
 ## Full Examples
 
-Init containers support `command`, `args`, `env`, `envFrom`, `resources`, `securityContext` and `termination`. `lifecycle` and `probes` do not apply to them.
+Init containers support `command`, `args`, `env`, `envFrom`, `resources`, `securityContext` and `termination`. `lifecycle` does not apply to them. Probes only apply to native sidecars, which set `restartPolicy: Always`.
+
+### Native sidecar
+
+Set `restartPolicy: Always` on an init container to run it as a native sidecar. It starts before the main container, keeps running while the main container runs, and stops after the main container stops. Its probes are applied.
+
+```yaml
+workload:
+  workload-name:
+    enabled: true
+    primary: true
+    podSpec:
+      initContainers:
+        tunnel:
+          enabled: true
+          type: init
+          imageSelector: image
+          restartPolicy: Always
+          command:
+            - /bin/sh
+            - -c
+            - echo "runs as a sidecar"
+          probes:
+            liveness:
+              enabled: true
+              type: tcp
+              port: 8080
+            readiness:
+              enabled: true
+              type: http
+              port: 8080
+              path: /healthz
+            startup:
+              enabled: true
+              type: tcp
+              port: 8080
+      containers:
+        container-name:
+          enabled: true
+          primary: true
+          imageSelector: image
+```
 
 ### Types
 

@@ -43,13 +43,20 @@ objectData: The object data to be used to render the Pod.
       {{- $_ := set $container "podPrimary" $objectData.primary -}}
       {{- $_ := set $container "podType" $objectData.type -}}
 
+      {{- $restartPolicy := $container.restartPolicy | default "" -}}
+      {{- if and $restartPolicy (ne $restartPolicy "Always") -}}
+        {{- fail (printf "InitContainer - Expected [restartPolicy] to be [Always], but got [%s]" $restartPolicy) -}}
+      {{- end -}}
+
       {{/* Remove keys that do not apply on init containers */}}
       {{- $_ := set $container "lifecycle" dict -}}
-      {{- $_ := set $container "probes" dict -}}
-      {{/* Template expects probes dict defined even if enabled */}}
-      {{- $_ := set $container.probes "liveness" (dict "enabled" false) -}}
-      {{- $_ := set $container.probes "readiness" (dict "enabled" false) -}}
-      {{- $_ := set $container.probes "startup" (dict "enabled" false) -}}
+      {{- if ne $restartPolicy "Always" -}}
+        {{- $_ := set $container "probes" dict -}}
+        {{/* Template expects probes dict defined even if enabled */}}
+        {{- $_ := set $container.probes "liveness" (dict "enabled" false) -}}
+        {{- $_ := set $container.probes "readiness" (dict "enabled" false) -}}
+        {{- $_ := set $container.probes "startup" (dict "enabled" false) -}}
+      {{- end -}}
 
       {{/* Created from the pod.securityContext, used by fixedEnv */}}
       {{- $_ := set $container "calculatedFSGroup" $objectData.podSpec.calculatedFSGroup -}}

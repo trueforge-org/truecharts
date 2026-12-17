@@ -29,6 +29,9 @@ objectData: The object data to be used to render the Pod.
   {{- with $termination.messagePolicy }}
   terminationMessagePolicy: {{ . }}
   {{- end -}}
+  {{- with $objectData.restartPolicy }}
+  restartPolicy: {{ . }}
+  {{- end -}}
   {{- with (include "tc.v1.common.lib.container.lifecycle" (dict "rootCtx" $rootCtx "objectData" $objectData) | trim) }}
   lifecycle:
     {{- . | nindent 4 }}

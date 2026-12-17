@@ -165,7 +165,7 @@ Whether a TTY is allocated for the container (`tty`).
 
 ## `probes`
 
-Liveness, readiness and startup probes of the container. Does **not** apply to `initContainers`. See [probes](/truecharts-common/workload/podSpec/containers/probes).
+Liveness, readiness and startup probes of the container. Does **not** apply to ordinary `initContainers`; native sidecars with `restartPolicy: Always` support probes. See [probes](/truecharts-common/workload/podSpec/containers/probes).
 
 See [Probes](/truecharts-common/workload/podSpec/containers/probes) for all keys of this object.
 
