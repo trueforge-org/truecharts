@@ -17,7 +17,7 @@ INGRESS_NGINX_CHART_VERSION="v4.15.1"
 # renovate: datasource=docker depName=oci.trueforge.org/truecharts/snapshot-controller
 SNAPSHOT_CONTROLLER_CHART_VERSION="8.2.0"
 # renovate: datasource=docker depName=quay.io/metallb/chart/metallb
-METALLB_CHART_VERSION="0.15.3"
+METALLB_CHART_VERSION="0.16.2"
 # renovate: datasource=docker depName=quay.io/jetstack/charts/cert-manager
 CERT_MANAGER_CHART_VERSION="v1.19.3"
 # renovate: datasource=docker depName=ghcr.io/cloudnative-pg/charts/cloudnative-pg
