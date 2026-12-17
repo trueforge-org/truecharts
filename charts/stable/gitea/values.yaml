@@ -35,7 +35,10 @@ admin:
   username: giteaadmin
   password: r8sA8CPHD9!bt6d
   email: "gitea@local.domain"
-  passwordMode: keepUpdated  # Options: initialOnlyNoReset, initialOnlyRequireReset, or keepUpdated
+  # keepUpdated: sync the admin password back to the value above on every start, without forcing a password change
+  # initialOnlyRequireReset: the value above only creates the admin, who must change the password at first login; never touched again
+  # initialOnlyNoReset: the value above only creates the admin; never touched again
+  passwordMode: keepUpdated
 metrics:
   main:
     enabled: true
