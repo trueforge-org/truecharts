@@ -1,8 +1,30 @@
 # yaml-language-server: $schema=./values.schema.json
 image:
-  repository: docker.io/filebrowser/filebrowser
+  repository: oci.trueforge.org/containerforge/filebrowser
   pullPolicy: IfNotPresent
-  tag: v2.63.23@sha256:a469ea076d4a1b4b1d86a41d130f2f536cd9da996a2b1fb39c0d7635f9d89b9a
+  tag: 2.1.0@sha256:23d919b6f7f67e2753a2f5a0953e76f9a58f715dbf62ddb921482ecb787bd438
+
+# Raw FileBrowser Quantum configuration
+# Replace it with your configuration
+# https://filebrowserquantum.com/en/docs/getting-started/config/
+filebrowser:
+  http:
+    port: 8080
+    listen: 0.0.0.0
+    baseURL: /
+  server:
+    database:
+      path: /database/filebrowser.sqlite
+    cacheDir: /tmp/filebrowser
+    sources:
+      - path: /data
+        config:
+          defaultEnabled: true
+  auth:
+    methods:
+      password:
+        enabled: true
+
 workload:
   main:
     podSpec:
@@ -11,26 +33,41 @@ workload:
           probes:
             liveness:
               type: http
-              path: /
+              path: /health
             readiness:
               type: http
-              path: /
+              path: /health
             startup:
               type: http
-              path: /
+              path: /health
           env:
-            FB_ADDRESS: ""
-            FB_BASEURL: ""
-            FB_DATABASE: "/database/filebrowser.db"
-            FB_CONFIG: "/config/filebrowser.json"
-            FB_ROOT: "/data"
-            FB_PORT: "{{ .Values.service.main.ports.main.port }}"
+            # Reapplied on every start. Keep the Secret in sync, or remove this
+            # variable after the first start to change the password in the UI.
+            FILEBROWSER_ADMIN_PASSWORD:
+              secretKeyRef:
+                name: credentials
+                key: admin-password
+
 service:
   main:
     ports:
       main:
         port: 10187
+        targetPort: 8080
+
+secret:
+  credentials:
+    enabled: true
+    data:
+      admin-password: "PLACEHOLDERPASSWORD"
+  configfile:
+    enabled: true
+    data:
+      config.yaml: |
+        {{- $.Values.filebrowser | toYaml | nindent 2 }}
+
 persistence:
+  # Keep the existing volume mountPath so old filebrowser.json data is preserved.
   config:
     enabled: true
     mountPath: /config
@@ -40,3 +77,10 @@ persistence:
   data:
     enabled: true
     mountPath: /data
+  configfile:
+    enabled: true
+    type: secret
+    readOnly: true
+    objectName: configfile
+    mountPath: /config/config.yaml
+    subPath: config.yaml
