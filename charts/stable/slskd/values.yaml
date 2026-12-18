@@ -39,9 +39,9 @@ workload:
             SLSKD_SLSK_LISTEN_PORT: "{{ .Values.service.slsk.ports.slsk.port }}"
             SLSKD_HTTP_PORT: "{{ .Values.service.main.ports.main.port }}"
             APP_DIR: "{{.Values.persistence.data.mountPath }}"
-            SLSKD_SHARED_DIR: "{{.Values.persistence.share.mountPath }}"
-            SLSKD_DOWNLOADS_DIR: "{{ .Values.persistence.complete.mountPath }}"
+            SLSKD_DOWNLOADS_DIR: "{{ .Values.persistence.downloads.mountPath }}"
             SLSKD_INCOMPLETE_DIR: "{{ .Values.persistence.incomplete.mountPath }}"
+            SLSKD_SHARED_DIR: "{{.Values.persistence.share.mountPath }}"
             SLSKD_USERNAME: "admin"
             SLSKD_PASSWORD:
               secretKeyRef:
@@ -75,15 +75,15 @@ persistence:
   data:
     enabled: true
     mountPath: "/app"
+  incomplete:
+    enabled: true
+    mountPath: "/incomplete"
+  downloads:
+    enabled: true
+    mountPath: "/downloads"
   share:
     enabled: true
     mountPath: "/share"
-  incomplete:
-    enabled: true
-    mountPath: "/downloads/incomplete"
-  complete:
-    enabled: true
-    mountPath: "/downloads/complete"
 
 secret:
   env-secrets:
