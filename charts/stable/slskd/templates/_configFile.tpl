@@ -14,6 +14,7 @@ config:
   type: configmap
   mountPath: "/config"
   objectName: {{ .Values.configFile.existingConfigMap | default "config" }}
+  expandObjectName: {{ empty .Values.configFile.existingConfigMap }}
   optional: false
 {{- end -}}
 
