@@ -35,6 +35,7 @@ workload:
       containers:
         main:
           env:
+            SLSKD_CONFIG: "{{ .Values.persistence.config.mountPath }}"
             # listens on any interface
             SLSKD_SLSK_LISTEN_IP_ADDRESS: 0.0.0.0
             # sets the port internally
@@ -79,6 +80,12 @@ persistence:
   data:
     enabled: true
     mountPath: "/app"
+  config:
+    enabled: true
+    type: configmap
+    mountPath: "/config/slskd.yml"
+    subPath: "slskd.yml"
+    objectName: configfile
   incomplete:
     enabled: true
     mountPath: "/incomplete"
@@ -90,9 +97,10 @@ persistence:
     mountPath: "/share"
 
 configmap:
-  # Defined if using default configFile.existingConfigMap
-  config:
-    enabled: false
+  configfile:
+    enabled: true
+    data:
+      slskd.yml: ""
 
 secret:
   env-secrets:
@@ -102,27 +110,23 @@ secret:
       # JWT secret key, must be at least 16 characters (64 recommended)
       # SLSKD_JWT_KEY:
 
-# Allows configuration that is not accessible through environment variables (such as data retention) by mounting the
-# value as a slskd.yml config file
-configFile:
-  enabled: false
-  name: "slskd.yml"
-  # existingConfigMap: config
-  value: |
-    # retention:
-    #   search: 10080 # 7 days, in minutes
-    #   transfers:
-    #     upload:
-    #       succeeded: 1440 # 1 day, in minutes
-    #       errored: 30
-    #       cancelled: 5
-    #       failed: 180 # any unsuccessful transfer, including errored and cancelled
-    #     download:
-    #       succeeded: 1440 # 1 day, in minutes
-    #       errored: 20160 # 2 weeks, in minutes
-    #       cancelled: 5
-    #       failed: 180 # any unsuccessful transfer, including errored and cancelled
-    #   files:
-    #     complete: 20160 # 2 weeks, in minutes
-    #     incomplete: 43200 # 30 days, in minutes
-    #   logs: 180 # days
+# slskd config file
+# https://github.com/slskd/slskd/blob/master/config/slskd.example.yml
+slskd:
+  # retention:
+  #   search: 10080 # 7 days, in minutes
+  #   transfers:
+  #     upload:
+  #       succeeded: 1440 # 1 day, in minutes
+  #       errored: 30
+  #       cancelled: 5
+  #       failed: 180 # any unsuccessful transfer, including errored and cancelled
+  #     download:
+  #       succeeded: 1440 # 1 day, in minutes
+  #       errored: 20160 # 2 weeks, in minutes
+  #       cancelled: 5
+  #       failed: 180 # any unsuccessful transfer, including errored and cancelled
+  #   files:
+  #     complete: 20160 # 2 weeks, in minutes
+  #     incomplete: 43200 # 30 days, in minutes
+  #   logs: 180 # days

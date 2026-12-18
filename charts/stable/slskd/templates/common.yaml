@@ -1,12 +1,15 @@
 {{/* Make sure all variables are set properly */}}
 {{- include "tc.v1.common.loader.init" . -}}
 
-{{/* Render config file */}}
-{{- if .Values.configFile.enabled -}}
-{{- $_ := mustMergeOverwrite .Values.configmap (include "slskd.config.configmap" . | fromYaml) -}}
-{{- $_ := mustMergeOverwrite .Values.persistence (include "slskd.config.persistence" . | fromYaml) -}}
-{{- $_ := mustMergeOverwrite .Values.workload.main.podSpec.containers.main.env (include "slskd.config.env" . | fromYaml) -}}
-{{- end -}}
+{{/* If slskd is not defined, attempting to set the value will result in a value of "null" */}}
+{{- define "slskd.config.configmap" -}}
+{{- with .Values.slskd }}
+data:
+  slskd.yml: |
+    {{- toYaml . | nindent 4 }}
+{{- end }}
+{{- end }}
+{{- $_ := mustMergeOverwrite .Values.configmap.configfile (include "slskd.config.configmap" . | fromYaml) -}}
 
 {{/* Render the templates */}}
 {{- include "tc.v1.common.loader.apply" . -}}
