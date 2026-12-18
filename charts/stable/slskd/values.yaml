@@ -48,10 +48,10 @@ workload:
               secretKeyRef:
                 name: env-secrets
                 key: SLSKD_PASSWORD
-            # SLSKD_JWT_KEY:
-            #   secretKeyRef:
-            #     name: env-secrets
-            #     key: SLSKD_JWT_KEY
+            SLSKD_JWT_KEY:
+              secretKeyRef:
+                name: env-secrets
+                key: SLSKD_JWT_KEY
             # SLSKD_REMOTE_CONFIGURATION: false
             # SLSKD_INSTANCE_NAME: default
             # SLSKD_NO_AUTH:
@@ -113,7 +113,7 @@ secret:
     data:
       SLSKD_PASSWORD: "PLACEHOLDERPASSWORD"
       # JWT secret key, must be at least 32 characters (64 recommended)
-      # SLSKD_JWT_KEY: "PLACEHOLDERJWTKEY000000000000000"
+      SLSKD_JWT_KEY: "PLACEHOLDERJWTKEY000000000000000"
 
 # slskd config file
 # https://github.com/slskd/slskd/blob/master/config/slskd.example.yml
