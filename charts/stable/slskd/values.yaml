@@ -15,6 +15,13 @@ service:
     ports:
       main:
         port: 5030
+  slsk:
+    type: NodePort
+    ports:
+      slsk:
+        port: 50300
+        nodePort: 30000
+        protocol: tcp
 
 workload:
   main:
@@ -25,7 +32,7 @@ workload:
             # listens on any interface
             SLSKD_SLSK_LISTEN_IP_ADDRESS: 0.0.0.0
             # sets the port internally
-            SLSKD_SLSK_LISTEN_PORT: "{{ .Values.service.main.ports.main.port }}"
+            SLSKD_SLSK_LISTEN_PORT: "{{ .Values.service.slsk.ports.slsk.port }}"
             SLSKD_HTTP_PORT: "{{ .Values.service.main.ports.main.port }}"
             APP_DIR: "{{.Values.persistence.data.mountPath }}"
             SLSKD_SHARED_DIR: "{{.Values.persistence.share.mountPath }}"
