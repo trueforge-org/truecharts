@@ -101,9 +101,8 @@ persistence:
     mountPath: "/share"
 
 configmap:
-  # Disable if using remote configuration
   configfile:
-    enabled: true
+    enabled: "{{ .Values.persistence.configfile.enabled }}"
     data:
       slskd.yml: |
         {{- .Values.slskd | toYaml | nindent 2 }}
