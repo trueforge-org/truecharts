@@ -29,7 +29,7 @@ METRICS_SERVER_CHART_VERSION="3.14.0"
 # renovate: datasource=docker depName=oci.trueforge.org/truecharts/volsync
 VOLSYNC_CHART_VERSION="7.2.0"
 # renovate: datasource=github-releases depName=kubernetes-sigs/gateway-api
-GATEWAY_API_VERSION="v1.7.0"
+GATEWAY_API_VERSION="v1.7.1"
 # sha256 of standard-install.yaml for GATEWAY_API_VERSION, it MUST be updated together with the version above
 GATEWAY_API_SHA256="4e2602c4cbe1afbc394d86f4ac6522e1a5263b01133bba1e40a6d1a549e753a1"
 HELM_WAIT_TIMEOUT="15m"
