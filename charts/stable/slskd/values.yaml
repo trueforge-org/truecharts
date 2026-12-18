@@ -15,15 +15,13 @@ service:
     ports:
       main:
         port: 5030
-  # To listen to incoming connections, your host must be publicly accessible or you've configured port forwarding
+  # To listen to incoming connections, your host must be publicly accessible or you've configured port forwarding, and
+  # you must configure this as a NodePort or setup a TCP ingress separately
   slsk:
     enabled: false
     ports:
       slsk:
         enabled: true
-        # Replace with a known available port. If connections are coming directly to your host, port and nodePort should
-        # match each other. If you are port forwarding, make sure the source port matches the above port, and
-        # destination port matches nodePort.
         port: 50300
         protocol: tcp
 
