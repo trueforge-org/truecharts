@@ -18,15 +18,13 @@ service:
   # To listen to incoming connections, your host must be publicly accessible or you've configured port forwarding
   slsk:
     enabled: false
-    type: NodePort
     ports:
       slsk:
         enabled: true
-        port: 50300
         # Replace with a known available port. If connections are coming directly to your host, port and nodePort should
         # match each other. If you are port forwarding, make sure the source port matches the above port, and
         # destination port matches nodePort.
-        nodePort: 30000
+        port: 50300
         protocol: tcp
 
 workload:
