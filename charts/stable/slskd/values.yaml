@@ -47,10 +47,10 @@ workload:
               secretKeyRef:
                 name: env-secrets
                 key: SLSKD_PASSWORD
-            SLSKD_JWT_KEY:
-              secretKeyRef:
-                name: slskd-secrets
-                key: SLSKD_JWT_KEY
+            # SLSKD_JWT_KEY:
+            #   secretKeyRef:
+            #     name: env-secrets
+            #     key: SLSKD_JWT_KEY
             # SLSKD_INSTANCE_NAME: default
             # SLSKD_NO_AUTH:
             # true | false
@@ -89,7 +89,9 @@ secret:
   env-secrets:
     enabled: true
     data:
-      SLSKD_PASSWORD: "admin123"
+      SLSKD_PASSWORD: "PLACEHOLDERPASSWORD"
+      # JWT secret key, must be at least 16 characters (64 recommended)
+      # SLSKD_JWT_KEY:
 
 slskd:
   # -- Must be changed. JWT signing key, at least 16 characters (64 recommended).
