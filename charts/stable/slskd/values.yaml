@@ -52,6 +52,7 @@ workload:
               secretKeyRef:
                 name: env-secrets
                 key: SLSKD_JWT_KEY
+            # Cannot be used with slskd config file values
             # SLSKD_REMOTE_CONFIGURATION: false
             # SLSKD_INSTANCE_NAME: default
             # SLSKD_NO_AUTH:
