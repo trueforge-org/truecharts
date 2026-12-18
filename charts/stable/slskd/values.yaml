@@ -31,6 +31,8 @@ workload:
       containers:
         main:
           env:
+            # NOTE: If you're upgrading from 7.x.x, /app/slskd.yml is no longer used. You should move your configuration
+            # to the slskd values.
             SLSKD_CONFIG: "{{ .Values.persistence.config.mountPath }}"
             # listens on any interface
             SLSKD_SLSK_LISTEN_IP_ADDRESS: 0.0.0.0
