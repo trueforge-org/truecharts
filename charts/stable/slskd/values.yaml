@@ -23,7 +23,9 @@ service:
       slsk:
         enabled: true
         port: 50300
-        # Replace with a known available port
+        # Replace with a known available port. If connections are coming directly to your host, port and nodePort should
+        # match each other. If you are port forwarding, make sure the source port matches the above port, and
+        # destination port matches nodePort.
         nodePort: 30000
         protocol: tcp
 
