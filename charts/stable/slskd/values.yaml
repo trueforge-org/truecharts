@@ -31,12 +31,9 @@ workload:
       containers:
         main:
           env:
-            # NOTE: If you're upgrading from 7.x.x, /app/slskd.yml is no longer used. You should move your configuration
-            # to the slskd values.
-            SLSKD_CONFIG: "{{ .Values.persistence.config.mountPath }}"
-            # slskd remote configuration is not supported. Use the slskd values instead to configure slskd through a
-            # YAML file.
-            SLSKD_REMOTE_CONFIGURATION: false
+            # NOTE: If you're upgrading from 7.x.x, /app/slskd.yml is no longer used. You should copy your config file
+            # and use remote configuration to reapply it or use the slskd config file values
+            SLSKD_CONFIG: "/config/slskd.yml"
             # listens on any interface
             SLSKD_SLSK_LISTEN_IP_ADDRESS: 0.0.0.0
             # sets the port internally
@@ -55,6 +52,7 @@ workload:
             #   secretKeyRef:
             #     name: env-secrets
             #     key: SLSKD_JWT_KEY
+            # SLSKD_REMOTE_CONFIGURATION: false
             # SLSKD_INSTANCE_NAME: default
             # SLSKD_NO_AUTH:
             # true | false
@@ -83,6 +81,10 @@ persistence:
     mountPath: "/app"
   config:
     enabled: true
+    mountPath: "/config"
+  # Enable if using slskd config file values
+  configfile:
+    enabled: false
     type: configmap
     mountPath: "/config/slskd.yml"
     subPath: "slskd.yml"
@@ -98,10 +100,12 @@ persistence:
     mountPath: "/share"
 
 configmap:
+  # Enable if using slskd config file values
   configfile:
-    enabled: true
+    enabled: false
     data:
-      slskd.yml: ""
+      slskd.yml: |
+        {{- .Values.slskd | toYaml | nindent 2 }}
 
 secret:
   env-secrets:
@@ -113,21 +117,22 @@ secret:
 
 # slskd config file
 # https://github.com/slskd/slskd/blob/master/config/slskd.example.yml
-slskd:
-  # retention:
-  #   search: 10080 # 7 days, in minutes
-  #   transfers:
-  #     upload:
-  #       succeeded: 1440 # 1 day, in minutes
-  #       errored: 30
-  #       cancelled: 5
-  #       failed: 180 # any unsuccessful transfer, including errored and cancelled
-  #     download:
-  #       succeeded: 1440 # 1 day, in minutes
-  #       errored: 20160 # 2 weeks, in minutes
-  #       cancelled: 5
-  #       failed: 180 # any unsuccessful transfer, including errored and cancelled
-  #   files:
-  #     complete: 20160 # 2 weeks, in minutes
-  #     incomplete: 43200 # 30 days, in minutes
-  #   logs: 180 # days
+# Cannot be used with SLSKD_REMOTE_CONFIGURATION=true as the values will be mounted as a read-only file
+# slskd:
+#   retention:
+#     search: 10080 # 7 days, in minutes
+#     transfers:
+#       upload:
+#         succeeded: 1440 # 1 day, in minutes
+#         errored: 30
+#         cancelled: 5
+#         failed: 180 # any unsuccessful transfer, including errored and cancelled
+#       download:
+#         succeeded: 1440 # 1 day, in minutes
+#         errored: 20160 # 2 weeks, in minutes
+#         cancelled: 5
+#         failed: 180 # any unsuccessful transfer, including errored and cancelled
+#     files:
+#       complete: 20160 # 2 weeks, in minutes
+#       incomplete: 43200 # 30 days, in minutes
+#     logs: 180 # days
