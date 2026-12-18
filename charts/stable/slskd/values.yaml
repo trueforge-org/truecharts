@@ -34,6 +34,9 @@ workload:
             # NOTE: If you're upgrading from 7.x.x, /app/slskd.yml is no longer used. You should move your configuration
             # to the slskd values.
             SLSKD_CONFIG: "{{ .Values.persistence.config.mountPath }}"
+            # slskd remote configuration is not supported. Use the slskd values instead to configure slskd through a
+            # YAML file.
+            SLSKD_REMOTE_CONFIGURATION: false
             # listens on any interface
             SLSKD_SLSK_LISTEN_IP_ADDRESS: 0.0.0.0
             # sets the port internally
