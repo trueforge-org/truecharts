@@ -17,7 +17,7 @@
 {{/* xmlrpc* keys are deprecated and http* keys are used in their place */}}
   {{- $reservedKeys := (list  "data_dir" "addons_path" "http_enable" "http_interface"
                               "http_port"  "xmlrpc" "xmlrpc_port" "xmlrpc_interface"
-                              "db_port" "db_host" "db_name" "db_user" "db_sslmode"
+                              "db_port" "db_host" "db_name" "db_system" "db_user" "db_sslmode"
                               "db_password") -}}
 {{- $userKeys := list -}}
 
@@ -37,6 +37,8 @@ odoo-config:
      db_port = 5432
      db_host = {{ $pghost }}
      db_name = {{ $pgdb }}
+     ; The app user can not connect to the "postgres" database, so use the app database as system database
+     db_system = {{ $pgdb }}
      db_user = {{ $pguser }}
      db_sslmode = disable
      db_password = {{ $pgpassword }}
