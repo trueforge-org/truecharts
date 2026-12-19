@@ -17,7 +17,7 @@ title: Init Containers
 
 ## `$name`
 
-An init container of the pod. It supports the settings of a container, except `lifecycle`, `primary` and working probes.
+An init container of the pod. It supports the settings of a container, except `lifecycle` and `primary`. Setting `restartPolicy` to `Always` runs it as a native sidecar with working probes.
 
 | Field | Value |
 | --- | --- |
@@ -220,7 +220,7 @@ See [Termination](/truecharts-common/workload/podSpec/containers/termination) fo
 
 ## `probes`
 
-Accepted for compatibility with the shared container shape. The init container spawner replaces probes with disabled probes.
+Liveness, readiness and startup probes of the init container. Only used when `restartPolicy` is `Always` (native sidecar); ordinary init containers have probes disabled.
 
 See [Probes](/truecharts-common/workload/podSpec/containers/probes) for all keys of this object.
 
@@ -234,9 +234,76 @@ See [Probes](/truecharts-common/workload/podSpec/containers/probes) for all keys
 
 ---
 
+## `restartPolicy`
+
+Restart policy of the init container. Set to `Always` to run it as a native sidecar, which starts before the other containers, keeps running while they run and stops after they stop. Kubernetes does not allow other values for init containers.
+
+| Field | Value |
+| --- | --- |
+| Key | `workload.$name.podSpec.initContainers.$name.restartPolicy` |
+| Type | `string` |
+| Required | ❌ |
+| Helm `tpl` | ❌ |
+| Default | unset |
+| Allowed values | `"Always"` |
+
+Example
+
+```yaml
+workload:
+  example:
+    podSpec:
+      initContainers:
+        example:
+          restartPolicy: Always
+```
+
+---
+
 ## Full Examples
 
-Init containers support `command`, `args`, `env`, `envFrom`, `resources`, `securityContext` and `termination`. `lifecycle` and `probes` do not apply to them.
+Init containers support `command`, `args`, `env`, `envFrom`, `resources`, `securityContext` and `termination`. `lifecycle` does not apply to them. Probes only apply to native sidecars, which set `restartPolicy: Always`.
+
+### Native sidecar
+
+Set `restartPolicy: Always` on an init container to run it as a native sidecar. It starts before the main container, keeps running while the main container runs, and stops after the main container stops. Its probes are applied.
+
+```yaml
+workload:
+  workload-name:
+    enabled: true
+    primary: true
+    podSpec:
+      initContainers:
+        tunnel:
+          enabled: true
+          type: init
+          imageSelector: image
+          restartPolicy: Always
+          command:
+            - /bin/sh
+            - -c
+            - echo "runs as a sidecar"
+          probes:
+            liveness:
+              enabled: true
+              type: tcp
+              port: 8080
+            readiness:
+              enabled: true
+              type: http
+              port: 8080
+              path: /healthz
+            startup:
+              enabled: true
+              type: tcp
+              port: 8080
+      containers:
+        container-name:
+          enabled: true
+          primary: true
+          imageSelector: image
+```
 
 ### Types
 

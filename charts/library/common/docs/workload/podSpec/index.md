@@ -84,7 +84,7 @@ Init containers of the pod, keyed by name. See [initContainers](/truecharts-comm
 
 ## `initContainers.$name`
 
-An init container of the pod. It supports the settings of a container, except `lifecycle`, `primary` and working probes.
+An init container of the pod. It supports the settings of a container, except `lifecycle` and `primary`. Setting `restartPolicy` to `Always` runs it as a native sidecar with working probes.
 
 See [Init Containers](/truecharts-common/workload/podSpec/initContainers) for all keys of this object.
 
