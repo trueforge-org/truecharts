@@ -1,27 +1,27 @@
 # yaml-language-server: $schema=./values.schema.json
 image:
   repository: ghcr.io/immich-app/immich-server
-  tag: v3.4.3@sha256:28d427a66d98fd2812211fb596639eab213d3450472b458601cf8de8d2e81440
+  tag: v4.0.0@sha256:88829492f94adbfd74200408039fb0be870ebeff1c374976a55a8bfdc7f90ed0
   pullPolicy: IfNotPresent
 
 mlImage:
   repository: ghcr.io/immich-app/immich-machine-learning
-  tag: v3.4.3@sha256:a8a8c972335745250e80b45d4bbaa5f011c3d66f17729f4ecb0ce9147d07525d
+  tag: v4.0.0@sha256:bf48002b2d1a0e0a63fd4c9d9f43e554fc92c3f488bcf11952f3efe33fb5ca87
   pullPolicy: IfNotPresent
 
 mlCudaImage:
   repository: ghcr.io/immich-app/immich-machine-learning
-  tag: v3.4.3-cuda@sha256:e4b1e10e9b93e00f54f352d993af68902eae5284577736e64e72606e2c749165
+  tag: v4.0.0-cuda@sha256:32c589803e46cfbc8bab0994e4974a6d3266e79abf65c4ae7394d5efd58128d8
   pullPolicy: IfNotPresent
 
 mlOpenvinoImage:
   repository: ghcr.io/immich-app/immich-machine-learning
-  tag: v3.4.3-openvino@sha256:6f28fddebf819cd1f3e205773789459a622fdfdb2e3d0a76677c7fc26ba1d62e
+  tag: v4.0.0-openvino@sha256:14709dda5c57c34d3537eb21c21d4741e22835c5d385d131094097dc4307d75c
   pullPolicy: IfNotPresent
 
 mlRocmImage:
   repository: ghcr.io/immich-app/immich-machine-learning
-  tag: v3.4.3-rocm@sha256:eb784835a76b23966d614c74463f16a3b13a8527d8e50aaf56748b36c4135361
+  tag: v4.0.0-rocm@sha256:ac1d45101d1d1316a4c4a78f5eb01243b43354e2d71181eeabf3964f7bd523fa
   pullPolicy: IfNotPresent
 
 securityContext:
