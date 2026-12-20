@@ -53,7 +53,7 @@ workload:
               {{- if .Values.immich.enable_ml -}}
                 {{- printf "http://%s-machinelearning:%v" (include "tc.v1.common.lib.chart.names.fullname" .) .Values.service.machinelearning.ports.machinelearning.port -}}
               {{- end -}}
-            IMMICH_PORT: "{{ .Values.service.main.ports.main.targetPort | default .Values.service.main.ports.main.port }}"
+            IMMICH_PORT: "{{ .Values.service.main.ports.main.port }}"
             IMMICH_WORKERS_INCLUDE: api
             DB_USERNAME: "{{ .Values.dependencies.postgresql.depconfig.postgresqlUsername }}"
             DB_DATABASE_NAME: "{{ .Values.dependencies.postgresql.depconfig.postgresqlDatabase }}"
@@ -97,23 +97,23 @@ workload:
             capabilities:
               disableS6Caps: true
           env:
-            IMMICH_PORT: "{{ .Values.service.machinelearning.ports.machinelearning.targetPort | default .Values.service.machinelearning.ports.machinelearning.port }}"
+            IMMICH_PORT: "{{ .Values.service.machinelearning.ports.machinelearning.port }}"
           probes:
             readiness:
               enabled: true
               type: http
               path: /ping
-              port: "{{ .Values.service.machinelearning.ports.machinelearning.targetPort | default .Values.service.machinelearning.ports.machinelearning.port }}"
+              port: "{{ .Values.service.machinelearning.ports.machinelearning.port }}"
             liveness:
               enabled: true
               type: http
               path: /ping
-              port: "{{ .Values.service.machinelearning.ports.machinelearning.targetPort | default .Values.service.machinelearning.ports.machinelearning.port }}"
+              port: "{{ .Values.service.machinelearning.ports.machinelearning.port }}"
             startup:
               enabled: true
               type: http
               path: /ping
-              port: "{{ .Values.service.machinelearning.ports.machinelearning.targetPort | default .Values.service.machinelearning.ports.machinelearning.port }}"
+              port: "{{ .Values.service.machinelearning.ports.machinelearning.port }}"
   microservices:
     enabled: true
     type: Deployment
@@ -181,7 +181,7 @@ service:
     targetSelector: main
     ports:
       main:
-        port: 10323
+        port: 2283
         protocol: http
         targetSelector: main
   machinelearning:
@@ -192,7 +192,7 @@ service:
       machinelearning:
         enabled: true
         primary: true
-        port: 10003
+        port: 3003
         protocol: http
         targetSelector: machinelearning
 
