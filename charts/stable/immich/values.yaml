@@ -46,17 +46,15 @@ workload:
           securityContext:
             capabilities:
               disableS6Caps: true
+          dropEmptyKeys: true
           env:
-            IMMICH_MACHINE_LEARNING_ENABLED: "{{ .Values.immich.enable_ml }}"
-            IMMICH_MACHINE_LEARNING_URL: >-
+            IMMICH_CONFIG_MACHINE_LEARNING_ENABLED: "{{ .Values.immich.enable_ml }}"
+            IMMICH_CONFIG_MACHINE_LEARNING_URLS: >-
               {{- if .Values.immich.enable_ml -}}
                 {{- printf "http://%s-machinelearning:%v" (include "tc.v1.common.lib.chart.names.fullname" .) .Values.service.machinelearning.ports.machinelearning.port -}}
-              {{- else -}}
-                false
               {{- end -}}
             IMMICH_PORT: "{{ .Values.service.main.ports.main.port }}"
             IMMICH_WORKERS_INCLUDE: api
-            NODE_ENV: production
             DB_USERNAME: "{{ .Values.dependencies.postgresql.depconfig.postgresqlUsername }}"
             DB_DATABASE_NAME: "{{ .Values.dependencies.postgresql.depconfig.postgresqlDatabase }}"
             DB_HOSTNAME: '{{ .Values.dependencies.postgresql.depconfig.creds.plainhost | trimAll "\"" }}'
@@ -65,47 +63,31 @@ workload:
                 expandObjectName: false
                 name: '{{ printf "%s-%s" .Release.Name "postgresqlcreds" }}'
                 key: postgresql-password
-            DB_PORT: "5432"
+            DB_PORT: '{{ .Values.dependencies.postgresql.depconfig.creds.plainport | trimAll "\"" }}'
             REDIS_HOSTNAME: '{{ .Values.dependencies.valkey.depconfig.creds.plainhost | trimAll "\"" }}'
             REDIS_PASSWORD:
               secretKeyRef:
                 expandObjectName: false
                 name: '{{ printf "%s-%s" .Release.Name "valkeycreds" }}'
                 key: valkey-password
-            REDIS_PORT: "6379"
-            REDIS_DBINDEX: "0"
+            REDIS_PORT: '{{ .Values.dependencies.valkey.depconfig.creds.plainport | trimAll "\"" }}'
           probes:
             readiness:
               enabled: true
               type: http
               path: /api/server/ping
-              port: "{{ .Values.service.main.ports.main.port }}"
             liveness:
               enabled: true
               type: http
               path: /api/server/ping
-              port: "{{ .Values.service.main.ports.main.port }}"
             startup:
               enabled: true
               type: http
               path: /api/server/ping
-              port: "{{ .Values.service.main.ports.main.port }}"
   machinelearning:
     enabled: "{{ .Values.immich.enable_ml }}"
     type: Deployment
     podSpec:
-      initContainers:
-        wait-server:
-          enabled: true
-          type: init
-          imageSelector: ubuntuImage
-          resources:
-            excludeExtra: true
-          command:
-            - /bin/bash
-            - -c
-            - |
-              {{- tpl .Values.waitServerScript $ -}}
       containers:
         machinelearning:
           enabled: true
@@ -115,15 +97,7 @@ workload:
             capabilities:
               disableS6Caps: true
           env:
-            NODE_ENV: production
             IMMICH_PORT: "{{ .Values.service.machinelearning.ports.machinelearning.port }}"
-            MACHINE_LEARNING_CACHE_FOLDER: "{{ .Values.persistence.mlmodels.targetSelector.machinelearning.machinelearning.mountPath }}"
-            TRANSFORMERS_CACHE: "{{ .Values.persistence.mlcache.targetSelector.machinelearning.machinelearning.mountPath }}"
-            # The image defaults these to /cache, move them to the mlcache volume
-            HF_HOME: "{{ .Values.persistence.mlcache.targetSelector.machinelearning.machinelearning.mountPath }}/hf-cache"
-            CUDA_CACHE_PATH: "{{ .Values.persistence.mlcache.targetSelector.machinelearning.machinelearning.mountPath }}/jit/cuda"
-            AMD_COMGR_CACHE_DIR: "{{ .Values.persistence.mlcache.targetSelector.machinelearning.machinelearning.mountPath }}/jit/comgr"
-            NEO_CACHE_DIR: "{{ .Values.persistence.mlcache.targetSelector.machinelearning.machinelearning.mountPath }}/jit/neo"
           probes:
             readiness:
               enabled: true
@@ -164,17 +138,13 @@ workload:
           securityContext:
             capabilities:
               disableS6Caps: true
+          dropEmptyKeys: true
           env:
-            IMMICH_MACHINE_LEARNING_ENABLED: "{{ .Values.immich.enable_ml }}"
-            IMMICH_MACHINE_LEARNING_URL: >-
+            IMMICH_CONFIG_MACHINE_LEARNING_ENABLED: "{{ .Values.immich.enable_ml }}"
+            IMMICH_CONFIG_MACHINE_LEARNING_URLS: >-
               {{- if .Values.immich.enable_ml -}}
                 {{- printf "http://%s-machinelearning:%v" (include "tc.v1.common.lib.chart.names.fullname" .) .Values.service.machinelearning.ports.machinelearning.port -}}
-              {{- else -}}
-                false
               {{- end -}}
-            NODE_ENV: production
-            IMMICH_PORT: "{{ .Values.service.microservices.ports.microservices.port }}"
-            REVERSE_GEOCODING_DUMP_DIRECTORY: "{{ .Values.persistence.microcache.targetSelector.microservices.microservices.mountPath }}"
             IMMICH_WORKERS_EXCLUDE: api
             DB_USERNAME: "{{ .Values.dependencies.postgresql.depconfig.postgresqlUsername }}"
             DB_DATABASE_NAME: "{{ .Values.dependencies.postgresql.depconfig.postgresqlDatabase }}"
@@ -184,15 +154,14 @@ workload:
                 expandObjectName: false
                 name: '{{ printf "%s-%s" .Release.Name "postgresqlcreds" }}'
                 key: postgresql-password
-            DB_PORT: "5432"
+            DB_PORT: '{{ .Values.dependencies.postgresql.depconfig.creds.plainport | trimAll "\"" }}'
             REDIS_HOSTNAME: '{{ .Values.dependencies.valkey.depconfig.creds.plainhost | trimAll "\"" }}'
             REDIS_PASSWORD:
               secretKeyRef:
                 expandObjectName: false
                 name: '{{ printf "%s-%s" .Release.Name "valkeycreds" }}'
                 key: valkey-password
-            REDIS_PORT: "6379"
-            REDIS_DBINDEX: "0"
+            REDIS_PORT: '{{ .Values.dependencies.valkey.depconfig.creds.plainport | trimAll "\"" }}'
           probes:
             readiness:
               enabled: true
@@ -212,20 +181,9 @@ service:
     targetSelector: main
     ports:
       main:
-        port: 10323
+        port: 2283
         protocol: http
         targetSelector: main
-  microservices:
-    enabled: true
-    type: ClusterIP
-    targetSelector: microservices
-    ports:
-      microservices:
-        enabled: true
-        primary: true
-        port: 10004
-        protocol: http
-        targetSelector: microservices
   machinelearning:
     enabled: "{{ .Values.immich.enable_ml }}"
     type: ClusterIP
@@ -234,35 +192,29 @@ service:
       machinelearning:
         enabled: true
         primary: true
-        port: 10003
+        port: 3003
         protocol: http
         targetSelector: machinelearning
 
 persistence:
-  mlcache:
-    enabled: "{{ .Values.immich.enable_ml }}"
-    type: emptyDir
-    targetSelector:
-      machinelearning:
-        machinelearning:
-          mountPath: /mlcache
-  # Downloaded machine-learning models, kept so they are not downloaded again on restart
-  mlmodels:
-    enabled: "{{ .Values.immich.enable_ml }}"
-    targetSelector:
-      machinelearning:
-        machinelearning:
-          mountPath: /mlmodels
-  microcache:
+  servercache:
     enabled: true
-    type: emptyDir
+    mountPath: /cache
     targetSelector:
+      main:
+        main: {}
       microservices:
-        microservices:
-          mountPath: /microcache
+        microservices: {}
+  # Downloaded machine-learning models, kept so they are not downloaded again on restart
+  machinelearningcache:
+    enabled: "{{ .Values.immich.enable_ml }}"
+    mountPath: /cache
+    targetSelector:
+      machinelearning:
+        machinelearning: {}
   library:
     enabled: true
-    mountPath: /usr/src/app/upload/library
+    mountPath: /data/library
     targetSelector:
       # Main pod/container is server
       main:
@@ -271,7 +223,7 @@ persistence:
         microservices: {}
   uploads:
     enabled: true
-    mountPath: /usr/src/app/upload/upload
+    mountPath: /data/upload
     targetSelector:
       # Main pod/container is server
       main:
@@ -280,7 +232,7 @@ persistence:
         microservices: {}
   backups:
     enabled: true
-    mountPath: /usr/src/app/upload/backups
+    mountPath: /data/backups
     targetSelector:
       # Main pod/container is server
       main:
@@ -289,7 +241,7 @@ persistence:
         microservices: {}
   thumbs:
     enabled: true
-    mountPath: /usr/src/app/upload/thumbs
+    mountPath: /data/thumbs
     targetSelector:
       # Main pod/container is server
       main:
@@ -298,7 +250,7 @@ persistence:
         microservices: {}
   profile:
     enabled: true
-    mountPath: /usr/src/app/upload/profile
+    mountPath: /data/profile
     targetSelector:
       # Main pod/container is server
       main:
@@ -307,7 +259,7 @@ persistence:
         microservices: {}
   video:
     enabled: true
-    mountPath: /usr/src/app/upload/encoded-video
+    mountPath: /data/encoded-video
     targetSelector:
       # Main pod/container is server
       main:
@@ -326,7 +278,7 @@ dependencies:
       cluster:
         initdb:
           postInitApplicationSQL:
-            - ALTER USER immich WITH SUPERUSER;
+            - ALTER USER "{{ .Values.dependencies.postgresql.depconfig.postgresqlUsername | replace `"` `""` }}" WITH SUPERUSER;
             - CREATE EXTENSION IF NOT EXISTS cube;
             - CREATE EXTENSION IF NOT EXISTS earthdistance;
   valkey:
