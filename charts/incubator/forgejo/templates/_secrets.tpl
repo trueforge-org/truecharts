@@ -169,7 +169,7 @@ init:
       {{- if .Values.admin.enabled }}
       function configure_admin_user() {
         local ADMIN_ID
-        ADMIN_ID=$(forgejo admin user list --admin | awk -F '|' -v user="${FORGEJO_ADMIN_USERNAME}" '$2 ~ user {gsub(/ /, "", $1); print $1; exit}')
+        ADMIN_ID=$(forgejo admin user list --admin | awk -F '|' -v u="${FORGEJO_ADMIN_USERNAME}" '{ t = $2; gsub(/ /, "", t); if (t == u) { print $1; exit } }')
         if [[ -z "${ADMIN_ID}" ]]; then
           echo "No admin user '${FORGEJO_ADMIN_USERNAME}' found. Creating now..."
           forgejo admin user create --admin --username "${FORGEJO_ADMIN_USERNAME}" --password "${FORGEJO_ADMIN_PASSWORD}" --email {{ .Values.admin.email | quote }} --must-change-password=false

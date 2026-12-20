@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../values.schema.json
+ingress:
+  main:
+    enabled: true
+    hosts:
+      - host: forgejo.example.com
+        paths:
+          - path: /
+            pathType: Prefix
