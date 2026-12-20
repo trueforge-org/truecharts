@@ -169,6 +169,7 @@ init:
       {{- if .Values.admin.enabled }}
       function configure_admin_user() {
         local ADMIN_ID
+        # exact match on the username column (strip the table's padding spaces)
         ADMIN_ID=$(forgejo admin user list --admin | awk -F '|' -v u="${FORGEJO_ADMIN_USERNAME}" '{ t = $2; gsub(/ /, "", t); if (t == u) { print $1; exit } }')
         if [[ -z "${ADMIN_ID}" ]]; then
           echo "No admin user '${FORGEJO_ADMIN_USERNAME}' found. Creating now..."
