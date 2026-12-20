@@ -53,9 +53,8 @@ workload:
               {{- if .Values.immich.enable_ml -}}
                 {{- printf "http://%s-machinelearning:%v" (include "tc.v1.common.lib.chart.names.fullname" .) .Values.service.machinelearning.ports.machinelearning.port -}}
               {{- end -}}
-            IMMICH_PORT: "{{ .Values.service.main.ports.main.port }}"
+            IMMICH_PORT: "{{ .Values.service.main.ports.main.targetPort | default .Values.service.main.ports.main.port }}"
             IMMICH_WORKERS_INCLUDE: api
-            NODE_ENV: production
             DB_USERNAME: "{{ .Values.dependencies.postgresql.depconfig.postgresqlUsername }}"
             DB_DATABASE_NAME: "{{ .Values.dependencies.postgresql.depconfig.postgresqlDatabase }}"
             DB_HOSTNAME: '{{ .Values.dependencies.postgresql.depconfig.creds.plainhost | trimAll "\"" }}'
@@ -64,47 +63,31 @@ workload:
                 expandObjectName: false
                 name: '{{ printf "%s-%s" .Release.Name "postgresqlcreds" }}'
                 key: postgresql-password
-            DB_PORT: "5432"
+            DB_PORT: '{{ .Values.dependencies.postgresql.depconfig.creds.plainport | trimAll "\"" }}'
             REDIS_HOSTNAME: '{{ .Values.dependencies.valkey.depconfig.creds.plainhost | trimAll "\"" }}'
             REDIS_PASSWORD:
               secretKeyRef:
                 expandObjectName: false
                 name: '{{ printf "%s-%s" .Release.Name "valkeycreds" }}'
                 key: valkey-password
-            REDIS_PORT: "6379"
-            REDIS_DBINDEX: "0"
+            REDIS_PORT: '{{ .Values.dependencies.valkey.depconfig.creds.plainport | trimAll "\"" }}'
           probes:
             readiness:
               enabled: true
               type: http
               path: /api/server/ping
-              port: "{{ .Values.service.main.ports.main.port }}"
             liveness:
               enabled: true
               type: http
               path: /api/server/ping
-              port: "{{ .Values.service.main.ports.main.port }}"
             startup:
               enabled: true
               type: http
               path: /api/server/ping
-              port: "{{ .Values.service.main.ports.main.port }}"
   machinelearning:
     enabled: "{{ .Values.immich.enable_ml }}"
     type: Deployment
     podSpec:
-      initContainers:
-        wait-server:
-          enabled: true
-          type: init
-          imageSelector: ubuntuImage
-          resources:
-            excludeExtra: true
-          command:
-            - /bin/bash
-            - -c
-            - |
-              {{- tpl .Values.waitServerScript $ -}}
       containers:
         machinelearning:
           enabled: true
@@ -114,24 +97,23 @@ workload:
             capabilities:
               disableS6Caps: true
           env:
-            NODE_ENV: production
-            IMMICH_PORT: "{{ .Values.service.machinelearning.ports.machinelearning.port }}"
+            IMMICH_PORT: "{{ .Values.service.machinelearning.ports.machinelearning.targetPort | default .Values.service.machinelearning.ports.machinelearning.port }}"
           probes:
             readiness:
               enabled: true
               type: http
               path: /ping
-              port: "{{ .Values.service.machinelearning.ports.machinelearning.port }}"
+              port: "{{ .Values.service.machinelearning.ports.machinelearning.targetPort | default .Values.service.machinelearning.ports.machinelearning.port }}"
             liveness:
               enabled: true
               type: http
               path: /ping
-              port: "{{ .Values.service.machinelearning.ports.machinelearning.port }}"
+              port: "{{ .Values.service.machinelearning.ports.machinelearning.targetPort | default .Values.service.machinelearning.ports.machinelearning.port }}"
             startup:
               enabled: true
               type: http
               path: /ping
-              port: "{{ .Values.service.machinelearning.ports.machinelearning.port }}"
+              port: "{{ .Values.service.machinelearning.ports.machinelearning.targetPort | default .Values.service.machinelearning.ports.machinelearning.port }}"
   microservices:
     enabled: true
     type: Deployment
@@ -163,8 +145,6 @@ workload:
               {{- if .Values.immich.enable_ml -}}
                 {{- printf "http://%s-machinelearning:%v" (include "tc.v1.common.lib.chart.names.fullname" .) .Values.service.machinelearning.ports.machinelearning.port -}}
               {{- end -}}
-            NODE_ENV: production
-            IMMICH_PORT: "{{ .Values.service.microservices.ports.microservices.port }}"
             IMMICH_WORKERS_EXCLUDE: api
             DB_USERNAME: "{{ .Values.dependencies.postgresql.depconfig.postgresqlUsername }}"
             DB_DATABASE_NAME: "{{ .Values.dependencies.postgresql.depconfig.postgresqlDatabase }}"
@@ -174,15 +154,14 @@ workload:
                 expandObjectName: false
                 name: '{{ printf "%s-%s" .Release.Name "postgresqlcreds" }}'
                 key: postgresql-password
-            DB_PORT: "5432"
+            DB_PORT: '{{ .Values.dependencies.postgresql.depconfig.creds.plainport | trimAll "\"" }}'
             REDIS_HOSTNAME: '{{ .Values.dependencies.valkey.depconfig.creds.plainhost | trimAll "\"" }}'
             REDIS_PASSWORD:
               secretKeyRef:
                 expandObjectName: false
                 name: '{{ printf "%s-%s" .Release.Name "valkeycreds" }}'
                 key: valkey-password
-            REDIS_PORT: "6379"
-            REDIS_DBINDEX: "0"
+            REDIS_PORT: '{{ .Values.dependencies.valkey.depconfig.creds.plainport | trimAll "\"" }}'
           probes:
             readiness:
               enabled: true
@@ -205,17 +184,6 @@ service:
         port: 10323
         protocol: http
         targetSelector: main
-  microservices:
-    enabled: true
-    type: ClusterIP
-    targetSelector: microservices
-    ports:
-      microservices:
-        enabled: true
-        primary: true
-        port: 10004
-        protocol: http
-        targetSelector: microservices
   machinelearning:
     enabled: "{{ .Values.immich.enable_ml }}"
     type: ClusterIP
@@ -310,7 +278,7 @@ dependencies:
       cluster:
         initdb:
           postInitApplicationSQL:
-            - ALTER USER immich WITH SUPERUSER;
+            - ALTER USER "{{ .Values.dependencies.postgresql.depconfig.postgresqlUsername | replace `"` `""` }}" WITH SUPERUSER;
             - CREATE EXTENSION IF NOT EXISTS cube;
             - CREATE EXTENSION IF NOT EXISTS earthdistance;
   valkey:
