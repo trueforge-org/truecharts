@@ -92,6 +92,107 @@ tests:
               successThreshold: 1
               timeoutSeconds: 3
 
+  - it: should render a native sidecar without probes
+    set:
+      image: *image
+      workload:
+        workload-name:
+          enabled: true
+          primary: true
+          type: Deployment
+          podSpec:
+            containers:
+              container-name1:
+                enabled: true
+                primary: true
+                imageSelector: image
+                probes:
+                  liveness:
+                    enabled: false
+                  readiness:
+                    enabled: false
+                  startup:
+                    enabled: false
+            initContainers:
+              sidecar-name:
+                enabled: true
+                type: init
+                imageSelector: image
+                restartPolicy: Always
+    asserts:
+      - documentIndex: &noProbesDoc 0
+        isKind:
+          of: Deployment
+      - documentIndex: *noProbesDoc
+        equal:
+          path: spec.template.spec.initContainers[0].restartPolicy
+          value: Always
+      - documentIndex: *noProbesDoc
+        isNull:
+          path: spec.template.spec.initContainers[0].livenessProbe
+      - documentIndex: *noProbesDoc
+        isNull:
+          path: spec.template.spec.initContainers[0].readinessProbe
+      - documentIndex: *noProbesDoc
+        isNull:
+          path: spec.template.spec.initContainers[0].startupProbe
+
+  - it: should render a native sidecar with partial probes
+    set:
+      image: *image
+      workload:
+        workload-name:
+          enabled: true
+          primary: true
+          type: Deployment
+          podSpec:
+            containers:
+              container-name1:
+                enabled: true
+                primary: true
+                imageSelector: image
+                probes:
+                  liveness:
+                    enabled: false
+                  readiness:
+                    enabled: false
+                  startup:
+                    enabled: false
+            initContainers:
+              sidecar-name:
+                enabled: true
+                type: init
+                imageSelector: image
+                restartPolicy: Always
+                probes:
+                  liveness:
+                    enabled: true
+                    type: tcp
+                    port: 8080
+    asserts:
+      - documentIndex: &partialProbesDoc 0
+        isKind:
+          of: Deployment
+      - documentIndex: *partialProbesDoc
+        isSubset:
+          path: spec.template.spec.initContainers[0]
+          content:
+            restartPolicy: Always
+            livenessProbe:
+              tcpSocket:
+                port: 8080
+              failureThreshold: 5
+              initialDelaySeconds: 12
+              periodSeconds: 15
+              successThreshold: 1
+              timeoutSeconds: 5
+      - documentIndex: *partialProbesDoc
+        isNull:
+          path: spec.template.spec.initContainers[0].readinessProbe
+      - documentIndex: *partialProbesDoc
+        isNull:
+          path: spec.template.spec.initContainers[0].startupProbe
+
   - it: should keep probes, lifecycle and restartPolicy off an ordinary init container
     set:
       image: *image

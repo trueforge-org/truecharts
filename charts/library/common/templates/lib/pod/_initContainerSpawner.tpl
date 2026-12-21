@@ -50,13 +50,17 @@ objectData: The object data to be used to render the Pod.
 
       {{/* Remove keys that do not apply on init containers */}}
       {{- $_ := set $container "lifecycle" dict -}}
-      {{- if ne $restartPolicy "Always" -}}
-        {{- $_ := set $container "probes" dict -}}
-        {{/* Template expects probes dict defined even if enabled */}}
-        {{- $_ := set $container.probes "liveness" (dict "enabled" false) -}}
-        {{- $_ := set $container.probes "readiness" (dict "enabled" false) -}}
-        {{- $_ := set $container.probes "startup" (dict "enabled" false) -}}
+      {{/* Template expects all probes defined, so start from disabled probes */}}
+      {{- $probes := dict
+        "liveness" (dict "enabled" false)
+        "readiness" (dict "enabled" false)
+        "startup" (dict "enabled" false)
+      -}}
+      {{/* Native sidecars (restartPolicy: Always) keep the probes the user set */}}
+      {{- if eq $restartPolicy "Always" -}}
+        {{- $probes = mustMergeOverwrite $probes ($container.probes | default dict) -}}
       {{- end -}}
+      {{- $_ := set $container "probes" $probes -}}
 
       {{/* Created from the pod.securityContext, used by fixedEnv */}}
       {{- $_ := set $container "calculatedFSGroup" $objectData.podSpec.calculatedFSGroup -}}
