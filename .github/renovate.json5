@@ -4,6 +4,19 @@
     "config:recommended",
     "github>trueforge-org/renovate-config",
     "github>trueforge-org/renovate-config:autoMergeLabels.json5"
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": ["Process Grafana dashboards in chart values, the shared preset only covers kubernetes/**"],
+      "managerFilePatterns": ["/(^|/)charts/[^/]+/[^/]+/values\\.ya?ml$/"],
+      "matchStrings": [
+        "depName=\"(?<depName>.*)\"\\n(?<indentation>\\s+)id: (?<packageName>\\d+)\\n.+revision: (?<currentValue>\\d+)"
+      ],
+      "autoReplaceStringTemplate": "depName=\"{{{depName}}}\"\n{{{indentation}}}id: {{{packageName}}}\n{{{indentation}}}revision: {{{newValue}}}",
+      "datasourceTemplate": "custom.grafana-dashboards",
+      "versioningTemplate": "regex:^(?<major>\\d+)$"
+    }
   ]
   // "registryAliases": {
   //   "registry-1.docker.io": "http://192.168.10.208:5000",
