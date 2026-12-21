@@ -2,7 +2,11 @@
 image:
   repository: chaptarr/chaptarr
   pullPolicy: IfNotPresent
-  tag: 0.9.1001@sha256:125405b7841eb6a316f9273b9ca6a15ee1b6367677d56920b0bc11a11eecbdbf
+  tag: 0.9.1002@sha256:89dc0a584ce2d6628b68a016c8ef3614aa3d38afb26232dba6f1be15e1770280
+exportarrImage:
+  repository: ghcr.io/onedr0p/exportarr
+  pullPolicy: IfNotPresent
+  tag: v2.3.0@sha256:af535d94061cf97a52e1661945ffba78c03f9443eae7c0da1a80a5a4be56b520
 # The image's entrypoint starts as root and drops to PUID/PGID (568, set by common's fixedEnv)
 securityContext:
   container:
@@ -14,6 +18,13 @@ service:
     ports:
       main:
         port: 8789
+  metrics:
+    enabled: "{{ .Values.metrics.main.enabled }}"
+    type: ClusterIP
+    ports:
+      metrics:
+        enabled: true
+        port: 8790
 workload:
   main:
     podSpec:
@@ -41,7 +52,53 @@ workload:
           env:
             # DisabledForLocalAddresses | Enabled
             CHAPTARR__AUTH__REQUIRED: Enabled
+        exportarr:
+          enabled: "{{ .Values.metrics.main.enabled }}"
+          imageSelector: exportarrImage
+          args:
+            - readarr
+          probes:
+            liveness:
+              enabled: true
+              type: http
+              path: /healthz
+              port: "{{ .Values.service.metrics.ports.metrics.port }}"
+            readiness:
+              enabled: true
+              type: http
+              path: /healthz
+              port: "{{ .Values.service.metrics.ports.metrics.port }}"
+            startup:
+              enabled: true
+              type: http
+              path: /healthz
+              port: "{{ .Values.service.metrics.ports.metrics.port }}"
+          env:
+            INTERFACE: 0.0.0.0
+            PORT: "{{ .Values.service.metrics.ports.metrics.port }}"
+            URL: '{{ printf "http://%v:%v" (include "tc.v1.common.lib.chart.names.fullname" $) .Values.service.main.ports.main.port }}'
+            # additional metrics (slow)
+            # ENABLE_ADDITIONAL_METRICS: false
+            # enable gathering unknown queue items
+            # ENABLE_UNKNOWN_QUEUE_ITEMS: false
+            CONFIG: "/config/config.xml"
 persistence:
   config:
     enabled: true
-    mountPath: /config
+    targetSelector:
+      main:
+        main:
+          mountPath: /config
+        exportarr:
+          mountPath: /config
+          readOnly: true
+metrics:
+  main:
+    enabled: true
+    type: "servicemonitor"
+    endpoints:
+      - port: metrics
+        path: /metrics
+    targetSelector: metrics
+    prometheusRule:
+      enabled: false

@@ -113,6 +113,11 @@ workload:
 dependencies:
   postgresql:
     enabled: true
+    operator:
+      cluster:
+        initdb:
+          # The app connects to the postgres database at start, CloudNativePG 1.31+ revokes CONNECT on it from PUBLIC
+          allowPublicConnectToPostgres: true
     depconfig:
       postgresqlUsername: plausible
       postgresqlDatabase: plausible

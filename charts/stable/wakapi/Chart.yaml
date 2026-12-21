@@ -1,0 +1,43 @@
+annotations:
+  artifacthub.io/links: |-
+    - name: support
+    url: https://discord.com/invite/tVsPTHWTtr
+  truecharts.org/train: stable
+  trueforge.org/category: productivity
+  trueforge.org/max_helm_version: "4.1"
+  trueforge.org/max_kubernetes_version: 1.35.0
+  trueforge.org/min_helm_version: "3.14"
+  trueforge.org/train: stable
+apiVersion: v2
+appVersion: 2.20.0
+dependencies:
+  - name: common
+    version: 32.15.0
+    repository: oci://oci.trueforge.org/truecharts
+    condition: ""
+    alias: ""
+    tags: []
+    import-values: []
+deprecated: false
+description: A minimalist, self-hosted WakaTime-compatible backend for coding statistics
+home: https://truecharts.org/charts/stable/wakapi
+icon: https://truecharts.org/img/hotlink-ok/chart-icons/wakapi.webp
+keywords:
+  - wakapi
+  - wakatime
+  - coding
+  - statistics
+  - time-tracking
+kubeVersion: '>=1.33.0-0'
+maintainers:
+  - name: TrueCharts
+    email: info@truecharts.org
+    url: https://truecharts.org
+name: wakapi
+sources:
+  - https://ghcr.io/muety/wakapi
+  - https://github.com/muety/wakapi
+  - https://github.com/trueforge-org/truecharts/tree/master/charts/stable/wakapi
+type: application
+version: 1.2.0
+

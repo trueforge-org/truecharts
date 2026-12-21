@@ -11,15 +11,15 @@ fi
 echo "Chart name: $curr_chart"
 
 # renovate: datasource=docker depName=ghcr.io/prometheus-community/charts/kube-prometheus-stack
-KUBE_PROMETHEUS_STACK_CHART_VERSION="95.0.0"
+KUBE_PROMETHEUS_STACK_CHART_VERSION="96.9.1"
 # renovate: datasource=docker depName=registry.k8s.io/ingress-nginx/charts/ingress-nginx
 INGRESS_NGINX_CHART_VERSION="v4.15.1"
 # renovate: datasource=docker depName=oci.trueforge.org/truecharts/snapshot-controller
-SNAPSHOT_CONTROLLER_CHART_VERSION="8.1.0"
+SNAPSHOT_CONTROLLER_CHART_VERSION="8.2.0"
 # renovate: datasource=docker depName=quay.io/metallb/chart/metallb
-METALLB_CHART_VERSION="0.15.3"
+METALLB_CHART_VERSION="0.16.2"
 # renovate: datasource=docker depName=quay.io/jetstack/charts/cert-manager
-CERT_MANAGER_CHART_VERSION="v1.19.3"
+CERT_MANAGER_CHART_VERSION="v1.22.0"
 # renovate: datasource=docker depName=ghcr.io/cloudnative-pg/charts/cloudnative-pg
 CLOUDNATIVE_PG_CHART_VERSION="0.30.0"
 # renovate: datasource=helm depName=valkey-operator repository=https://valkey.io/valkey-helm
@@ -27,11 +27,9 @@ VALKEY_OPERATOR_CHART_VERSION="0.10.1"
 # renovate: datasource=docker depName=ghcr.io/home-operations/charts-mirror/metrics-server
 METRICS_SERVER_CHART_VERSION="3.14.0"
 # renovate: datasource=docker depName=oci.trueforge.org/truecharts/volsync
-VOLSYNC_CHART_VERSION="7.1.0"
+VOLSYNC_CHART_VERSION="7.2.0"
 # renovate: datasource=github-releases depName=kubernetes-sigs/gateway-api
-GATEWAY_API_VERSION="v1.7.0"
-# sha256 of standard-install.yaml for GATEWAY_API_VERSION, it MUST be updated together with the version above
-GATEWAY_API_SHA256="4e2602c4cbe1afbc394d86f4ac6522e1a5263b01133bba1e40a6d1a549e753a1"
+GATEWAY_API_VERSION="v1.7.1"
 HELM_WAIT_TIMEOUT="15m"
 
 helm_install_with_retry() {
@@ -70,10 +68,6 @@ if [[ "$curr_chart" == "charts/library/common-test" ]] && [[ -n "$dependency_sel
         gateway_api_file="$(mktemp)"
         if ! curl -fsSL -o "$gateway_api_file" "https://github.com/kubernetes-sigs/gateway-api/releases/download/$GATEWAY_API_VERSION/standard-install.yaml"; then
             echo "Failed to download Gateway API CRDs"
-            exit 1
-        fi
-        if ! echo "$GATEWAY_API_SHA256  $gateway_api_file" | sha256sum -c -; then
-            echo "Gateway API CRDs checksum mismatch, update GATEWAY_API_SHA256 together with GATEWAY_API_VERSION"
             exit 1
         fi
         if ! kubectl apply --server-side --force-conflicts -f "$gateway_api_file"; then

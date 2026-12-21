@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=./values.schema.json
 image:
   repository: ghcr.io/go-gitea/gitea
-  tag: 28.4.0-rootless@sha256:15ab7fadb44981a2b781f40c712cad07066197f395100ea1c6326e14e5bb073a
+  tag: 28.5.0-rootless@sha256:90653821ae0010ec43d8cc186521dc4a967f24c48b28cece3200468e5409da06
   pullPolicy: IfNotPresent
 service:
   main:
@@ -35,7 +35,10 @@ admin:
   username: giteaadmin
   password: r8sA8CPHD9!bt6d
   email: "gitea@local.domain"
-  passwordMode: keepUpdated  # Options: initialOnlyNoReset, initialOnlyRequireReset, or keepUpdated
+  # keepUpdated: sync the admin password back to the value above on every start, without forcing a password change
+  # initialOnlyRequireReset: the value above only creates the admin, who must change the password at first login; never touched again
+  # initialOnlyNoReset: the value above only creates the admin; never touched again
+  passwordMode: keepUpdated
 metrics:
   main:
     enabled: true

@@ -15,6 +15,14 @@ service:
     ports:
       main:
         port: 5030
+  # To listen to incoming connections, your host must be publicly accessible or you've configured port forwarding
+  slsk:
+    enabled: true
+    ports:
+      slsk:
+        enabled: true
+        port: 50300
+        protocol: tcp
 
 workload:
   main:
@@ -22,15 +30,18 @@ workload:
       containers:
         main:
           env:
+            # NOTE: If you're upgrading from 7.x.x, /app/slskd.yml is no longer used. You should copy your config file
+            # and use the slskd config file values or use remote configuration to reapply it
+            SLSKD_CONFIG: "/config/slskd.yml"
             # listens on any interface
             SLSKD_SLSK_LISTEN_IP_ADDRESS: 0.0.0.0
             # sets the port internally
-            SLSKD_SLSK_LISTEN_PORT: "{{ .Values.service.main.ports.main.port }}"
+            SLSKD_SLSK_LISTEN_PORT: "{{ .Values.service.slsk.ports.slsk.port }}"
             SLSKD_HTTP_PORT: "{{ .Values.service.main.ports.main.port }}"
             APP_DIR: "{{.Values.persistence.data.mountPath }}"
-            SLSKD_SHARED_DIR: "{{.Values.persistence.share.mountPath }}"
-            SLSKD_DOWNLOADS_DIR: "{{ .Values.persistence.complete.mountPath }}"
+            SLSKD_DOWNLOADS_DIR: "{{ .Values.persistence.downloads.mountPath }}"
             SLSKD_INCOMPLETE_DIR: "{{ .Values.persistence.incomplete.mountPath }}"
+            SLSKD_SHARED_DIR: "{{.Values.persistence.share.mountPath }}"
             SLSKD_USERNAME: "admin"
             SLSKD_PASSWORD:
               secretKeyRef:
@@ -38,8 +49,10 @@ workload:
                 key: SLSKD_PASSWORD
             SLSKD_JWT_KEY:
               secretKeyRef:
-                name: slskd-secrets
+                name: env-secrets
                 key: SLSKD_JWT_KEY
+            # Cannot be used with slskd config file values
+            # SLSKD_REMOTE_CONFIGURATION: false
             # SLSKD_INSTANCE_NAME: default
             # SLSKD_NO_AUTH:
             # true | false
@@ -53,9 +66,11 @@ workload:
             # SLSKD_RELAY:
             # controller | agent | debug
             # SLSKD_RELAY_MODE:
-            # ROOMS
+            # SLSKD_ROOMS:
             # SLSKD_SLSK_ADDRESS: vps.slsknet.org
             # SLSKD_SLSK_PORT: 2271
+            # SLSKD_SLSK_DESCRIPTION:
+            # SLSKD_SLSK_PICTURE:
 
             # SLSKD_SLSK_CONNECTION_TIMEOUT: 10000
             # SLSKD_SLSK_INACTIVITY_TIMEOUT: 15000
@@ -64,22 +79,46 @@ persistence:
   data:
     enabled: true
     mountPath: "/app"
+  # Enable if using remote configuration
+  config:
+    enabled: false
+    mountPath: "/config"
+  # Disable if using remote configuration
+  configfile:
+    enabled: true
+    type: configmap
+    mountPath: "/config/slskd.yml"
+    subPath: "slskd.yml"
+    objectName: configfile
+  incomplete:
+    enabled: true
+    mountPath: "/incomplete"
+  downloads:
+    enabled: true
+    mountPath: "/downloads"
   share:
     enabled: true
     mountPath: "/share"
-  incomplete:
-    enabled: true
-    mountPath: "/downloads/incomplete"
-  complete:
-    enabled: true
-    mountPath: "/downloads/complete"
+
+configmap:
+  configfile:
+    enabled: "{{ .Values.persistence.configfile.enabled }}"
+    data:
+      slskd.yml: |
+        {{- .Values.slskd | toYaml | nindent 2 }}
 
 secret:
   env-secrets:
     enabled: true
     data:
-      SLSKD_PASSWORD: "admin123"
+      SLSKD_PASSWORD: "PLACEHOLDERPASSWORD"
+      # JWT secret key, must be at least 32 characters (64 recommended)
+      SLSKD_JWT_KEY: "PLACEHOLDERJWTKEY000000000000000"
 
+# slskd config file
+# https://github.com/slskd/slskd/blob/master/config/slskd.example.yml
+# Cannot be used with remote configuration (SLSKD_REMOTE_CONFIGURATION=true) as the values will be mounted as a
+# read-only file
 slskd:
-  # -- Must be changed. JWT signing key, at least 16 characters (64 recommended).
-  jwtKey: "PLACEHOLDERJWTKEYCHANGEME000000000000000000000000000000000000000"
+  retention:
+    logs: 180  # days

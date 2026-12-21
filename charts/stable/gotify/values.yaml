@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=./values.schema.json
+image:
+  repository: ghcr.io/gotify/server
+  pullPolicy: IfNotPresent
+  tag: 3.2.0@sha256:0d136716127ca81f2ffd451b9aaf98c3e9e335e50c0c16d5a49180b5a40468eb
+service:
+  main:
+    ports:
+      main:
+        port: 80
+workload:
+  main:
+    podSpec:
+      containers:
+        main:
+          probes:
+            liveness:
+              enabled: true
+              type: http
+              path: /health
+            readiness:
+              enabled: true
+              type: http
+              path: /health
+            startup:
+              enabled: true
+              type: http
+              path: /health
+          env:
+            GOTIFY_DATABASE_DIALECT: postgres
+            GOTIFY_DATABASE_CONNECTION:
+              secretKeyRef:
+                name: env-secrets
+                key: GOTIFY_DATABASE_CONNECTION
+            GOTIFY_DEFAULTUSER_PASS:
+              secretKeyRef:
+                name: env-secrets
+                key: GOTIFY_DEFAULTUSER_PASS
+# Gotify writes only below /app/data, so the restricted defaults of common apply.
+persistence:
+  data:
+    enabled: true
+    # Uploaded images and plugins
+    mountPath: /app/data
+dependencies:
+  postgresql:
+    enabled: true
+    depconfig:
+      postgresqlUsername: gotify
+      postgresqlDatabase: gotify
+      # Set a unique password before deploying; the default is PLACEHOLDERPASSWORD.
+secret:
+  env-secrets:
+    enabled: true
+    data:
+      GOTIFY_DATABASE_CONNECTION: 'host={{ .Values.dependencies.postgresql.depconfig.creds.plainhost | trimAll "\"" }} port={{ .Values.dependencies.postgresql.depconfig.creds.plainport | trimAll "\"" }} user={{ .Values.dependencies.postgresql.depconfig.postgresqlUsername }} dbname={{ .Values.dependencies.postgresql.depconfig.postgresqlDatabase }} password={{ .Values.dependencies.postgresql.depconfig.creds.postgresqlPassword | trimAll "\"" }} sslmode=disable'
+      # Used only when Gotify creates the initial admin account on first start.
+      # Set a real password here before installing, or change it in the UI afterwards.
+      # Existing installations must change the password in the UI or API.
+      GOTIFY_DEFAULTUSER_PASS: "PLACEHOLDERPASSWORD"

@@ -8,6 +8,10 @@
 {{- if and (.Values.ingress.main.enabled) (gt (len .Values.ingress.main.hosts) 0) -}}
   {{- $DOMAIN = (index .Values.ingress.main.hosts 0).host -}}
   {{- $URL = (printf "https://%s/" (index .Values.ingress.main.hosts 0).host) -}}
+{{/* Without an ingress, take the host of the primary route, as common worked it out */}}
+{{- else if and (include "tc.v1.common.lib.util.route.primary" $) (ne .Values.chartContext.appHost "127.0.0.1") -}}
+  {{- $DOMAIN = .Values.chartContext.appHost -}}
+  {{- $URL = (printf "%s/" .Values.chartContext.appUrl) -}}
 {{- end -}}
 
 secret:
@@ -173,15 +177,23 @@ init:
 
       {{- if or .Values.admin.existingSecret (and .Values.admin.username .Values.admin.password) }}
       function configure_admin_user() {
+        # admin.passwordMode, exported as GITEA_ADMIN_PASSWORD_MODE; empty falls back to keepUpdated
+        local PASSWORD_MODE="${GITEA_ADMIN_PASSWORD_MODE:-keepUpdated}"
+        local MUST_CHANGE_PASSWORD=false
+        if [[ "${PASSWORD_MODE}" == "initialOnlyRequireReset" ]]; then
+          MUST_CHANGE_PASSWORD=true
+        fi
         local ACCOUNT_ID=$(gitea admin user list --admin | grep -e "\s\+${GITEA_ADMIN_USERNAME}\|{{ .Values.admin.email }}\s\+" | awk -F " " "{printf \$1}")
         if [[ -z "${ACCOUNT_ID}" ]]; then
           echo "No admin user '${GITEA_ADMIN_USERNAME}' found, neither email '{{ .Values.admin.email }}' is assigned to an admin. Creating now..."
-          gitea admin user create --admin --username "${GITEA_ADMIN_USERNAME}" --password "${GITEA_ADMIN_PASSWORD}" --email {{ .Values.admin.email | quote }} --must-change-password=false
+          gitea admin user create --admin --username "${GITEA_ADMIN_USERNAME}" --password "${GITEA_ADMIN_PASSWORD}" --email {{ .Values.admin.email | quote }} --must-change-password="${MUST_CHANGE_PASSWORD}"
           echo '...created.'
-        else
+        elif [[ "${PASSWORD_MODE}" == "keepUpdated" ]]; then
           echo "Admin account '${GITEA_ADMIN_USERNAME}' or email {{ .Values.admin.email }} already exist. Running update to sync password..."
-          gitea admin user change-password --username "${GITEA_ADMIN_USERNAME}" --password "${GITEA_ADMIN_PASSWORD}"
+          gitea admin user change-password --username "${GITEA_ADMIN_USERNAME}" --password "${GITEA_ADMIN_PASSWORD}" --must-change-password=false
           echo '...password sync done.'
+        else
+          echo "Admin account '${GITEA_ADMIN_USERNAME}' or email {{ .Values.admin.email }} already exist. Leaving its password alone (passwordMode: ${PASSWORD_MODE})."
         fi
       }
 
