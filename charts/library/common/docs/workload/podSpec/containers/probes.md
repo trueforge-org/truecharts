@@ -21,7 +21,7 @@ title: Probes
 
 ## `probes`
 
-Liveness, readiness and startup probes of the container. Does **not** apply to `initContainers`. See [probes](/truecharts-common/workload/podSpec/containers/probes).
+Liveness, readiness and startup probes of the container. On `initContainers` they only apply to native sidecars with `restartPolicy: Always`. See [probes](/truecharts-common/workload/podSpec/containers/probes).
 
 | Field | Value |
 | --- | --- |

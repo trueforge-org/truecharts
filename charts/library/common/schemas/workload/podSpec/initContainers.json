@@ -57,11 +57,21 @@
       },
       "probes": {
         "$ref": "containers/probes.json",
-        "description": "Accepted for compatibility with the shared container shape. The init container spawner replaces probes with disabled probes."
+        "description": "Liveness, readiness and startup probes of the init container. Only used when `restartPolicy` is `Always` (native sidecar); ordinary init containers have probes disabled."
+      },
+      "restartPolicy": {
+        "type": "string",
+        "enum": [
+          "Always"
+        ],
+        "description": "Restart policy of the init container. Set to `Always` to run it as a native sidecar, which starts before the other containers, keeps running while they run and stops after they stop. Kubernetes does not allow other values for init containers.",
+        "examples": [
+          "Always"
+        ]
       }
     },
     "additionalProperties": false,
-    "description": "An init container of the pod. It supports the settings of a container, except `lifecycle`, `primary` and working probes.",
+    "description": "An init container of the pod. It supports the settings of a container, except `lifecycle` and `primary`. Setting `restartPolicy` to `Always` runs it as a native sidecar with working probes.",
     "x-docs-page": {
       "title": "Init Containers"
     }
