@@ -1,36 +1,33 @@
 # yaml-language-server: $schema=./values.schema.json
 image:
-  repository: docker.io/octoprint/octoprint
-  tag: 2.0.2@sha256:8966e455ba4f4b17ab7cd7d7430c78329f141cab228e6d5194da593df8802aa8
+  repository: oci.trueforge.org/containerforge/octoprint
+  tag: 2.0.3@sha256:f115358c8f61bd2594028067fca73846d2ef18f0644e9d1ad81b69f653a600f7
   pullPolicy: IfNotPresent
 service:
   main:
     ports:
       main:
         port: 10021
-        targetPort: 80
+        targetPort: 5000
 persistence:
   data:
     enabled: true
-    mountPath: "/octoprint"
-  varrun:
-    enabled: true
-
-securityContext:
-  container:
-    runAsNonRoot: false
-    runAsUser: 0
-    runAsGroup: 0
+    mountPath: "/config"
 workload:
   main:
     podSpec:
       containers:
         main:
-          env:
-            ENABLE_MJPG_STREAMER: "true"
-            # -- sets the Mjpg stream imput parameters
-            # Example "-y -n -r 640x480"
-            MJPG_STREAMER_INPUT:
-            # -- sets the camera dev parameters
-            # Example "/dev/video0"
-            CAMERA_DEV:
+          # Bypass the image's start.sh, which hard-codes --basedir /config
+          command:
+            - /usr/bin/tini
+            - --
+            - /usr/local/bin/octoprint
+          args:
+            - --basedir
+            - /config/octoprint
+            - serve
+            - --host
+            - 0.0.0.0
+            - --port
+            - "5000"
