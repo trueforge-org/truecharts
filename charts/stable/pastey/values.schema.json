@@ -16461,7 +16461,7 @@
   },
   "workload.podSpec.containers.probes": {
    "type": "object",
-   "description": "Liveness, readiness and startup probes of the container. Does **not** apply to `initContainers`. See [probes](/truecharts-common/workload/podSpec/containers/probes).",
+   "description": "Liveness, readiness and startup probes of the container. On `initContainers` they only apply to native sidecars with `restartPolicy: Always`. See [probes](/truecharts-common/workload/podSpec/containers/probes).",
    "properties": {
     "liveness": {
      "$ref": "#/definitions/workload.podSpec.containers.probes.probe",
@@ -16862,11 +16862,21 @@
      },
      "probes": {
       "$ref": "#/definitions/workload.podSpec.containers.probes",
-      "description": "Accepted for compatibility with the shared container shape. The init container spawner replaces probes with disabled probes."
+      "description": "Liveness, readiness and startup probes of the init container. Only used when `restartPolicy` is `Always` (native sidecar); ordinary init containers have probes disabled."
+     },
+     "restartPolicy": {
+      "type": "string",
+      "enum": [
+       "Always"
+      ],
+      "description": "Restart policy of the init container. Set to `Always` to run it as a native sidecar, which starts before the other containers, keeps running while they run and stops after they stop. Kubernetes does not allow other values for init containers.",
+      "examples": [
+       "Always"
+      ]
      }
     },
     "additionalProperties": false,
-    "description": "An init container of the pod. It supports the settings of a container, except `lifecycle`, `primary` and working probes."
+    "description": "An init container of the pod. It supports the settings of a container, except `lifecycle` and `primary`. Setting `restartPolicy` to `Always` runs it as a native sidecar with working probes."
    },
    "description": "Init containers of the pod, keyed by name. They run before the other containers start. See [initContainers](/truecharts-common/workload/podSpec/initContainers)."
   },
@@ -17001,7 +17011,7 @@
           },
           "probes": {
            "$ref": "#/definitions/workload.podSpec.containers.probes",
-           "description": "Liveness, readiness and startup probes of the container. Does **not** apply to `initContainers`. See [probes](/truecharts-common/workload/podSpec/containers/probes)."
+           "description": "Liveness, readiness and startup probes of the container. Does **not** apply to ordinary `initContainers`; native sidecars with `restartPolicy: Always` support probes. See [probes](/truecharts-common/workload/podSpec/containers/probes)."
           },
           "command": {
            "$ref": "#/definitions/workload.podSpec.containers.command",
