@@ -1,32 +1,21 @@
 ---
-title: Installation Notes
+title: Installation
 ---
 
-## Admin account
+## Before installing
 
-The chart creates the initial admin user (`admin.username`, default `forgejoadmin`)
-on first start. The password comes from the chart Secret and **defaults to the
-visible placeholder `PLACEHOLDERPASSWORD`**: set `admin.password` to a unique
-credential *before* the first start, or the account is created with a known
-password. With `admin.passwordMode: keepUpdated` the chart syncs the password on
-every start; with `initialOnlyNoReset` / `initialOnlyRequireReset` it only
-creates the account on first start and never touches an existing one.
+- Replace `dependencies.postgresql.depconfig.password`; its default is the visible placeholder `PLACEHOLDERPASSWORD`.
+- The default PostgreSQL `operator` mode requires the CloudNativePG operator.
 
-## Database
+## First sign-in
 
-By default the chart enables the `postgresql` dependency in `mode: operator`,
-which requires the CloudNativePG operator to be installed in the cluster.
-Set `dependencies.postgresql.mode: standalone` for a plain PostgreSQL server
-without the operator.
+The installer is locked and registration is initially open. The first registered user becomes the administrator. After creating that account, set `workload.main.podSpec.containers.main.env.FORGEJO__service__DISABLE_REGISTRATION` to `"true"` and upgrade the release to disable public registration.
 
-## URL and ingress
+Alternatively, set `FORGEJO__service__DISABLE_REGISTRATION` to `"true"` before the first start and create the administrator from the running container instead:
 
-Without an ingress, `ROOT_URL` falls back to the node IP, which breaks OAuth2
-flows and git over HTTP. Enable an ingress (or a route on OpenShift) for any
-real use.
+```sh
+kubectl exec -it deployment/<release>-forgejo -- forgejo admin user create \
+  --admin --username forgejoadmin --email admin@example.com --random-password
+```
 
-## SSH
-
-Forgejo's internal SSH server listens on the `ssh` service port (default 2222).
-git over SSH uses `ssh://git@<host>:2222/<user>/<repo>.git`; the clone URLs shown
-in the web UI reflect the `ingress` host and `service.ssh.ports.ssh.port`.
+The command prints the generated password. Adjust the deployment name to your release name.
