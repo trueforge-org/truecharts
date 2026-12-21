@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=./values.schema.json
 image:
   repository: oci.trueforge.org/containerforge/octoprint
-  tag: 2.0.2@sha256:6d1022cdd1a6e2f6b844fdecedf6a155e7ff5007fffddd5c33ca7ccb6bf9cb37
+  tag: 2.0.3@sha256:f115358c8f61bd2594028067fca73846d2ef18f0644e9d1ad81b69f653a600f7
   pullPolicy: IfNotPresent
 service:
   main:
@@ -18,8 +18,12 @@ workload:
     podSpec:
       containers:
         main:
+          # Bypass the image's start.sh, which hard-codes --basedir /config
+          command:
+            - /usr/bin/tini
+            - --
+            - /usr/local/bin/octoprint
           args:
-            - /app/venv/bin/octoprint
             - --basedir
             - /config/octoprint
             - serve
@@ -27,5 +31,3 @@ workload:
             - 0.0.0.0
             - --port
             - "5000"
-          env:
-            PYTHONPATH: /config/plugins
