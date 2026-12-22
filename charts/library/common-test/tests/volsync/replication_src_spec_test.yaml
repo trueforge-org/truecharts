@@ -75,6 +75,7 @@ tests:
               - ReadWriteOnce
             moverSecurityContext:
               fsGroup: 568
+              fsGroupChangePolicy: OnRootMismatch
               runAsUser: 568
               runAsGroup: 568
       - documentIndex: *replicationDestDoc
@@ -152,6 +153,7 @@ tests:
               - ReadWriteOnce
             moverSecurityContext:
               fsGroup: 568
+              fsGroupChangePolicy: OnRootMismatch
               runAsUser: 568
               runAsGroup: 568
       - documentIndex: *replicationDestDoc
@@ -220,6 +222,7 @@ tests:
               - ReadWriteOnce
             moverSecurityContext:
               fsGroup: 568
+              fsGroupChangePolicy: OnRootMismatch
               runAsUser: 568
               runAsGroup: 568
       - documentIndex: *replicationDestDoc
@@ -284,6 +287,7 @@ tests:
             storageClassName: somestorageclass
             moverSecurityContext:
               fsGroup: 568
+              fsGroupChangePolicy: OnRootMismatch
               runAsUser: 568
               runAsGroup: 568
       - documentIndex: *replicationDestDoc
@@ -348,6 +352,7 @@ tests:
             volumeSnapshotClassName: somevsc
             moverSecurityContext:
               fsGroup: 568
+              fsGroupChangePolicy: OnRootMismatch
               runAsUser: 568
               runAsGroup: 568
       - documentIndex: *replicationDestDoc
@@ -414,6 +419,7 @@ tests:
             volumeSnapshotClassName: somevsc
             moverSecurityContext:
               fsGroup: 568
+              fsGroupChangePolicy: OnRootMismatch
               runAsUser: 568
               runAsGroup: 568
       - documentIndex: *replicationDestDoc
@@ -500,6 +506,7 @@ tests:
               - ReadWriteOnce
             moverSecurityContext:
               fsGroup: 568
+              fsGroupChangePolicy: OnRootMismatch
               runAsUser: 568
               runAsGroup: 568
       - documentIndex: *replicationCaDestDoc
@@ -586,6 +593,7 @@ tests:
               - ReadWriteOnce
             moverSecurityContext:
               fsGroup: 568
+              fsGroupChangePolicy: OnRootMismatch
               runAsUser: 568
               runAsGroup: 568
       - documentIndex: *replicationCaDestDoc
@@ -679,6 +687,7 @@ tests:
               - ReadWriteOnce
             moverSecurityContext:
               fsGroup: 568
+              fsGroupChangePolicy: OnRootMismatch
               runAsUser: 568
               runAsGroup: 568
       - documentIndex: *replicationCaDestDoc
@@ -761,3 +770,66 @@ tests:
             limits:
               cpu: 500m
               memory: 1Gi
+
+  - it: should use the pod fsGroupChangePolicy for the mover
+    set:
+      securityContext:
+        pod:
+          fsGroupChangePolicy: Always
+      persistence:
+        srcbackup:
+          enabled: true
+          type: pvc
+          mountPath: /backedup
+          volsync:
+            - name: mybackup1
+              type: restic
+              credentials: mys3
+              dest:
+                enabled: false
+              src:
+                enabled: true
+      credentials: *credentials
+    asserts:
+      - documentIndex: &replicationSrcDoc 1
+        isKind:
+          of: ReplicationSource
+      - documentIndex: *replicationSrcDoc
+        equal:
+          path: spec.restic.moverSecurityContext
+          value:
+            fsGroup: 568
+            fsGroupChangePolicy: Always
+            runAsUser: 568
+            runAsGroup: 568
+
+  - it: should override mover fsGroupChangePolicy
+    set:
+      persistence:
+        srcbackup:
+          enabled: true
+          type: pvc
+          mountPath: /backedup
+          volsync:
+            - name: mybackup1
+              type: restic
+              credentials: mys3
+              dest:
+                enabled: false
+              src:
+                enabled: true
+                moverSecurityContext:
+                  fsGroupChangePolicy: Always
+      credentials: *credentials
+    asserts:
+      - documentIndex: &replicationSrcDoc 1
+        isKind:
+          of: ReplicationSource
+      - documentIndex: *replicationSrcDoc
+        equal:
+          path: spec.restic.moverSecurityContext
+          value:
+            fsGroup: 568
+            fsGroupChangePolicy: Always
+            runAsUser: 568
+            runAsGroup: 568
