@@ -29,7 +29,10 @@ workload:
           env:
             FORGEJO__security__INSTALL_LOCK: "true"
             FORGEJO__server__ROOT_URL: "{{ .Values.chartContext.appUrl }}"
+            FORGEJO__server__HTTP_PORT: "{{ .Values.service.main.ports.main.port }}"
+            FORGEJO__server__SSH_LISTEN_PORT: "{{ .Values.service.ssh.ports.ssh.port }}"
             FORGEJO__server__SSH_DOMAIN: "{{ .Values.chartContext.appHost }}"
+            FORGEJO__server__SSH_PORT: "{{ .Values.service.ssh.ports.ssh.port }}"
             FORGEJO__database__DB_TYPE: postgres
             FORGEJO__database__HOST:
               secretKeyRef:
