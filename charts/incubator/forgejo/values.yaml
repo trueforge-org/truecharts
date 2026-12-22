@@ -4,33 +4,22 @@ image:
   tag: 17.0.4-rootless@sha256:c983feb402213102f5e07dc75df515722ec6f43dc4bef2416cee34d49a699cf7
   pullPolicy: IfNotPresent
 
-# The rootless image runs as the git user (UID/GID 1000).
-securityContext:
-  container:
-    runAsUser: 1000
-    runAsGroup: 1000
-  pod:
-    fsGroup: 1000
-
 service:
   main:
     ports:
       main:
-        port: 10038
-        targetPort: 3000
+        port: 3000
   ssh:
     enabled: true
     ports:
       ssh:
         enabled: true
-        port: 22
-        targetPort: 2222
+        port: 2222
 
 persistence:
   data:
     enabled: true
     mountPath: /var/lib/gitea
-    targetSelectAll: true
 
 workload:
   main:
@@ -39,16 +28,14 @@ workload:
         main:
           env:
             FORGEJO__security__INSTALL_LOCK: "true"
-            # The first registered user becomes admin; disable registration after setup.
-            FORGEJO__service__DISABLE_REGISTRATION: "false"
-            FORGEJO__server__DOMAIN: "{{ .Values.chartContext.appHost }}"
-            FORGEJO__server__ROOT_URL: "{{ .Values.chartContext.appUrlWithPortAndPath }}"
-            FORGEJO__server__HTTP_PORT: "{{ .Values.service.main.ports.main.targetPort }}"
+            FORGEJO__server__ROOT_URL: "{{ .Values.chartContext.appUrl }}"
             FORGEJO__server__SSH_DOMAIN: "{{ .Values.chartContext.appHost }}"
-            FORGEJO__server__SSH_PORT: "{{ .Values.service.ssh.ports.ssh.port }}"
-            FORGEJO__server__SSH_LISTEN_PORT: "{{ .Values.service.ssh.ports.ssh.targetPort }}"
             FORGEJO__database__DB_TYPE: postgres
-            FORGEJO__database__HOST: '{{ .Values.dependencies.postgresql.depconfig.creds.plainporthost | trimAll "\"" }}'
+            FORGEJO__database__HOST:
+              secretKeyRef:
+                expandObjectName: false
+                name: '{{ printf "%s-%s" .Release.Name "postgresqlcreds" }}'
+                key: plainporthost
             FORGEJO__database__NAME: "{{ .Values.dependencies.postgresql.depconfig.postgresqlDatabase }}"
             FORGEJO__database__USER: "{{ .Values.dependencies.postgresql.depconfig.postgresqlUsername }}"
             FORGEJO__database__PASSWD:
@@ -56,15 +43,13 @@ workload:
                 expandObjectName: false
                 name: '{{ printf "%s-%s" .Release.Name "postgresqlcreds" }}'
                 key: postgresql-password
-            FORGEJO__database__SSL_MODE: disable
           probes:
             liveness:
-              type: tcp
+              path: /api/healthz
             readiness:
-              type: http
               path: /api/healthz
             startup:
-              type: tcp
+              path: /api/healthz
 
 dependencies:
   postgresql:
