@@ -740,7 +740,9 @@ With `type: vectorchord`, a manual `vchord` entry on PostgreSQL 18 requires an e
 
 #### Upgrading an existing VectorChord database
 
-[CloudNativePG requires the same OS version for an in-place major upgrade](https://cloudnative-pg.io/docs/1.31/postgres_upgrades/). The combined PostgreSQL 18 VectorChord image uses Debian Bookworm and the PostgreSQL 19 image uses Debian Trixie. **Do not upgrade directly from that PostgreSQL 18 image to 19.** Keep `operator.pgVersion: 18` until you have tested the OS transition separately on a restored copy and verified extension compatibility.
+The combined TensorChord images for PostgreSQL 15, 16, 17 and 18 use Debian 12 (Bookworm). The standard PostgreSQL 19 image uses Debian 13 (Trixie). **Do not upgrade directly from any of these Bookworm images to PostgreSQL 19.** [CloudNativePG requires both images to use the same OS release for an in-place major upgrade](https://cloudnative-pg.io/docs/1.31/postgres_upgrades/).
+
+For any cluster still using an image from before the move to Trixie, set `operator.pgVersion` to the current PostgreSQL major version before changing the OS image. Test the transition on a restored copy and verify extension compatibility before upgrading PostgreSQL separately.
 
 ### Example
 

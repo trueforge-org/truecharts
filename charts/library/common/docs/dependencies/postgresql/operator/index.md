@@ -185,7 +185,8 @@ CloudNativePG upgrades an existing cluster in place when its major version chang
 - Take a full backup first, and a new one afterwards. Older backups can't be used for point-in-time recovery across major versions.
 - All instances are stopped during the upgrade, and replicas are cloned again afterwards.
 - It needs CloudNativePG 1.26 or newer.
-- CloudNativePG only supports this between images on the same OS distribution. The default VectorChord image for PostgreSQL 18 uses Debian Bookworm. An in-place major upgrade from that image directly to PostgreSQL 19 on Debian Trixie is unsupported.
+- CloudNativePG requires both images to use the same OS release for an in-place major upgrade. If your cluster still uses an image from before the move to Debian 13 (Trixie), set `pgVersion` to the current PostgreSQL major version while changing the OS image. Upgrade PostgreSQL separately.
+- The TensorChord VectorChord images for PostgreSQL 15, 16, 17 and 18 use Debian 12 (Bookworm). **CloudNativePG does not support a direct in-place upgrade from any of these images to PostgreSQL 19 on Trixie.**
 - Check that the extensions of the cluster can be upgraded, such as PostGIS or VectorChord.
 - If the upgrade fails, set `pgVersion` back to the previous version. CloudNativePG then starts the cluster on that version again.
 - Run `ANALYZE` afterwards, as `pg_upgrade` does not keep the statistics.
