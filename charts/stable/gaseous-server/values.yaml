@@ -49,15 +49,16 @@ workload:
                 key: igdbclientsecret
 
 persistence:
+  # v2 moved its data from /root/.gaseous-server to /home/gaseous/.gaseous-server
   config:
     enabled: true
-    mountPath: "/root/.gaseous-server"
+    mountPath: "/home/gaseous/.gaseous-server"
   logs:
     enabled: true
-    mountPath: "/root/.gaseous-server/Logs"
+    mountPath: "/home/gaseous/.gaseous-server/Logs"
   data:
     enabled: true
-    mountPath: "/root/.gaseous-server/Data"
+    mountPath: "/home/gaseous/.gaseous-server/Data"
 
 dependencies:
   mariadb:
