@@ -38,15 +38,8 @@
   {{- end -}}
 
   {{- if $postgresqlEnabled -}}
-    {{- $container := include "tc.v1.common.lib.deps.wait.postgresql" (dict "rootCtx" $) | fromYaml -}}
-    {{- $wait := dict "rootCtx" $ "name" "postgresql-wait" "container" $container -}}
-    {{- if eq (include "tc.v1.common.lib.dependencies.mode" (dict "objectData" $postgresql "depName" "postgresql")) "operator" -}}
-      {{- with (include "tc.v1.common.lib.cnpg.cluster.vectorchordImage" (dict "rootCtx" $) | fromJson) -}}
-        {{- $auth := include "tc.v1.common.lib.deps.wait.postgresql" (dict "rootCtx" $ "vchord" .) | fromYaml -}}
-        {{- $_ := set $wait "authenticated" $auth -}}
-      {{- end -}}
-    {{- end -}}
-    {{- include "tc.v1.common.lib.deps.wait.add" $wait -}}
+    {{- $container := include "tc.v1.common.lib.deps.wait.postgresql" $ | fromYaml -}}
+    {{- include "tc.v1.common.lib.deps.wait.add" (dict "rootCtx" $ "name" "postgresql-wait" "container" $container) -}}
   {{- end -}}
 
   {{- $mongodbEnabled := false -}}
@@ -105,22 +98,7 @@
       {{- if not (kindIs "map" $workload.podSpec.initContainers) -}}
         {{- $_ := set $workload.podSpec "initContainers" dict -}}
       {{- end -}}
-      {{- $wait := $container -}}
-      {{/* Only pass a password to a pod that already consumes the same Secret key. */}}
-      {{- with $.authenticated -}}
-        {{- $password := .env.PGPASSWORD.secretKeyRef -}}
-        {{- range $app := $workload.podSpec.containers -}}
-          {{- range $entry := $app.env -}}
-            {{- if and (kindIs "map" $entry) $entry.secretKeyRef -}}
-              {{- $ref := $entry.secretKeyRef -}}
-              {{- if and (eq $ref.key $password.key) (eq (tpl $ref.name $rootCtx) $password.name) -}}
-                {{- $wait = $.authenticated -}}
-              {{- end -}}
-            {{- end -}}
-          {{- end -}}
-        {{- end -}}
-      {{- end -}}
-      {{- $_ := set $workload.podSpec.initContainers $name (mustDeepCopy $wait) -}}
+      {{- $_ := set $workload.podSpec.initContainers $name (mustDeepCopy $container) -}}
     {{- end -}}
   {{- end -}}
 {{- end -}}
@@ -344,7 +322,6 @@ command:
 {{ include "tc.v1.common.lib.deps.wait.postgres" (dict "script" $script) }}
 script: The shell script that waits for the databases, see [cnpg.wait.script].
 env: The (string) environment variables used by the script.
-passwordSecret: Optional Secret containing the application password for the read-only extension check.
 */}}
 {{- define "tc.v1.common.lib.deps.wait.postgres" -}}
 enabled: true
@@ -376,13 +353,6 @@ env:
   {{- range $k, $v := . }}
   {{ $k }}: {{ $v | quote }}
   {{- end }}
-  {{- with $.passwordSecret }}
-  PGPASSWORD:
-    secretKeyRef:
-      expandObjectName: false
-      name: {{ . | quote }}
-      key: postgresql-password
-  {{- end }}
 {{- end }}
 command:
   - "/bin/sh"
@@ -396,15 +366,10 @@ command:
 {{/* The wait init container of the postgresql dependency, the same for both modes */}}
 {{/* The host and port come from the primary service, like for the other dependencies */}}
 {{/* operator additionally waits on the rw service of the CNPG cluster itself, as the primary service is the one of the pooler when enabled */}}
-{{/* Call this template:
-{{ include "tc.v1.common.lib.deps.wait.postgresql" (dict "rootCtx" $ "vchord" $image) }}
-rootCtx: The root context of the chart.
-vchord: Optional managed extension image for the authenticated wait.
-*/}}
 {{- define "tc.v1.common.lib.deps.wait.postgresql" -}}
-  {{- $dep := get (.rootCtx.Values.dependencies | default dict) "postgresql" -}}
+  {{- $dep := get (.Values.dependencies | default dict) "postgresql" -}}
   {{- $depconfig := $dep.depconfig | default dict -}}
-  {{- $service := (include "tc.v1.common.lib.dependencies.primaryService" (dict "rootCtx" .rootCtx "depName" "postgresql")) -}}
+  {{- $service := (include "tc.v1.common.lib.dependencies.primaryService" (dict "rootCtx" $ "depName" "postgresql")) -}}
   {{- if not $service -}}
     {{- fail "Dependencies - Expected dependency [postgresql] to have an enabled primary service" -}}
   {{- end -}}
@@ -438,47 +403,9 @@ vchord: Optional managed extension image for the authenticated wait.
     {{- end -}}
     {{- $lines = append $lines (include "cnpg.wait.script" (dict "idx" $idx "hasPort" (ternary true false (not (not $target.port))) "on" $target.on)) -}}
   {{- end -}}
-  {{- $passwordSecret := "" -}}
-  {{- with .vchord -}}
-    {{/* The version changes the pod template so clients restart after an extension upgrade. */}}
-    {{- $_ := set $env "VCHORD_VERSION" (first (splitList "-" .tag)) -}}
-    {{- $passwordSecret = printf "%s-postgresqlcreds" $.rootCtx.Release.Name -}}
-    {{- $lines = append $lines (include "tc.v1.common.lib.deps.wait.vectorchord" $.rootCtx) -}}
-  {{- end -}}
   {{- $lines = append $lines "echo \"Done executing DB waits...\"" -}}
 
-  {{- include "tc.v1.common.lib.deps.wait.postgres" (dict "script" (join "\n" $lines) "env" $env "passwordSecret" $passwordSecret) -}}
-{{- end -}}
-
-{{/* Wait for the new primary before the application runs its own extension migrations. */}}
-{{/* Call this template:
-{{ include "tc.v1.common.lib.deps.wait.vectorchord" $ }}
-The first wait target is the direct CNPG read-write service, even with a pooler.
-*/}}
-{{- define "tc.v1.common.lib.deps.wait.vectorchord" -}}
-echo "Waiting for VectorChord $VCHORD_VERSION on the PostgreSQL primary"
-until result=$(PGCONNECT_TIMEOUT=5 psql -X -w -qAt -v ON_ERROR_STOP=1 -h "$PGWAIT_HOST_0" -c "
-  SELECT CASE
-    WHEN d.datcollversion <> pg_database_collation_actual_version(d.oid) THEN 'collation mismatch'
-    WHEN e.installed_version = e.default_version THEN 'ready'
-    WHEN NOT r.rolsuper THEN 'extension upgrade requires a superuser'
-    WHEN e.installed_version IS NULL THEN 'ready'
-    WHEN EXISTS (
-      SELECT FROM pg_extension_update_paths('vchord')
-      WHERE source = e.installed_version AND target = e.default_version AND path IS NOT NULL
-    ) THEN 'ready'
-    ELSE 'no extension upgrade path'
-  END
-  FROM pg_catalog.pg_available_extensions e, pg_catalog.pg_database d, pg_catalog.pg_roles r
-  WHERE e.name = 'vchord' AND e.default_version = '$VCHORD_VERSION'
-    AND d.datname = current_database() AND r.rolname = current_user AND NOT pg_is_in_recovery()
-") && [ -n "$result" ]; do
-  sleep 5
-done
-if [ "$result" != ready ]; then
-  echo "VectorChord $VCHORD_VERSION preflight failed: $result" >&2
-  exit 1
-fi
+  {{- include "tc.v1.common.lib.deps.wait.postgres" (dict "script" (join "\n" $lines) "env" $env) -}}
 {{- end -}}
 
 {{/* The wait script of a single PostgreSQL service, [hasPort] is optional. Host and port are read from the environment */}}

@@ -10,21 +10,21 @@ capabilities:
   apiVersions:
     - barmancloud.cnpg.io/v1/ObjectStore
 tests:
-  - it: should mount VectorChord alongside custom extensions on the standard PostgreSQL 18 image
+  - it: should mount VectorChord alongside custom extensions on the standard PostgreSQL 19 image
     set:
-      postgres18Image:
+      postgres19Image:
         repository: example.org/postgres
-        tag: 18-standard-trixie
-      postgresVchord18ExtensionImage:
+        tag: 19-standard-trixie
+      postgresVchord19ExtensionImage:
         repository: example.org/vchord
-        tag: 1.5.0-18
+        tag: 1.5.0-19
         pullPolicy: Always
       dependencies:
         postgresql:
           enabled: true
           operator:
             type: vectorchord
-            pgVersion: 18
+            pgVersion: 19
             cluster:
               postgresql:
                 work_mem: 8MB
@@ -34,7 +34,7 @@ tests:
               extensions:
                 - name: extra_lib
                   image:
-                    reference: example.org/extra:18
+                    reference: example.org/extra:19
                     pullPolicy: Never
     asserts:
       - documentSelector: &cluster
@@ -42,7 +42,7 @@ tests:
           value: Cluster
         equal:
           path: spec.imageName
-          value: example.org/postgres:18-standard-trixie
+          value: example.org/postgres:19-standard-trixie
       - documentSelector: *cluster
         equal:
           path: spec.postgresql
@@ -55,11 +55,11 @@ tests:
             extensions:
               - name: extra_lib
                 image:
-                  reference: example.org/extra:18
+                  reference: example.org/extra:19
                   pullPolicy: Never
               - name: vchord
                 image:
-                  reference: example.org/vchord:1.5.0-18
+                  reference: example.org/vchord:1.5.0-19
                   pullPolicy: Always
       - documentSelector: *cluster
         equal:
@@ -82,6 +82,7 @@ tests:
           enabled: true
           operator:
             type: vectorchord
+            pgVersion: 19
             mode: recovery
             recovery:
               credentials: test
@@ -89,11 +90,11 @@ tests:
       - documentSelector: *cluster
         matchRegex:
           path: spec.imageName
-          pattern: '^ghcr.io/cloudnative-pg/postgresql:18.*standard-trixie@sha256:'
+          pattern: '^ghcr.io/cloudnative-pg/postgresql:19.*standard-trixie@sha256:'
       - documentSelector: *cluster
         matchRegex:
           path: spec.postgresql.extensions[0].image.reference
-          pattern: '^ghcr.io/pgsty/cnpg/vchord:.*-18@sha256:[a-f0-9]{64}$'
+          pattern: '^ghcr.io/pgsty/cnpg/vchord:.*-19@sha256:[a-f0-9]{64}$'
       - documentSelector: *cluster
         exists:
           path: spec.bootstrap.recovery
@@ -127,10 +128,46 @@ tests:
         notExists:
           path: spec.postgresql.shared_preload_libraries
 
-  - it: should keep the combined image before Kubernetes 1.35
+  - it: should keep the combined PostgreSQL 18 image by default even on Kubernetes 1.35
+    set:
+      dependencies:
+        postgresql:
+          enabled: true
+          operator:
+            type: vectorchord
+    asserts:
+      - documentSelector: *cluster
+        matchRegex:
+          path: spec.imageName
+          pattern: '^ghcr.io/tensorchord/cloudnative-vectorchord:18[.]'
+      - documentSelector: *cluster
+        notExists:
+          path: spec.postgresql.extensions
+
+  - it: should select the extension by PostgreSQL version when rendering for Kubernetes 1.33
     capabilities:
       majorVersion: 1
-      minorVersion: 34
+      minorVersion: 33
+    set:
+      dependencies:
+        postgresql:
+          enabled: true
+          operator:
+            type: vectorchord
+            pgVersion: 19
+            cluster:
+              imageName: example.org/postgres:19
+    asserts:
+      - documentSelector: *cluster
+        equal:
+          path: spec.imageName
+          value: example.org/postgres:19
+      - documentSelector: *cluster
+        equal:
+          path: spec.postgresql.extensions[0].name
+          value: vchord
+
+  - it: should mount a user-supplied vchord image on a custom PostgreSQL 18 image
     set:
       dependencies:
         postgresql:
@@ -138,14 +175,32 @@ tests:
           operator:
             type: vectorchord
             pgVersion: 18
+            cluster:
+              imageName: example.org/postgres:18-standard-trixie
+              extensions:
+                - name: vchord
+                  image:
+                    reference: example.org/vchord:1.5.0-18
     asserts:
       - documentSelector: *cluster
-        matchRegex:
+        equal:
           path: spec.imageName
-          pattern: '^ghcr.io/tensorchord/cloudnative-vectorchord:18'
+          value: example.org/postgres:18-standard-trixie
       - documentSelector: *cluster
-        notExists:
-          path: spec.postgresql.extensions
+        equal:
+          path: spec.postgresql
+          value:
+            shared_preload_libraries:
+              - vchord.so
+            extensions:
+              - name: vchord
+                image:
+                  reference: example.org/vchord:1.5.0-18
+      - documentSelector: *cluster
+        equal:
+          path: spec.bootstrap.initdb.postInitApplicationSQL
+          value:
+            - CREATE EXTENSION IF NOT EXISTS vchord CASCADE;
 
   - it: should preserve a custom imageName and existing preload libraries
     set:
@@ -185,7 +240,7 @@ tests:
       - failedTemplate:
           errorMessage: CNPG Cluster - Expected [cluster.extensions] to use PostgreSQL 18 or later
 
-  - it: should reject a second source for the managed extension
+  - it: should require a custom PostgreSQL 18 image to mount vchord with type vectorchord
     set:
       dependencies:
         postgresql:
@@ -198,6 +253,23 @@ tests:
                 - name: vchord
                   image:
                     reference: example.org/vchord:18
+    asserts:
+      - failedTemplate:
+          errorPattern: 'requires a custom .cluster.imageName.'
+
+  - it: should reject a second source for the managed extension
+    set:
+      dependencies:
+        postgresql:
+          enabled: true
+          operator:
+            type: vectorchord
+            pgVersion: 19
+            cluster:
+              extensions:
+                - name: vchord
+                  image:
+                    reference: example.org/vchord:19
     asserts:
       - failedTemplate:
           errorPattern: 'already provides .vchord.'
@@ -223,17 +295,17 @@ tests:
 
   - it: should reject a managed image built for another major
     set:
-      postgresVchord18ExtensionImage:
-        tag: 1.5.0-19
+      postgresVchord19ExtensionImage:
+        tag: 1.5.0-18
       dependencies:
         postgresql:
           enabled: true
           operator:
             type: vectorchord
-            pgVersion: 18
+            pgVersion: 19
     asserts:
       - failedTemplate:
-          errorPattern: 'Expected .postgresVchord18ExtensionImage.tag.'
+          errorPattern: 'Expected .postgresVchord19ExtensionImage.tag.'
 
   - it: should reject missing extension fields
     set:

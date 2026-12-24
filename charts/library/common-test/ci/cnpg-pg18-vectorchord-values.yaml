@@ -1,0 +1,50 @@
+service:
+  main:
+    enabled: true
+    ports:
+      main:
+        enabled: true
+        port: 8080
+
+workload:
+  main:
+    enabled: true
+    podSpec:
+      containers:
+        main:
+          enabled: true
+          args:
+            - --port
+            - "8080"
+          probes:
+            liveness:
+              enabled: true
+            readiness:
+              enabled: true
+            startup:
+              enabled: true
+
+dependencies:
+  postgresql:
+    enabled: true
+    mode: operator
+    depconfig:
+      postgresqlDatabase: app
+      postgresqlUsername: app
+      password: test-password
+    operator:
+      type: vectorchord
+      pgVersion: 18
+      cluster:
+        imageName: ghcr.io/cloudnative-pg/postgresql:18.7-standard-trixie@sha256:1c9eaa2c2ac01df8deb789cd992f50d5814fa5b47e97e9ee83849638bd62c93f
+        extensions:
+          - name: vchord
+            image:
+              reference: ghcr.io/pgsty/cnpg/vchord:1.5.0-18@sha256:4d9b1d96766b90ca7b81627f7487b1425661daa1cb701ce0e1d42eedd2ca5b32
+        instances: 1
+        primaryUpdateStrategy: unsupervised
+      pooler:
+        createRO: false
+        instances: 1
+      monitoring:
+        enablePodMonitor: false

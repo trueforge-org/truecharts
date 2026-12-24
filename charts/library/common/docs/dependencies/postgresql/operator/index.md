@@ -176,7 +176,7 @@ Flavor of the CloudNativePG cluster, which selects the image: `postgres` for pla
 
 ## `pgVersion`
 
-Major version of PostgreSQL to use. It selects the image (`postgres<type><version>Image`, eg `postgres18Image`) and changes the cluster naming scheme. Without a value, `global.fallbackDefaults.cnpg.pgVersion` is used, except for `type: vectors`, which has no image for PostgreSQL 18 and uses `16`. It only applies to `operator` mode, and is ignored in `standalone` mode.
+Major version of PostgreSQL to use. It selects the image (`postgres<type><version>Image`, eg `postgres18Image`) and changes the cluster naming scheme. Without a value, `global.fallbackDefaults.cnpg.pgVersion` is used, except for `type: vectors`, which has no image for PostgreSQL 18 or later and uses `16`. It only applies to `operator` mode, and is ignored in `standalone` mode.
 
 :::caution[Changing the version of an existing cluster]
 
@@ -185,7 +185,7 @@ CloudNativePG upgrades an existing cluster in place when its major version chang
 - Take a full backup first, and a new one afterwards. Older backups can't be used for point-in-time recovery across major versions.
 - All instances are stopped during the upgrade, and replicas are cloned again afterwards.
 - It needs CloudNativePG 1.26 or newer.
-- CloudNativePG only supports this between images on the same OS distribution. The images of this version of common moved to Debian 13, so a cluster on an older image should stay on its major version through that change, and upgrade afterwards.
+- CloudNativePG only supports this between images on the same OS distribution. The default VectorChord image for PostgreSQL 18 uses Debian Bookworm. An in-place major upgrade from that image directly to PostgreSQL 19 on Debian Trixie is unsupported.
 - Check that the extensions of the cluster can be upgraded, such as PostGIS or VectorChord.
 - If the upgrade fails, set `pgVersion` back to the previous version. CloudNativePG then starts the cluster on that version again.
 - Run `ANALYZE` afterwards, as `pg_upgrade` does not keep the statistics.
@@ -199,7 +199,7 @@ CloudNativePG upgrades an existing cluster in place when its major version chang
 | Required | ✅ |
 | Helm `tpl` | ❌ |
 | Default | `18` |
-| Allowed values | `15`, `16`, `17`, `18` |
+| Allowed values | `15`, `16`, `17`, `18`, `19` |
 
 ---
 

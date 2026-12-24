@@ -784,6 +784,11 @@ postgres18Image:
   tag: "18.7-standard-trixie@sha256:1c9eaa2c2ac01df8deb789cd992f50d5814fa5b47e97e9ee83849638bd62c93f"
   pullPolicy: IfNotPresent
 
+postgres19Image:
+  repository: ghcr.io/cloudnative-pg/postgresql
+  tag: "19.0-standard-trixie@sha256:3cf030e4f55fe5cc8f1ca8b8cd8ae0de8f6a3e532500a6d6e4c13131e99f559c"
+  pullPolicy: IfNotPresent
+
 postgresPostgis15Image:
   repository: ghcr.io/cloudnative-pg/postgis
   tag: "15-3.6-standard-trixie@sha256:8e7f7463b0f99592378c97b8388eab2ddc424f902b401d98475c580b9eaff114"
@@ -802,6 +807,11 @@ postgresPostgis17Image:
 postgresPostgis18Image:
   repository: ghcr.io/cloudnative-pg/postgis
   tag: "18-3.6-standard-trixie@sha256:17f7fe666f6048120ed1a04f21e34791ed1ea5d7ddec83bab0931d4adf0748f0"
+  pullPolicy: IfNotPresent
+
+postgresPostgis19Image:
+  repository: ghcr.io/cloudnative-pg/postgis
+  tag: "19-3.7-standard-trixie@sha256:01304f63537b92d09a25b46942d7cf05d713a06cd65cfd539bbbf6a8e620c580"
   pullPolicy: IfNotPresent
 
 postgresVectors15Image:
@@ -834,15 +844,14 @@ postgresVectorchord17Image:
   tag: "17.11-1.1.1@sha256:bb7eb8442f76b1e74911f28585019a77022911f8cfa2ddcfb166ea6af85abd09"
   pullPolicy: IfNotPresent
 
-postgresVchord18ExtensionImage:
-  repository: ghcr.io/pgsty/cnpg/vchord
-  tag: "1.5.0-18@sha256:4d9b1d96766b90ca7b81627f7487b1425661daa1cb701ce0e1d42eedd2ca5b32"
-  pullPolicy: IfNotPresent
-
-# Keep the bundled image for clusters without ImageVolume and existing image overrides.
 postgresVectorchord18Image:
   repository: ghcr.io/tensorchord/cloudnative-vectorchord
   tag: "18.6-1.1.1@sha256:c7672bc011351a587cc292a94aac7eeebb593ed2e120077bd9c9944c9467db93"
+  pullPolicy: IfNotPresent
+
+postgresVchord19ExtensionImage:
+  repository: ghcr.io/pgsty/cnpg/vchord
+  tag: "1.5.0-19@sha256:b153163e0c6d131f946849c9fb18b4e40bd5da375d83585a0bcc45af84c0893f"
   pullPolicy: IfNotPresent
 
 # -- Configure the ingresses for the chart here.
@@ -1868,6 +1877,7 @@ dependencies:
       # * `16`
       # * `17`
       # * `18`
+      # * `19`
       # pgVersion: 18
 
       # Cluster mode of operation. Available modes:

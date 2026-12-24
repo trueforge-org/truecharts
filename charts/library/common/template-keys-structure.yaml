@@ -48,7 +48,6 @@ dependencies:
   objectName:
     depconfig:
       mongodbDatabase: variableName
-    operator: variableName
     securityContext: variableName
 externalSecret:
   objectName:
@@ -223,7 +222,6 @@ podOptions:
   terminationGracePeriodSeconds: variableName
   tolerations: variableName
   topologySpreadConstraints: variableName
-postgresVectorchord18Image: variableName
 priorityClass:
   objectName:
     annotations: variableName
@@ -383,9 +381,7 @@ workload:
       containers:
         objectName:
           command: variableName
-          env:
-            objectName:
-              secretKeyRef: variableName
+          env: variableName
           envFrom: variableName
           fixedEnv:
             NVIDIA_CAPS: variableName

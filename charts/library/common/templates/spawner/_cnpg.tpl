@@ -32,9 +32,9 @@
       {{- $_ := set $objectData "password" $dep.depconfig.password -}}
 
       {{/* Handle version string */}}
-      {{/* pgvecto.rs has no image for PostgreSQL 18, so without a set version this type stays on 16 */}}
+      {{/* pgvecto.rs has no image for PostgreSQL 18 or later, so without a set version this type stays on 16 */}}
       {{- $pgFallback := $.Values.global.fallbackDefaults.cnpg.pgVersion -}}
-      {{- if and (eq ($objectData.type | default "postgres") "vectors") (eq ($pgFallback | toString) "18") -}}
+      {{- if and (eq ($objectData.type | default "postgres") "vectors") (ge ($pgFallback | int) 18) -}}
         {{- $pgFallback = 16 -}}
       {{- end -}}
       {{- $pgVersion := ($objectData.pgVersion | default $pgFallback) | toString -}}

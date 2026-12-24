@@ -15,7 +15,7 @@
     {{- fail (printf "CNPG - Expected [pgVersion] to be a string, but got [%s]" (kindOf $objectData.pgVersion)) -}}
   {{- end -}}
 
-  {{- $validVersions := (list "15" "16" "17" "18") -}}
+  {{- $validVersions := (list "15" "16" "17" "18" "19") -}}
   {{- if not (mustHas $objectData.pgVersion $validVersions) -}}
     {{- fail (printf "CNPG - Expected [pgVersion] to be one of [%s], but got [%s]" (join ", " $validVersions) $objectData.pgVersion) -}}
   {{- end -}}
@@ -29,9 +29,8 @@
 
 
 
-  {{/* pgvecto.rs (type vectors) publishes no PostgreSQL 18 image; it is superseded by VectorChord */}}
-  {{- if and (eq ($objectData.type | default "postgres") "vectors") (eq ($objectData.pgVersion | toString) "18") -}}
-    {{- fail "CNPG Cluster - type [vectors] is not available for pgVersion [18]; pgvecto.rs has been superseded by VectorChord, use type [vectorchord] instead" -}}
+  {{- if and (eq $objectData.type "vectors") (ge ($objectData.pgVersion | int) 18) -}}
+    {{- fail (printf "CNPG Cluster - type [vectors] is not available for pgVersion [%s]; pgvecto.rs has been superseded by VectorChord, use type [vectorchord] instead" $objectData.pgVersion) -}}
   {{- end -}}
 
   {{- with $objectData.cluster.extensions -}}
@@ -41,7 +40,11 @@
     {{- $names := dict -}}
     {{- range $extension := . -}}
       {{- if and (eq $objectData.type "vectorchord") (eq $extension.name "vchord") -}}
-        {{- fail "CNPG Cluster - [type: vectorchord] already provides [vchord], omit it from [cluster.extensions]" -}}
+        {{- if ge ($objectData.pgVersion | int) 19 -}}
+          {{- fail "CNPG Cluster - [type: vectorchord] already provides [vchord], omit it from [cluster.extensions]" -}}
+        {{- else if not $objectData.cluster.imageName -}}
+          {{- fail "CNPG Cluster - Mounting [vchord] on PostgreSQL 18 with [type: vectorchord] requires a custom [cluster.imageName] without bundled VectorChord" -}}
+        {{- end -}}
       {{- end -}}
       {{- $volume := replace "_" "-" $extension.name -}}
       {{- if hasKey $names $volume -}}

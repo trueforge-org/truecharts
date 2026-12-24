@@ -692,7 +692,7 @@ All settings of the cluster go under `dependencies.postgresql.operator`. Only th
 | Key | Type | Default | Description |
 | --- | --- | --- | --- |
 | `operator.type` | `string` | `postgres` | `postgres`, `postgis`, `vectors` or `vectorchord`. |
-| `operator.pgVersion` | `int` | `18` | Major version of PostgreSQL, `15` to `18`. Selects the image of the chart. Defaults to the PostgreSQL 18 fallback. |
+| `operator.pgVersion` | `int` | `18` | Major version of PostgreSQL, `15` to `19`. The `vectors` type supports only `15` to `17`. |
 | `operator.mode` | `string` | `standalone` | `standalone` creates the cluster, `recovery` creates it from a backup or object store. |
 | `operator.hibernate` | `bool` | `false` | Puts the cluster in hibernation. The poolers are scaled to `0`. |
 | `operator.labels` / `operator.annotations` | `map` | `{}` | Extra labels and annotations of all CNPG objects. |
@@ -714,21 +714,33 @@ Changes to be aware of:
 - The `checksum/cnpg` annotation is no longer added to the pods, as the credentials are in `postgresqlcreds`.
 - Without `operator.pgVersion`, `global.fallbackDefaults.cnpg.pgVersion` (`18`) is used, and `16` for `type: vectors`. CloudNativePG upgrades an existing cluster in place with `pg_upgrade`, so set `operator.pgVersion` to keep a cluster on its current version. See [pgVersion](/truecharts-common/dependencies/postgresql).
 
-### VectorChord on PostgreSQL 18
+### VectorChord on PostgreSQL 19
 
-With `operator.type: vectorchord`, PostgreSQL 18 and Kubernetes 1.35 or later, common uses the standard CloudNativePG PostgreSQL image (`postgres18Image`) and mounts [PGSTY VectorChord](https://github.com/pgsty/vchord) from `postgresVchord18ExtensionImage`. The standard image includes pgvector. CloudNativePG 1.27 or later and a [runtime that supports image volumes](https://cloudnative-pg.io/docs/1.31/imagevolume_extensions/) are required.
+PostgreSQL 18 remains the default. With `operator.type: vectorchord`, PostgreSQL 15 through 18 keep their combined TensorChord images.
 
-PostgreSQL 15–17, Kubernetes before 1.35, a custom `operator.cluster.imageName` or a different `postgresVectorchord18Image` repository or tag keep the combined image. Use the actual target Kubernetes version when rendering offline. Switching back to a combined image after upgrading the extension can leave the database unable to load its installed version.
+To use [PGSTY VectorChord](https://vchord.pgsty.com/docs/vchord/admin/kubernetes/) on a new PostgreSQL 19 cluster, set the following values.
 
-Set `operator.cluster.extensions` to mount other extension images. Each entry takes a unique `name`, an `image.reference` and an optional `image.pullPolicy`. For PostgreSQL 18 on Kubernetes 1.33 or 1.34 these additional mounts require the ImageVolume feature gate. Set `operator.cluster.preloadLibraries` when needed. The application or database administrator must activate additional extensions in the database.
+```yaml
+dependencies:
+  postgresql:
+    enabled: true
+    mode: operator
+    operator:
+      type: vectorchord
+      pgVersion: 19
+```
+
+This configuration requires Kubernetes 1.35 or later, CloudNativePG 1.27 or later and a [container runtime with image volume support](https://cloudnative-pg.io/docs/1.31/imagevolume_extensions/). The chart selects the image by PostgreSQL version. It does not check these prerequisites.
+
+Common mounts `postgresVchord19ExtensionImage` on `postgres19Image`, preloads `vchord.so` and creates the extension when initializing a new database. A custom `operator.cluster.imageName` must also provide pgvector. The chart does not migrate extensions in existing databases or during recovery.
+
+Use `operator.cluster.extensions` for additional image volumes on PostgreSQL 18 or later. Give each entry a unique `name`, an `image.reference` and optionally an `image.pullPolicy`. Use `operator.cluster.preloadLibraries` for libraries that must load at startup. Mounting files alone does not activate an extension in a database.
+
+With `type: vectorchord`, a manual `vchord` entry on PostgreSQL 18 requires an explicit `operator.cluster.imageName` without bundled VectorChord. On PostgreSQL 19 the chart supplies the entry automatically.
 
 #### Upgrading an existing VectorChord database
 
-- Keep the PostgreSQL major version unchanged. Test a restore and take a backup before changing images. A single-instance cluster has downtime while the database pod restarts.
-- Common preloads `vchord.so` and creates the extension for a new database. Recovery preserves the SQL version stored in the backup.
-- With the managed image, workloads that reference the generated PostgreSQL password via `env.secretKeyRef` check the available version on the primary in their wait container. It stops on a database collation version mismatch, insufficient upgrade privileges or a missing upgrade path. A change to the requested extension version restarts workloads that use this check.
-- The application owns the SQL upgrade. Immich 4.0.1 updates VectorChord and rebuilds its search indexes at startup. Allow enough time for reindexing in startup probes and deployment timeouts. Other applications must handle the [extension upgrade](https://vchord.pgsty.com/docs/vchord/admin/migration/) themselves.
-- If the OS changes, check [collation versions](https://www.postgresql.org/docs/18/sql-altercollation.html) and rebuild affected indexes before refreshing the recorded versions. Rolling back a Helm release cannot undo a database upgrade. Restore the pre-upgrade backup if a downgrade is necessary.
+[CloudNativePG requires the same OS version for an in-place major upgrade](https://cloudnative-pg.io/docs/1.31/postgres_upgrades/). The combined PostgreSQL 18 VectorChord image uses Debian Bookworm and the PostgreSQL 19 image uses Debian Trixie. **Do not upgrade directly from that PostgreSQL 18 image to 19.** Keep `operator.pgVersion: 18` until you have tested the OS transition separately on a restored copy and verified extension compatibility.
 
 ### Example
 

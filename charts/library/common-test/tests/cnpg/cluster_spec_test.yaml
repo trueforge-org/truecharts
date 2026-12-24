@@ -382,6 +382,26 @@ tests:
           path: spec.imageName
           value: ghcr.io/cloudnative-pg/postgresql:18.4
 
+  - it: should generate correct imageName for postgres pgVersion 19
+    set:
+      postgres19Image:
+        repository: ghcr.io/cloudnative-pg/postgresql
+        tag: "19.0-standard-trixie"
+      dependencies:
+        postgresql:
+          enabled: true
+          depconfig:
+            postgresqlUsername: test-user
+            postgresqlDatabase: test-db
+            password: test-password
+          operator:
+            pgVersion: 19
+    asserts:
+      - documentIndex: *clusterDoc
+        equal:
+          path: spec.imageName
+          value: ghcr.io/cloudnative-pg/postgresql:19.0-standard-trixie
+
   - it: should generate correct imageName for postgis pgVersion 17
     set:
       postgresPostgis17Image:
@@ -423,6 +443,27 @@ tests:
         equal:
           path: spec.imageName
           value: ghcr.io/cloudnative-pg/postgis:18-3.6-standard-bookworm
+
+  - it: should generate correct imageName for postgis pgVersion 19
+    set:
+      postgresPostgis19Image:
+        repository: ghcr.io/cloudnative-pg/postgis
+        tag: "19-3.7-standard-trixie"
+      dependencies:
+        postgresql:
+          enabled: true
+          depconfig:
+            postgresqlUsername: test-user
+            postgresqlDatabase: test-db
+            password: test-password
+          operator:
+            type: postgis
+            pgVersion: 19
+    asserts:
+      - documentIndex: *clusterDoc
+        equal:
+          path: spec.imageName
+          value: ghcr.io/cloudnative-pg/postgis:19-3.7-standard-trixie
 
   - it: should generate correct imageName for vectors pgVersion 17
     set:

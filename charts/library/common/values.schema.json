@@ -379,6 +379,15 @@
     "pullPolicy": "IfNotPresent"
    }
   },
+  "postgres19Image": {
+   "$ref": "#/definitions/images/properties/postgres19Image",
+   "description": "Image of PostgreSQL 19 (CloudNativePG), used by CNPG clusters of the postgresql dependency with `pgVersion: 19`.",
+   "default": {
+    "repository": "ghcr.io/cloudnative-pg/postgresql",
+    "tag": "19.0-standard-trixie@sha256:3cf030e4f55fe5cc8f1ca8b8cd8ae0de8f6a3e532500a6d6e4c13131e99f559c",
+    "pullPolicy": "IfNotPresent"
+   }
+  },
   "postgresPostgis15Image": {
    "$ref": "#/definitions/images/properties/postgresPostgis15Image",
    "description": "Image of PostgreSQL 15 with PostGIS (CloudNativePG), used by CNPG clusters with `pgVersion: 15` and the `postgis` type.",
@@ -412,6 +421,15 @@
    "default": {
     "repository": "ghcr.io/cloudnative-pg/postgis",
     "tag": "18-3.6-standard-trixie@sha256:17f7fe666f6048120ed1a04f21e34791ed1ea5d7ddec83bab0931d4adf0748f0",
+    "pullPolicy": "IfNotPresent"
+   }
+  },
+  "postgresPostgis19Image": {
+   "$ref": "#/definitions/images/properties/postgresPostgis19Image",
+   "description": "Image of PostgreSQL 19 with PostGIS (CloudNativePG), used by CNPG clusters with `pgVersion: 19` and the `postgis` type.",
+   "default": {
+    "repository": "ghcr.io/cloudnative-pg/postgis",
+    "tag": "19-3.7-standard-trixie@sha256:01304f63537b92d09a25b46942d7cf05d713a06cd65cfd539bbbf6a8e620c580",
     "pullPolicy": "IfNotPresent"
    }
   },
@@ -469,21 +487,21 @@
     "pullPolicy": "IfNotPresent"
    }
   },
-  "postgresVchord18ExtensionImage": {
-   "$ref": "#/definitions/images/properties/postgresVchord18ExtensionImage",
-   "description": "VectorChord extension image for CloudNativePG PostgreSQL 18 on Kubernetes 1.35 or later. The tag uses the extension version followed by the PostgreSQL major version.",
-   "default": {
-    "repository": "ghcr.io/pgsty/cnpg/vchord",
-    "tag": "1.5.0-18@sha256:4d9b1d96766b90ca7b81627f7487b1425661daa1cb701ce0e1d42eedd2ca5b32",
-    "pullPolicy": "IfNotPresent"
-   }
-  },
   "postgresVectorchord18Image": {
    "$ref": "#/definitions/images/properties/postgresVectorchord18Image",
-   "description": "Combined PostgreSQL 18 and VectorChord image for Kubernetes before 1.35. Overriding this image keeps the combined layout.",
+   "description": "Image of PostgreSQL 18 with VectorChord (CloudNativePG), used by CNPG clusters with `pgVersion: 18` and the `vectorchord` type.",
    "default": {
     "repository": "ghcr.io/tensorchord/cloudnative-vectorchord",
     "tag": "18.6-1.1.1@sha256:c7672bc011351a587cc292a94aac7eeebb593ed2e120077bd9c9944c9467db93",
+    "pullPolicy": "IfNotPresent"
+   }
+  },
+  "postgresVchord19ExtensionImage": {
+   "$ref": "#/definitions/images/properties/postgresVchord19ExtensionImage",
+   "description": "PGSTY VectorChord extension image for CloudNativePG PostgreSQL 19. Requires Kubernetes 1.35+, CloudNativePG 1.27+ and a runtime with image volume support.",
+   "default": {
+    "repository": "ghcr.io/pgsty/cnpg/vchord",
+    "tag": "1.5.0-19@sha256:b153163e0c6d131f946849c9fb18b4e40bd5da375d83585a0bcc45af84c0893f",
     "pullPolicy": "IfNotPresent"
    }
   },
@@ -2628,9 +2646,10 @@
       15,
       16,
       17,
-      18
+      18,
+      19
      ],
-     "description": "Major version of PostgreSQL to use. It selects the image (`postgres<type><version>Image`, eg `postgres18Image`) and changes the cluster naming scheme. Without a value, `global.fallbackDefaults.cnpg.pgVersion` is used, except for `type: vectors`, which has no image for PostgreSQL 18 and uses `16`. It only applies to `operator` mode, and is ignored in `standalone` mode.\n\n:::caution[Changing the version of an existing cluster]\n\nCloudNativePG upgrades an existing cluster in place when its major version changes, with `pg_upgrade`. This also happens when a cluster has no `pgVersion` set and the default changes, so **set `pgVersion` to keep a cluster on its current version**.\n\n- Take a full backup first, and a new one afterwards. Older backups can't be used for point-in-time recovery across major versions.\n- All instances are stopped during the upgrade, and replicas are cloned again afterwards.\n- It needs CloudNativePG 1.26 or newer.\n- CloudNativePG only supports this between images on the same OS distribution. The images of this version of common moved to Debian 13, so a cluster on an older image should stay on its major version through that change, and upgrade afterwards.\n- Check that the extensions of the cluster can be upgraded, such as PostGIS or VectorChord.\n- If the upgrade fails, set `pgVersion` back to the previous version. CloudNativePG then starts the cluster on that version again.\n- Run `ANALYZE` afterwards, as `pg_upgrade` does not keep the statistics.\n\n:::",
+     "description": "Major version of PostgreSQL to use. It selects the image (`postgres<type><version>Image`, eg `postgres18Image`) and changes the cluster naming scheme. Without a value, `global.fallbackDefaults.cnpg.pgVersion` is used, except for `type: vectors`, which has no image for PostgreSQL 18 or later and uses `16`. It only applies to `operator` mode, and is ignored in `standalone` mode.\n\n:::caution[Changing the version of an existing cluster]\n\nCloudNativePG upgrades an existing cluster in place when its major version changes, with `pg_upgrade`. This also happens when a cluster has no `pgVersion` set and the default changes, so **set `pgVersion` to keep a cluster on its current version**.\n\n- Take a full backup first, and a new one afterwards. Older backups can't be used for point-in-time recovery across major versions.\n- All instances are stopped during the upgrade, and replicas are cloned again afterwards.\n- It needs CloudNativePG 1.26 or newer.\n- CloudNativePG only supports this between images on the same OS distribution. The default VectorChord image for PostgreSQL 18 uses Debian Bookworm. An in-place major upgrade from that image directly to PostgreSQL 19 on Debian Trixie is unsupported.\n- Check that the extensions of the cluster can be upgraded, such as PostGIS or VectorChord.\n- If the upgrade fails, set `pgVersion` back to the previous version. CloudNativePG then starts the cluster on that version again.\n- Run `ANALYZE` afterwards, as `pg_upgrade` does not keep the statistics.\n\n:::",
      "default": 18
     },
     "mode": {
@@ -7223,6 +7242,14 @@
      ],
      "description": "PostgreSQL 18 image for the CloudNativePG cluster of the `postgresql` dependency. Selected with `dependencies.postgresql.operator.type: postgres` and `pgVersion: 18`."
     },
+    "postgres19Image": {
+     "allOf": [
+      {
+       "$ref": "#/definitions/image"
+      }
+     ],
+     "description": "PostgreSQL 19 image for the CloudNativePG cluster of the `postgresql` dependency. Selected with `dependencies.postgresql.operator.type: postgres` and `pgVersion: 19`."
+    },
     "postgresClientImage": {
      "allOf": [
       {
@@ -7271,6 +7298,14 @@
      ],
      "description": "PostgreSQL 18 image with PostGIS for the CloudNativePG cluster of the `postgresql` dependency. Selected with `dependencies.postgresql.operator.type: postgis` and `pgVersion: 18`."
     },
+    "postgresPostgis19Image": {
+     "allOf": [
+      {
+       "$ref": "#/definitions/image"
+      }
+     ],
+     "description": "PostgreSQL 19 image with PostGIS for the CloudNativePG cluster of the `postgresql` dependency. Selected with `dependencies.postgresql.operator.type: postgis` and `pgVersion: 19`."
+    },
     "postgresVectorchord15Image": {
      "allOf": [
       {
@@ -7295,21 +7330,21 @@
      ],
      "description": "PostgreSQL 17 image with VectorChord for the CloudNativePG cluster of the `postgresql` dependency. Selected with `dependencies.postgresql.operator.type: vectorchord` and `pgVersion: 17`."
     },
-    "postgresVchord18ExtensionImage": {
-     "allOf": [
-      {
-       "$ref": "#/definitions/image"
-      }
-     ],
-     "description": "VectorChord extension image for CloudNativePG PostgreSQL 18 on Kubernetes 1.35 or later. The tag uses the extension version followed by the PostgreSQL major version."
-    },
     "postgresVectorchord18Image": {
      "allOf": [
       {
        "$ref": "#/definitions/image"
       }
      ],
-     "description": "Combined PostgreSQL 18 and VectorChord image for Kubernetes before 1.35. Overriding this image keeps the combined layout."
+     "description": "PostgreSQL 18 image with VectorChord for the CloudNativePG cluster of the `postgresql` dependency. Selected with `dependencies.postgresql.operator.type: vectorchord` and `pgVersion: 18`."
+    },
+    "postgresVchord19ExtensionImage": {
+     "allOf": [
+      {
+       "$ref": "#/definitions/image"
+      }
+     ],
+     "description": "PGSTY VectorChord extension image for CloudNativePG PostgreSQL 19. Requires Kubernetes 1.35+, CloudNativePG 1.27+ and a runtime with image volume support."
     },
     "postgresVectors15Image": {
      "allOf": [
