@@ -21,8 +21,8 @@ Area rules live in separate files. Read the matching one before editing:
 
 ## Compatibility
 
-- **Helm**: supports Helm **3.14** up to the latest Helm 4. The CI `common-tests.yaml` matrix lints, unit-tests and installs `common-test` with Helm v3.14.0, v3.20.0 and v4.1.0. Develop and test locally with the **latest** Helm 4 and helm-unittest (see `AGENTS.md` → Toolchain). Do not use template functions that are missing in Helm 3.14.
-- **Kubernetes**: `kubeVersion: '>=1.33.0-0'`; CI installs on k3s v1.33, v1.34 and v1.35.
+- **Helm**: supports Helm **3.14** up to the latest Helm 4. The CI `common-tests.yaml` lints, unit-tests and installs `common-test` with two automatically selected Helm 4 versions: the oldest minor compatible with the oldest Kubernetes minor still supported upstream, and the latest release. The Helm major is set by `HELM_MAJOR` in that workflow. CI does not test Helm 3, so take extra care not to break it. Develop and test locally with the **latest** Helm 4 and helm-unittest (see `AGENTS.md` → Toolchain). Do not use template functions that are missing in Helm 3.14.
+- **Kubernetes**: `kubeVersion: '>=1.33.0-0'`; CI installs on the oldest Kubernetes minor still supported upstream and on the latest stable k3s release, so older versions within `kubeVersion` are not tested.
 - **Backwards compatibility**: existing values keys, defaults, object names, labels and selectors must keep working. Renaming or removing keys, or changing generated names/selectors, is a **breaking change**: it needs a major `common` version bump and must be called out in the PR. Removed or moved keys must also fail with a clear message, see [Deprecations](common-library-templates.instructions.md#deprecations).
 - Changing a default in `values.yaml` changes every chart.
 
