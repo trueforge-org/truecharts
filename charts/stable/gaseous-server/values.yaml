@@ -59,6 +59,9 @@ persistence:
   data:
     enabled: true
     mountPath: "/home/gaseous/.gaseous-server/Data"
+  # Hides /var/run/supervisord from the image, which supervisord needs to start
+  varrun:
+    enabled: false
 
 dependencies:
   mariadb:
