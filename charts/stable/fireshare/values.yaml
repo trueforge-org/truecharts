@@ -45,6 +45,15 @@ service:
         port: 10287
         protocol: http
         targetPort: 80
+  # Live streaming ingest, e.g. from OBS. RTMP does not work through an ingress:
+  # set "type: LoadBalancer" on this service to stream from outside the cluster.
+  rtmp:
+    enabled: true
+    ports:
+      rtmp:
+        enabled: true
+        port: 1935
+        targetPort: 1935
 
 persistence:
   data:
