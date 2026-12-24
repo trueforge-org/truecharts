@@ -4884,6 +4884,10 @@ postgresVectorchord17Image:
   repository: ''
   tag: ''
   pullPolicy: ''
+postgresVchord18ExtensionImage:
+  repository: ''
+  tag: ''
+  pullPolicy: ''
 postgresVectorchord18Image:
   repository: ''
   tag: ''
@@ -6385,9 +6389,15 @@ dependencies:
         primaryUpdateMethod: ''
         primaryUpdateStrategy: ''
         logLevel: ''
+        extensions:
+        - name: ''
+          image:
+            reference: ''
+            pullPolicy: ''
         postgresql:
           key1: ''
           key2: ''
+          work_mem: ''
           max_connections: ''
         initdb:
           dataChecksums: false

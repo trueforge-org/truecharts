@@ -19,7 +19,7 @@ title: Image
 - `.Values.mariadbClientImage`
 - `.Values.mariadbImage`
 - `.Values.memcachedImage`
-- and 25 more places
+- and 26 more places
 
 ---
 
@@ -136,7 +136,8 @@ image:
 | `postgresVectorchord15Image` | `map` | Image of PostgreSQL 15 with VectorChord (CloudNativePG), used by CNPG clusters with `pgVersion: 15` and the `vectorchord` type. |
 | `postgresVectorchord16Image` | `map` | Image of PostgreSQL 16 with VectorChord (CloudNativePG), used by CNPG clusters with `pgVersion: 16` and the `vectorchord` type. |
 | `postgresVectorchord17Image` | `map` | Image of PostgreSQL 17 with VectorChord (CloudNativePG), used by CNPG clusters with `pgVersion: 17` and the `vectorchord` type. |
-| `postgresVectorchord18Image` | `map` | Image of PostgreSQL 18 with VectorChord (CloudNativePG), used by CNPG clusters with `pgVersion: 18` and the `vectorchord` type. |
+| `postgresVchord18ExtensionImage` | `map` | VectorChord extension image for CloudNativePG PostgreSQL 18 on Kubernetes 1.35 or later. The tag uses the extension version followed by the PostgreSQL major version. |
+| `postgresVectorchord18Image` | `map` | Combined PostgreSQL 18 and VectorChord image for Kubernetes before 1.35. Overriding this image keeps the combined layout. |
 
 ---
 

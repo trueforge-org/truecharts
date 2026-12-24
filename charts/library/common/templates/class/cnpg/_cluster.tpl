@@ -159,11 +159,18 @@
     {{- $skipEmptyWalArchiveCheck = $objectData.cluster.skipEmptyWalArchiveCheck -}}
   {{- end -}}
 
+  {{- $extensions := $objectData.cluster.extensions | default list -}}
+  {{- $vchord := include "tc.v1.common.lib.cnpg.cluster.vectorchordImage" (dict "rootCtx" $rootCtx) | fromJson -}}
+  {{- if $vchord -}}
+    {{- $volume := dict "reference" (printf "%s:%s" $vchord.repository $vchord.tag) "pullPolicy" $vchord.pullPolicy -}}
+    {{- $extensions = mustAppend $extensions (dict "name" "vchord" "image" $volume) -}}
+  {{- end -}}
+
   {{- $imageName := $objectData.cluster.imageName -}}
   {{- if not $imageName -}}
     {{/* Ensure version and container tracking */}}
     {{- $imageType := ($objectData.type | default "postgres") | camelcase | title -}}
-    {{- if eq $imageType "Postgres" -}}
+    {{- if or (eq $imageType "Postgres") $vchord -}}
       {{- $imageType = "" -}}
     {{- end -}}
 
@@ -221,8 +228,12 @@ spec:
   env:
     {{- . | nindent 4 }}
   {{- end }}
-  {{- if or $objectData.cluster.postgresql $preloadLibraries }}
+  {{- if or $objectData.cluster.postgresql $preloadLibraries $extensions }}
   postgresql:
+    {{- with $extensions }}
+    extensions:
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
     {{- with $objectData.cluster.postgresql }}
     parameters:
       {{- range $k, $v := . }}

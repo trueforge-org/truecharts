@@ -34,6 +34,23 @@
     {{- fail "CNPG Cluster - type [vectors] is not available for pgVersion [18]; pgvecto.rs has been superseded by VectorChord, use type [vectorchord] instead" -}}
   {{- end -}}
 
+  {{- with $objectData.cluster.extensions -}}
+    {{- if lt ($objectData.pgVersion | int) 18 -}}
+      {{- fail "CNPG Cluster - Expected [cluster.extensions] to use PostgreSQL 18 or later" -}}
+    {{- end -}}
+    {{- $names := dict -}}
+    {{- range $extension := . -}}
+      {{- if and (eq $objectData.type "vectorchord") (eq $extension.name "vchord") -}}
+        {{- fail "CNPG Cluster - [type: vectorchord] already provides [vchord], omit it from [cluster.extensions]" -}}
+      {{- end -}}
+      {{- $volume := replace "_" "-" $extension.name -}}
+      {{- if hasKey $names $volume -}}
+        {{- fail (printf "CNPG Cluster - Expected unique volume names in [cluster.extensions], but got [%s] more than once" $volume) -}}
+      {{- end -}}
+      {{- $_ := set $names $volume true -}}
+    {{- end -}}
+  {{- end -}}
+
   {{/* [mode] selects the bootstrap code path */}}
   {{- with $objectData.mode -}}
     {{- $validModes := (list "standalone" "recovery") -}}

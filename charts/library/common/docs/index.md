@@ -80,7 +80,8 @@ The pages are generated from the schema. The keywords the generator reads are on
 | [`postgresVectorchord15Image`](/truecharts-common/image) | `map` | Image of PostgreSQL 15 with VectorChord (CloudNativePG), used by CNPG clusters with `pgVersion: 15` and the `vectorchord` type. |
 | [`postgresVectorchord16Image`](/truecharts-common/image) | `map` | Image of PostgreSQL 16 with VectorChord (CloudNativePG), used by CNPG clusters with `pgVersion: 16` and the `vectorchord` type. |
 | [`postgresVectorchord17Image`](/truecharts-common/image) | `map` | Image of PostgreSQL 17 with VectorChord (CloudNativePG), used by CNPG clusters with `pgVersion: 17` and the `vectorchord` type. |
-| [`postgresVectorchord18Image`](/truecharts-common/image) | `map` | Image of PostgreSQL 18 with VectorChord (CloudNativePG), used by CNPG clusters with `pgVersion: 18` and the `vectorchord` type. |
+| [`postgresVchord18ExtensionImage`](/truecharts-common/image) | `map` | VectorChord extension image for CloudNativePG PostgreSQL 18 on Kubernetes 1.35 or later. The tag uses the extension version followed by the PostgreSQL major version. |
+| [`postgresVectorchord18Image`](/truecharts-common/image) | `map` | Combined PostgreSQL 18 and VectorChord image for Kubernetes before 1.35. Overriding this image keeps the combined layout. |
 | [`ingress`](/truecharts-common/ingress) | `map` | Ingresses, keyed by name. Each one routes external traffic to a service. See [ingress](/truecharts-common/ingress). |
 | [`certificate`](/truecharts-common/certificate) | `map` | cert-manager Certificates, keyed by name. |
 | [`gatewayClass`](/truecharts-common/gatewayClass) | `map` | Gateway API GatewayClasses, keyed by name. |

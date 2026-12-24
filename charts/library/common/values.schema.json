@@ -469,9 +469,18 @@
     "pullPolicy": "IfNotPresent"
    }
   },
+  "postgresVchord18ExtensionImage": {
+   "$ref": "#/definitions/images/properties/postgresVchord18ExtensionImage",
+   "description": "VectorChord extension image for CloudNativePG PostgreSQL 18 on Kubernetes 1.35 or later. The tag uses the extension version followed by the PostgreSQL major version.",
+   "default": {
+    "repository": "ghcr.io/pgsty/cnpg/vchord",
+    "tag": "1.5.0-18@sha256:4d9b1d96766b90ca7b81627f7487b1425661daa1cb701ce0e1d42eedd2ca5b32",
+    "pullPolicy": "IfNotPresent"
+   }
+  },
   "postgresVectorchord18Image": {
    "$ref": "#/definitions/images/properties/postgresVectorchord18Image",
-   "description": "Image of PostgreSQL 18 with VectorChord (CloudNativePG), used by CNPG clusters with `pgVersion: 18` and the `vectorchord` type.",
+   "description": "Combined PostgreSQL 18 and VectorChord image for Kubernetes before 1.35. Overriding this image keeps the combined layout.",
    "default": {
     "repository": "ghcr.io/tensorchord/cloudnative-vectorchord",
     "tag": "18.6-1.1.1@sha256:c7672bc011351a587cc292a94aac7eeebb593ed2e120077bd9c9944c9467db93",
@@ -2073,6 +2082,50 @@
     "postgresGID": {
      "type": "integer",
      "description": "Group ID of the PostgreSQL process. When not set, `26` is used."
+    },
+    "extensions": {
+     "type": "array",
+     "description": "Additional CloudNativePG image volumes for PostgreSQL 18 and later. Each name must be unique. Mounting the files does not activate the extension in a database.",
+     "default": [],
+     "items": {
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string",
+        "description": "Unique extension name used for the volume mount.",
+        "pattern": "^[a-z0-9]([a-z0-9_-]{0,57}[a-z0-9])?$"
+       },
+       "image": {
+        "type": "object",
+        "description": "OCI image containing the extension files.",
+        "properties": {
+         "reference": {
+          "type": "string",
+          "description": "Full extension image reference for the PostgreSQL major version and architecture.",
+          "minLength": 1
+         },
+         "pullPolicy": {
+          "type": "string",
+          "description": "When Kubernetes pulls the extension image.",
+          "enum": [
+           "Always",
+           "IfNotPresent",
+           "Never"
+          ]
+         }
+        },
+        "required": [
+         "reference"
+        ],
+        "additionalProperties": false
+       }
+      },
+      "required": [
+       "name",
+       "image"
+      ],
+      "additionalProperties": false
+     }
     },
     "preloadLibraries": {
      "type": "array",
@@ -7241,13 +7294,21 @@
      ],
      "description": "PostgreSQL 17 image with VectorChord for the CloudNativePG cluster of the `postgresql` dependency. Selected with `dependencies.postgresql.operator.type: vectorchord` and `pgVersion: 17`."
     },
+    "postgresVchord18ExtensionImage": {
+     "allOf": [
+      {
+       "$ref": "#/definitions/image"
+      }
+     ],
+     "description": "VectorChord extension image for CloudNativePG PostgreSQL 18 on Kubernetes 1.35 or later. The tag uses the extension version followed by the PostgreSQL major version."
+    },
     "postgresVectorchord18Image": {
      "allOf": [
       {
        "$ref": "#/definitions/image"
       }
      ],
-     "description": "PostgreSQL 18 image with VectorChord for the CloudNativePG cluster of the `postgresql` dependency. Selected with `dependencies.postgresql.operator.type: vectorchord` and `pgVersion: 18`."
+     "description": "Combined PostgreSQL 18 and VectorChord image for Kubernetes before 1.35. Overriding this image keeps the combined layout."
     },
     "postgresVectors15Image": {
      "allOf": [

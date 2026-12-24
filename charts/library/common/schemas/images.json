@@ -154,13 +154,21 @@
       ],
       "description": "PostgreSQL 17 image with VectorChord for the CloudNativePG cluster of the `postgresql` dependency. Selected with `dependencies.postgresql.operator.type: vectorchord` and `pgVersion: 17`."
     },
+    "postgresVchord18ExtensionImage": {
+      "allOf": [
+        {
+          "$ref": "image.json"
+        }
+      ],
+      "description": "VectorChord extension image for CloudNativePG PostgreSQL 18 on Kubernetes 1.35 or later. The tag uses the extension version followed by the PostgreSQL major version."
+    },
     "postgresVectorchord18Image": {
       "allOf": [
         {
           "$ref": "image.json"
         }
       ],
-      "description": "PostgreSQL 18 image with VectorChord for the CloudNativePG cluster of the `postgresql` dependency. Selected with `dependencies.postgresql.operator.type: vectorchord` and `pgVersion: 18`."
+      "description": "Combined PostgreSQL 18 and VectorChord image for Kubernetes before 1.35. Overriding this image keeps the combined layout."
     },
     "postgresVectors15Image": {
       "allOf": [
