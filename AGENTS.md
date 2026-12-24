@@ -119,7 +119,7 @@ Always test with the **latest stable releases** of Helm and helm-unittest. The s
 - On Helm 4, `helm plugin install` needs `--verify=false` for helm-unittest, because the plugin source does not support verification. On Helm 3, omit that flag.
 - To upgrade helm-unittest on Helm 4, run `helm plugin uninstall unittest` and then install it again. `helm plugin update` fails for git-installed plugins.
 - CI runs the `common` unit tests with the helm-unittest version pinned as `helmUnitVersion` in `.github/workflows/common-tests.yaml`, which can be older than the latest. If a suite passes locally but fails in CI, check that version first.
-- The `common` CI also runs a compatibility matrix (Helm v3.14.0, v3.20.0 and v4.1.0 on k3s v1.33 to v1.35), so library templates must keep working on Helm 3.14.
+- The `common` CI selects its versions automatically and tests two pairs: the oldest Kubernetes minor still supported upstream with the oldest compatible Helm 4 minor, and the latest stable k3s with the latest Helm 4. CI no longer tests Helm 3 or Kubernetes versions that are end-of-life upstream, but library templates must keep working on the supported floor above.
 - Dependencies are pulled from `oci://oci.trueforge.org/truecharts`. Pulls occasionally fail with `unexpected EOF`; if that happens, retry `helm dependency build`.
 
 ## Validation

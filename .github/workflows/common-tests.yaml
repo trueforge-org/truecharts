@@ -43,18 +43,100 @@ jobs:
             - '.github/workflows/common-tests.yaml'
             - '.github/scripts/install_dependencies.sh'
 
-  lint:
-    name: Lint Common
+  versions:
+    name: Select Kubernetes and Helm versions
     runs-on: ubuntu-latest
     needs: check_changes
     if: needs.check_changes.outputs.changes_detected == 'true'
+    env:
+      HELM_MAJOR: v4
+    outputs:
+      pairs: ${{ steps.select.outputs.pairs }}
+      helm: ${{ steps.select.outputs.helm }}
+      latest-helm: ${{ steps.select.outputs.latest-helm }}
+    steps:
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7
+        with:
+          python-version: "3.10"
+
+      - run: pip install PyYAML
+
+      - name: Pair Kubernetes and Helm versions
+        id: select
+        shell: python
+        run: |
+          import json
+          import os
+          import re
+          from datetime import datetime, timezone
+          from subprocess import check_output
+
+          import yaml
+
+          def fetch(url):
+              return check_output(["curl", "-fsSL", "--retry", "3", "--max-time", "20", url], text=True)
+
+          today = datetime.now(timezone.utc).date().isoformat()
+          schedule = yaml.safe_load(fetch("https://raw.githubusercontent.com/kubernetes/website/main/data/releases/schedule.yaml"))
+          supported = [
+              tuple(map(int, item["release"].split(".")))
+              for item in schedule["schedules"]
+              if item["releaseDate"] <= today <= item["endOfLifeDate"]
+          ]
+          if not supported:
+              raise SystemExit("No supported Kubernetes release found")
+          major, minor = min(supported)
+
+          # Keep the latest stable patch of each minor in the selected Helm major.
+          helm_major = os.environ["HELM_MAJOR"]
+          refs = check_output(
+              ["git", "ls-remote", "--tags", "--refs", "https://github.com/helm/helm.git", f"{helm_major}.*"],
+              text=True, timeout=60,
+          )
+          tags = re.findall(rf"refs/tags/{re.escape(helm_major)}\.(\d+)\.(\d+)$", refs, re.M)
+          releases = {}
+          for m, p in sorted((int(m), int(p)) for m, p in tags):
+              releases[m] = f"{helm_major}.{m}.{p}"
+          if not releases:
+              raise SystemExit(f"No stable Helm {helm_major} release found")
+          latest_helm = releases[max(releases)]
+
+          # Helm supports its Kubernetes client minor and the three preceding minors.
+          # https://helm.sh/docs/topics/version_skew/
+          oldest_helm = None
+          for release in reversed(releases.values()):
+              module = fetch(f"https://raw.githubusercontent.com/helm/helm/{release}/go.mod")
+              match = re.search(r"^\s*k8s\.io/client-go\s+v0\.(\d+)\.", module, re.M)
+              if not match:
+                  raise SystemExit(f"Cannot determine the Kubernetes client for Helm {release}")
+              client = int(match[1])
+              if client < minor:
+                  break
+              if client - 3 <= minor:
+                  oldest_helm = release
+          if not oldest_helm:
+              raise SystemExit(f"No compatible Helm {helm_major} release for Kubernetes {major}.{minor}")
+
+          # Keep the two pairs together so the install matrices never cross versions.
+          pairs = [
+              {"k3s": f"v{major}.{minor}", "helm": oldest_helm},
+              {"k3s": "latest", "helm": latest_helm},
+          ]
+          helm = list(dict.fromkeys(pair["helm"] for pair in pairs))
+          print(json.dumps(pairs))
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              print(f"pairs={json.dumps(pairs)}", file=out)
+              print(f"helm={json.dumps(helm)}", file=out)
+              print(f"latest-helm={latest_helm}", file=out)
+
+  lint:
+    name: Lint Common (${{ matrix.helm }})
+    runs-on: ubuntu-latest
+    needs: versions
     strategy:
       fail-fast: false
       matrix:
-        helm-version:
-          - v3.14.0
-          - v3.20.0
-          - v4.1.0
+        helm: ${{ fromJSON(needs.versions.outputs.helm) }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -64,7 +146,7 @@ jobs:
       - name: Install Helm
         uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5
         with:
-          version: ${{ matrix.helm-version }}
+          version: ${{ matrix.helm }}
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
@@ -83,18 +165,16 @@ jobs:
 
   unittest:
     needs:
+      - versions
       - lint
-    name: Unit Tests
+    name: Unit Tests (${{ matrix.helm }})
     runs-on: ubuntu-latest
     env:
       helmUnitVersion: 1.0.3
     strategy:
       fail-fast: false
       matrix:
-        helm-version:
-          - v3.14.0
-          - v3.20.0
-          - v4.1.0
+        helm: ${{ fromJSON(needs.versions.outputs.helm) }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -104,7 +184,7 @@ jobs:
       - name: Install Helm
         uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5
         with:
-          version: ${{ matrix.helm-version }}
+          version: ${{ matrix.helm }}
 
       - name: Cache helm plugins
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
@@ -112,26 +192,15 @@ jobs:
           path: |
             /home/runner/.local/share/helm/plugins/helm-unittest
             /tmp/_dist/
-          key: helm-${{ matrix.helm-version }}-unittest-v${{ env.helmUnitVersion }}
-          restore-keys: |
-            helm-${{ matrix.helm-version }}-unittest-v${{ env.helmUnitVersion }}
+          key: helm-${{ matrix.helm }}-unittest-v${{ env.helmUnitVersion }}
 
       - name: Run Unittests
         shell: bash
         run: |
-          set -x
-          helm_ver=${{ matrix.helm-version}}
-          helm_ver="${helm_ver#v}"
-
-          VERIFY_FLAG=""
-          if [ "$(printf '%s\n' "4.0.0" "$helm_ver" | sort -V | head -n1)" = "4.0.0" ]; then
-            VERIFY_FLAG="--verify=false"
+          if ! helm unittest -h > /dev/null; then
+            args=(https://github.com/helm-unittest/helm-unittest --version="v$helmUnitVersion" --verify=false)
+            helm plugin install "${args[@]}" || (sleep 10 && helm plugin install "${args[@]}")
           fi
-
-          (helm unittest -h > /dev/null) || \
-            helm plugin install https://github.com/helm-unittest/helm-unittest --version=v${helmUnitVersion} $VERIFY_FLAG || \
-            (sleep 10 && helm plugin install https://github.com/helm-unittest/helm-unittest --version=v${helmUnitVersion} $VERIFY_FLAG) || \
-            echo "finished unittest reinstall tries"
 
           # Run tests
           cd charts/library/common-test/
@@ -140,6 +209,7 @@ jobs:
 
   coverage-validation:
     needs:
+      - versions
       - lint
     name: Coverage Validation
     runs-on: ubuntu-26.04
@@ -152,7 +222,7 @@ jobs:
       - name: Install Helm
         uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5
         with:
-          version: v4.3.3
+          version: ${{ needs.versions.outputs.latest-helm }}
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
@@ -290,6 +360,7 @@ jobs:
   install:
     # Install jobs are the slowest, do not start them if a fast check already failed
     needs:
+      - versions
       - lint
       - unittest
       - coverage-validation
@@ -298,8 +369,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Pull requests test the lowest supported and the latest versions. Everything else tests all combinations
-        versions: ${{ fromJSON(github.event_name == 'pull_request' && '[{"k3s":"v1.33","helm":"v3.14.0"},{"k3s":"v1.35","helm":"v4.1.0"}]' || '[{"k3s":"v1.33","helm":"v3.14.0"},{"k3s":"v1.33","helm":"v3.20.0"},{"k3s":"v1.33","helm":"v4.1.0"},{"k3s":"v1.34","helm":"v3.14.0"},{"k3s":"v1.34","helm":"v3.20.0"},{"k3s":"v1.34","helm":"v4.1.0"},{"k3s":"v1.35","helm":"v3.14.0"},{"k3s":"v1.35","helm":"v3.20.0"},{"k3s":"v1.35","helm":"v4.1.0"}]') }}
+        versions: ${{ fromJSON(needs.versions.outputs.pairs) }}
         values:
           - basic-values.yaml
           - configmap-values.yaml
@@ -433,6 +503,7 @@ jobs:
   install-deps:
     # Install jobs are the slowest, do not start them if a fast check already failed
     needs:
+      - versions
       - lint
       - unittest
       - coverage-validation
@@ -441,8 +512,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Dependency and operator charts use a reduced version set to stay below the 256 jobs per matrix limit
-        versions: ${{ fromJSON(github.event_name == 'pull_request' && '[{"k3s":"v1.33","helm":"v3.14.0"},{"k3s":"v1.35","helm":"v4.1.0"}]' || '[{"k3s":"v1.33","helm":"v3.14.0"},{"k3s":"v1.34","helm":"v3.20.0"},{"k3s":"v1.35","helm":"v4.1.0"}]') }}
+        versions: ${{ fromJSON(needs.versions.outputs.pairs) }}
         values:
           - cnpg-values.yaml
           - cnpg-pg17-values.yaml
@@ -552,7 +622,7 @@ jobs:
 
   # Summarize matrix https://github.community/t/status-check-for-a-matrix-jobs/127354/7
   common-tests-complete:
-    needs: [check_changes, lint, unittest, coverage-validation, install, install-deps]
+    needs: [check_changes, versions, lint, unittest, coverage-validation, install, install-deps]
     if: ${{ always() }}
     name: Common Tests Completed
     runs-on:
@@ -560,7 +630,8 @@ jobs:
     steps:
       - name: Check Results
         run: |
-          if [[ "${{ needs.check_changes.outputs.changes_detected }}" == 'true' && ( "${{ needs.lint.result }}" != "success" || \
+          if [[ "${{ needs.check_changes.outputs.changes_detected }}" == 'true' && ( "${{ needs.versions.result }}" != "success" || \
+                "${{ needs.lint.result }}" != "success" || \
                 "${{ needs.unittest.result }}" != "success" || \
                 "${{ needs.coverage-validation.result }}" != "success" || \
                 "${{ needs.install.result }}" != "success" || \
