@@ -1942,11 +1942,18 @@ dependencies:
 
         # enableSuperuserAccess: true
 
-        # Additional shared libraries to preload at PostgreSQL startup
+        # Additional shared libraries to preload at PostgreSQL startup.
+        # The chart automatically preloads the libraries for vectors and vectorchord.
         preloadLibraries: []
+        #   - pg_stat_statements
 
-        # Additional CloudNativePG extension images for PostgreSQL 18 and later
+        # Additional CloudNativePG extension images for PostgreSQL 18 and later.
+        # With type: vectorchord, the chart mounts vchord automatically on PostgreSQL 19+.
         extensions: []
+        #   - name: myextension
+        #     image:
+        #       reference: ghcr.io/example/myextension:1.0.0-19
+        #       pullPolicy: IfNotPresent
 
         # Configuration of the PostgreSQL server
         # See: https://cloudnative-pg.io/documentation/current/api_reference/#PostgresConfiguration
