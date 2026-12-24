@@ -18,6 +18,9 @@ twofauth:
     site_owner: mail@example.com
     session_lifetime: 120
     trusted_proxies: []
+    # New accounts must verify their email address before they can use 2FAuth.
+    # Set to true once twofauth.mail is configured to send email (the default "log" driver only writes it to the log).
+    enforce_email_verification: false
   mail:
     driver: log
     host: ""
@@ -67,6 +70,7 @@ workload:
             APP_URL: "{{ .Values.chartContext.appUrl }}"
             SESSION_LIFETIME: "{{ .Values.twofauth.app.session_lifetime }}"
             TRUSTED_PROXIES: '{{ join "," .Values.twofauth.app.trusted_proxies }}'
+            ENFORCE_EMAIL_VERIFICATION: "{{ .Values.twofauth.app.enforce_email_verification }}"
             # MAIL
             MAIL_DRIVER: "{{ .Values.twofauth.mail.driver }}"
             MAIL_HOST: "{{ .Values.twofauth.mail.host }}"
