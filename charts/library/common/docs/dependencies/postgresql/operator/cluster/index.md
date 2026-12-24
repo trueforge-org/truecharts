@@ -326,7 +326,7 @@ Shared libraries to preload when the PostgreSQL server starts.
 | Type | `list of string` |
 | Required | ❌ |
 | Helm `tpl` | ❌ |
-| Default | unset |
+| Default | `[]` |
 
 ---
 
