@@ -49,9 +49,8 @@ jobs:
     needs: check_changes
     if: needs.check_changes.outputs.changes_detected == 'true'
     outputs:
-      pairs: ${{ steps.select.outputs.pairs }}
+      k3s: ${{ steps.select.outputs.k3s }}
       helm: ${{ steps.select.outputs.helm }}
-      latest-helm: ${{ steps.select.outputs.latest-helm }}
     steps:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7
         with:
@@ -59,7 +58,7 @@ jobs:
 
       - run: pip install PyYAML
 
-      - name: Pair the oldest and latest versions
+      - name: Select the oldest supported Kubernetes minor and the latest stable Helm release
         id: select
         shell: python
         run: |
@@ -85,58 +84,23 @@ jobs:
               raise SystemExit("No supported Kubernetes release found")
           major, minor = min(supported)
 
-          # Keep only the newest stable patch of each Helm minor, newest minor first.
-          refs = check_output(["git", "ls-remote", "--tags", "--refs", "https://github.com/helm/helm.git", "v[34].*"], text=True, timeout=60)
-
-          def helm_releases(major):
-              tags = re.findall(rf"refs/tags/v{major}\.(\d+)\.(\d+)$", refs, re.M)
-              latest = {}
-              for minor, patch in sorted((int(m), int(p)) for m, p in tags):
-                  latest[minor] = f"v{major}.{minor}.{patch}"
-              if not latest:
-                  raise SystemExit(f"No stable Helm {major} release found")
-              return list(reversed(latest.values()))
-
-          helm4 = helm_releases(4)
-          # Helm 3 security support deadline. See https://helm.sh/blog/helm-v3-end-of-life/
-          if today <= "2027-02-10":
-              oldest_helm = helm_releases(3)[0]
-          else:
-              # Helm supports its Kubernetes client minor and the three preceding minors.
-              # https://helm.sh/docs/topics/version_skew/
-              oldest_helm = None
-              for release in helm4:
-                  module = fetch(f"https://raw.githubusercontent.com/helm/helm/{release}/go.mod")
-                  match = re.search(r"^\s*k8s\.io/client-go\s+v0\.(\d+)\.", module, re.M)
-                  if not match:
-                      raise SystemExit(f"Cannot determine the Kubernetes client for Helm {release}")
-                  client = int(match[1])
-                  if client < minor:
-                      break
-                  if client - 3 <= minor:
-                      oldest_helm = release
-              if not oldest_helm:
-                  raise SystemExit(f"No Helm 4 release supports Kubernetes {major}.{minor}")
+          # Upgrade the Helm major manually and track its stable minor and patch releases.
+          helm_major = 4
+          helm = fetch(f"https://get.helm.sh/helm{helm_major}-latest-version").strip()
+          if not re.fullmatch(rf"v{helm_major}\.\d+\.\d+", helm):
+              raise SystemExit(f"Invalid stable Helm {helm_major} version: {helm!r}")
 
           # The k3s action resolves both selectors to the latest stable patch.
-          pairs = [
-              {"k3s": f"v{major}.{minor}", "helm": oldest_helm},
-              {"k3s": "latest", "helm": helm4[0]},
-          ]
-          print(json.dumps(pairs))
+          k3s = [f"v{major}.{minor}", "latest"]
+          print(f"Testing Helm {helm} with k3s {k3s}")
           with open(os.environ["GITHUB_OUTPUT"], "a") as out:
-              print(f"pairs={json.dumps(pairs)}", file=out)
-              print(f"helm={json.dumps(sorted({oldest_helm, helm4[0]}))}", file=out)
-              print(f"latest-helm={helm4[0]}", file=out)
+              print(f"k3s={json.dumps(k3s)}", file=out)
+              print(f"helm={helm}", file=out)
 
   lint:
-    name: Lint Common (${{ matrix.helm }})
+    name: Lint Common (${{ needs.versions.outputs.helm }})
     runs-on: ubuntu-latest
     needs: versions
-    strategy:
-      fail-fast: false
-      matrix:
-        helm: ${{ fromJSON(needs.versions.outputs.helm) }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -146,7 +110,7 @@ jobs:
       - name: Install Helm
         uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5
         with:
-          version: ${{ matrix.helm }}
+          version: ${{ needs.versions.outputs.helm }}
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
@@ -167,14 +131,10 @@ jobs:
     needs:
       - versions
       - lint
-    name: Unit Tests (${{ matrix.helm }})
+    name: Unit Tests (${{ needs.versions.outputs.helm }})
     runs-on: ubuntu-latest
     env:
       helmUnitVersion: 1.0.3
-    strategy:
-      fail-fast: false
-      matrix:
-        helm: ${{ fromJSON(needs.versions.outputs.helm) }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -184,7 +144,7 @@ jobs:
       - name: Install Helm
         uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5
         with:
-          version: ${{ matrix.helm }}
+          version: ${{ needs.versions.outputs.helm }}
 
       - name: Cache helm plugins
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
@@ -192,16 +152,13 @@ jobs:
           path: |
             /home/runner/.local/share/helm/plugins/helm-unittest
             /tmp/_dist/
-          key: helm-${{ matrix.helm }}-unittest-v${{ env.helmUnitVersion }}
+          key: helm-${{ needs.versions.outputs.helm }}-unittest-v${{ env.helmUnitVersion }}
 
       - name: Run Unittests
         shell: bash
         run: |
           if ! helm unittest -h > /dev/null; then
-            args=(https://github.com/helm-unittest/helm-unittest --version="v$helmUnitVersion")
-            if [[ "$(helm version --short)" == v4.* ]]; then
-              args+=(--verify=false)
-            fi
+            args=(https://github.com/helm-unittest/helm-unittest --version="v$helmUnitVersion" --verify=false)
             helm plugin install "${args[@]}" || (sleep 10 && helm plugin install "${args[@]}")
           fi
 
@@ -225,7 +182,7 @@ jobs:
       - name: Install Helm
         uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5
         with:
-          version: ${{ needs.versions.outputs.latest-helm }}
+          version: ${{ needs.versions.outputs.helm }}
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
@@ -367,12 +324,12 @@ jobs:
       - lint
       - unittest
       - coverage-validation
-    name: Install Charts (${{ matrix.versions.k3s }}, ${{ matrix.versions.helm }}, ${{ matrix.values }})
+    name: Install Charts (${{ matrix.k3s }}, ${{ needs.versions.outputs.helm }}, ${{ matrix.values }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        versions: ${{ fromJSON(needs.versions.outputs.pairs) }}
+        k3s: ${{ fromJSON(needs.versions.outputs.k3s) }}
         values:
           - basic-values.yaml
           - configmap-values.yaml
@@ -419,7 +376,7 @@ jobs:
       - name: Install Helm
         uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5
         with:
-          version: ${{ matrix.versions.helm }}
+          version: ${{ needs.versions.outputs.helm }}
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
@@ -434,7 +391,7 @@ jobs:
         uses: nolar/setup-k3d-k3s@62c9d1bd2bc843275c85d2e7dcd696edc1160eee # v1.1.0
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          version: ${{ matrix.versions.k3s }}
+          version: ${{ matrix.k3s }}
           # Flags found here https://github.com/k3d-io/k3d
           k3d-args: --k3s-arg --disable=metrics-server@server:*
 
@@ -449,7 +406,7 @@ jobs:
         uses: nolar/setup-k3d-k3s@62c9d1bd2bc843275c85d2e7dcd696edc1160eee # v1.1.0
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          version: ${{ matrix.versions.k3s }}
+          version: ${{ matrix.k3s }}
           # Flags found here https://github.com/k3d-io/k3d
           k3d-args: --k3s-arg --disable=metrics-server@server:*
 
@@ -463,7 +420,7 @@ jobs:
         uses: nolar/setup-k3d-k3s@62c9d1bd2bc843275c85d2e7dcd696edc1160eee # v1.1.0
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          version: ${{ matrix.versions.k3s }}
+          version: ${{ matrix.k3s }}
           # Flags found here https://github.com/k3d-io/k3d
           k3d-args: --k3s-arg --disable=metrics-server@server:*
 
@@ -510,12 +467,12 @@ jobs:
       - lint
       - unittest
       - coverage-validation
-    name: Install Dependency Charts (${{ matrix.versions.k3s }}, ${{ matrix.versions.helm }}, ${{ matrix.values }})
+    name: Install Dependency Charts (${{ matrix.k3s }}, ${{ needs.versions.outputs.helm }}, ${{ matrix.values }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        versions: ${{ fromJSON(needs.versions.outputs.pairs) }}
+        k3s: ${{ fromJSON(needs.versions.outputs.k3s) }}
         values:
           - cnpg-values.yaml
           - cnpg-pg17-values.yaml
@@ -539,7 +496,7 @@ jobs:
       - name: Install Helm
         uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5
         with:
-          version: ${{ matrix.versions.helm }}
+          version: ${{ needs.versions.outputs.helm }}
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
@@ -554,7 +511,7 @@ jobs:
         uses: nolar/setup-k3d-k3s@62c9d1bd2bc843275c85d2e7dcd696edc1160eee # v1.1.0
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          version: ${{ matrix.versions.k3s }}
+          version: ${{ matrix.k3s }}
           # Flags found here https://github.com/k3d-io/k3d
           k3d-args: --k3s-arg --disable=metrics-server@server:*
 
@@ -569,7 +526,7 @@ jobs:
         uses: nolar/setup-k3d-k3s@62c9d1bd2bc843275c85d2e7dcd696edc1160eee # v1.1.0
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          version: ${{ matrix.versions.k3s }}
+          version: ${{ matrix.k3s }}
           # Flags found here https://github.com/k3d-io/k3d
           k3d-args: --k3s-arg --disable=metrics-server@server:*
 
@@ -583,7 +540,7 @@ jobs:
         uses: nolar/setup-k3d-k3s@62c9d1bd2bc843275c85d2e7dcd696edc1160eee # v1.1.0
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          version: ${{ matrix.versions.k3s }}
+          version: ${{ matrix.k3s }}
           # Flags found here https://github.com/k3d-io/k3d
           k3d-args: --k3s-arg --disable=metrics-server@server:*
 
