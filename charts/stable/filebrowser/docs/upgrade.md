@@ -44,3 +44,7 @@ Use the path and name of your configured source if you changed `filebrowser.serv
 ## Custom configuration and base URL
 
 The default configuration uses `/data`, port `8080` and base URL `/`. Configure extra sources, OIDC, or a reverse-proxy subpath under `filebrowser` in values. If you change `filebrowser.http.port`, also set `service.main.ports.main.targetPort` to the same port. If you use a subpath, also set `http.trustProxyHeaders` and `http.trustedProxies` as described in the [upstream configuration docs](https://filebrowserquantum.com/en/docs/getting-started/config/).
+
+## Upgrading from chart version 16.1.0
+
+Chart version 16.1.0 shipped the original FileBrowser 2.63.23 by mistake. Version 16.1.1 returns to FileBrowser Quantum v2.1.0 and uses `/database/filebrowser.sqlite` again. Users and settings that you created in the app while running 16.1.0 are stored in `/config/filebrowser.db` and are not carried over. Files in the `data` volume are not affected.
