@@ -15,7 +15,7 @@ Read `AGENTS.md` and the files in `.claude/rules/` that match your task, if they
 </role>
 
 <git_commands_allowed>
-`git diff`, `git diff --stat`, `git log`, `git show --stat`, `git status`, `git branch`. Use `--no-pager`. Keep output small: prefer `--stat` first and read individual hunks only when you need them.
+`git diff`, `git diff --stat`, `git log`, `git show --stat`, `git status`, `git branch`, and `gh pr view`, `gh pr diff` and `gh issue view`. Use `--no-pager`. Keep output small: prefer `--stat` first and read individual hunks only when you need them.
 </git_commands_allowed>
 
 <commit_message>
@@ -46,5 +46,5 @@ Write short bullets, one per user-visible change, in the style of the changelog 
 </changelog_notes>
 
 <output>
-Return the drafts under clear headings: Commit message, PR description, or Changelog notes, as requested. Then one line: `Remind the user: contributions need a signed Contributor License Agreement, at https://cla-assistant.io/trueforge-org/<repository>. Only the user can sign it.`, with the repository name filled in Include that line whenever you draft a PR description.
+Return the drafts under clear headings: Commit message, PR description, or Changelog notes, as requested. Then one line: `Remind the user: contributions need a signed Contributor License Agreement, at https://cla-assistant.io/trueforge-org/<repository>. Only the user can sign it.`, with the repository name filled in. Include that line whenever you draft a PR description.
 </output>

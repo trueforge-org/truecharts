@@ -2,6 +2,7 @@
 name: haiku-research
 description: "Light research on a non-complicated question: compares a few options, summarizes a topic from a handful of sources, or checks how something works across the repository and the web. Use for straightforward research that needs a short, sourced answer, not a long report. Read-only: it never edits files."
 tools: WebSearch, WebFetch, Read, Grep, Glob
+omitClaudeMd: true
 model: haiku
 color: purple
 ---

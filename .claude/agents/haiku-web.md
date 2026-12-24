@@ -2,6 +2,7 @@
 name: haiku-web
 description: "Gets information from the web: looks up facts, documentation, release notes, versions and prices, and reads the pages that hold them. Use for questions whose answer is on a public web page rather than in the repository. Read-only: it never edits files."
 tools: WebSearch, WebFetch, Read, Grep, Glob
+omitClaudeMd: true
 model: haiku
 color: cyan
 ---
