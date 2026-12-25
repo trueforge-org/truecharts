@@ -518,6 +518,10 @@ jobs:
           - cnpg-pg17-values.yaml
           - cnpg-pg18-values.yaml
           - cnpg-pg18-postgis-values.yaml
+          - cnpg-pg18-vectorchord-values.yaml
+          - cnpg-pg19-values.yaml
+          - cnpg-pg19-postgis-values.yaml
+          - cnpg-pg19-vectorchord-values.yaml
           - valkey-values.yaml
           - valkey-operator-values.yaml
           - valkey-addons-values.yaml
@@ -526,12 +530,6 @@ jobs:
           - memcached-values.yaml
           - mongodb-values.yaml
           - postgresql-values.yaml
-        # Image volumes require k3s 1.35 in the install matrix.
-        include:
-          - versions: {k3s: v1.35, helm: v4.1.0}
-            values: cnpg-pg18-vectorchord-values.yaml
-          - versions: {k3s: v1.35, helm: v4.1.0}
-            values: cnpg-pg19-vectorchord-values.yaml
 
     steps:
       - name: Checkout
