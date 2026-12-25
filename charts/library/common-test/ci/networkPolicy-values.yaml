@@ -52,7 +52,7 @@ networkPolicy:
     egress:
       - to:
           - ipBlock:
-              cidr: 172.17.2.0/16
+              cidr: 172.17.0.0/16
               except:
                 - 172.17.2.0/24
           - namespaceSelector:

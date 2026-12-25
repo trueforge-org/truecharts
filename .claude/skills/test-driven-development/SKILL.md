@@ -15,7 +15,7 @@ No production code without a failing test first. If you wrote code before the te
    - Go: a table test in the package's `_test.go`.
 2. **Watch it fail.** Run it (a single test may run directly; a suite goes to `haiku-triage`). It must fail on an assertion because the behaviour is missing, not because of a typo or a render error.
 3. **Green.** Write the simplest code that passes. No extra features and no refactor yet.
-4. **Watch it pass.** Run the full suite through `haiku-triage`. A green run of only your new test is not a green suite.
+4. **Watch it pass.** Run the full suite with the matching test skill. It may run in the background while you refactor or start the next case. A green run of only your new test is not a green suite.
 5. **Refactor** while staying green, without adding behaviour. Repeat for the next case.
 </process>
 

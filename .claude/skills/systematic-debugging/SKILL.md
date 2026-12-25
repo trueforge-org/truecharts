@@ -22,7 +22,7 @@ No fix without root cause. Finish phase 1 before you propose any change. A fix t
 - Runtime: check the pod events, `kubectl describe` and the logs, including `--previous` for crash loops.
 - Images: check the entrypoint, user/UID, env, file permissions and the base image tag change.
 - Go: `go test -run '^TestName$' -v ./pkg/...` to isolate a single test.
-- CI: read the log of the first failing step, not the last one. Have `haiku-triage` run long commands.
+- CI: have `haiku-git` read the log, starting at the first failing step, not the last one. Have `haiku-triage` run long commands.
 </hints>
 
 <stop>

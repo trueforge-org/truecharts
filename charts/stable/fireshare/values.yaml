@@ -2,7 +2,7 @@
 image:
   pullPolicy: IfNotPresent
   repository: docker.io/shaneisrael/fireshare
-  tag: 1.10.2@sha256:4b6d82316e8aa562acc8bd57de2b453f3bc482564d6426bc1b71da8962c896cd
+  tag: 2.0.1@sha256:b146f1ac5ab5b04c7edfe8d7bfb04235e4413cf788b52385d2456a93e4858d55
 
 securityContext:
   container:
@@ -45,6 +45,15 @@ service:
         port: 10287
         protocol: http
         targetPort: 80
+  # Live streaming ingest, e.g. from OBS. RTMP does not work through an ingress:
+  # set "type: LoadBalancer" on this service to stream from outside the cluster.
+  rtmp:
+    enabled: true
+    ports:
+      rtmp:
+        enabled: true
+        port: 1935
+        targetPort: 1935
 
 persistence:
   data:

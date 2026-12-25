@@ -1,6 +1,6 @@
 ---
 name: verification-before-completion
-description: Use before claiming work is done, fixed or passing, and before any commit, push or PR. Requires fresh proof from this session.
+description: Use before claiming work is done, fixed or passing, and before a final push or PR. Requires fresh proof from this session.
 ---
 
 # verification-before-completion
@@ -18,11 +18,12 @@ No completion claim without fresh evidence. If the proving command has not run a
 2. **Run** it in full through `haiku-triage`, with the exact command and directory. A short check on a single file may run directly.
 3. **Read** the result: PASS, FAIL or NOT RUN, plus the failure count.
 4. **Report** what the output shows. On a failure, give the actual state and the evidence. Name failures you did not cause as well.
-5. Only then make the claim, commit or open the PR.
+5. Only then make the claim or open a PR as ready. When there is a PR, "done" also needs its checks to be green on the last commit.
 </process>
 
 <rules>
 
+- A commit between phases may be made while its suite is still running (see `phased-work`), if you say so. It is not a claim that it passes.
 - These do not count as proof: an earlier run, a partial run (one test passing is not the suite passing), "it should work", and a sub-agent's own success report. Check a sub-agent's actual diff (`git diff`) before relying on it.
 - If the proving command cannot run here (missing tool, needs a cluster), say so plainly and say what you verified instead. Do not imply more.
 - A fix in CI counts as verified only once the CI run on the pushed commit is green.
