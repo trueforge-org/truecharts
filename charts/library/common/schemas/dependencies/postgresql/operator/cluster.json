@@ -157,8 +157,45 @@
       "type": "integer",
       "description": "Group ID of the PostgreSQL process. When not set, `26` is used."
     },
+    "extensions": {
+      "type": "array",
+      "x-docs-page": true,
+      "description": "Additional CloudNativePG image volumes for PostgreSQL 18 and later. Each name must be unique. Mounting the files does not activate the extension in a database.",
+      "default": [],
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Unique extension name used for the volume mount.",
+            "pattern": "^[a-z0-9]([a-z0-9_-]{0,57}[a-z0-9])?$"
+          },
+          "image": {
+            "type": "object",
+            "description": "OCI image containing the extension files.",
+            "properties": {
+              "reference": {
+                "type": "string",
+                "description": "Full extension image reference for the PostgreSQL major version and architecture.",
+                "minLength": 1
+              },
+              "pullPolicy": {
+                "type": "string",
+                "description": "When Kubernetes pulls the extension image.",
+                "enum": ["Always", "IfNotPresent", "Never"]
+              }
+            },
+            "required": ["reference"],
+            "additionalProperties": false
+          }
+        },
+        "required": ["name", "image"],
+        "additionalProperties": false
+      }
+    },
     "preloadLibraries": {
       "type": "array",
+      "default": [],
       "items": {
         "type": "string"
       },

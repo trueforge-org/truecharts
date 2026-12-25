@@ -70,10 +70,12 @@ The pages are generated from the schema. The keywords the generator reads are on
 | [`postgres16Image`](/truecharts-common/image) | `map` | Image of PostgreSQL 16 (CloudNativePG), used by CNPG clusters of the postgresql dependency with `pgVersion: 16`. |
 | [`postgres17Image`](/truecharts-common/image) | `map` | Image of PostgreSQL 17 (CloudNativePG), used by CNPG clusters of the postgresql dependency with `pgVersion: 17`. |
 | [`postgres18Image`](/truecharts-common/image) | `map` | Image of PostgreSQL 18 (CloudNativePG), used by CNPG clusters of the postgresql dependency with `pgVersion: 18`. |
+| [`postgres19Image`](/truecharts-common/image) | `map` | Image of PostgreSQL 19 (CloudNativePG), used by CNPG clusters of the postgresql dependency with `pgVersion: 19`. |
 | [`postgresPostgis15Image`](/truecharts-common/image) | `map` | Image of PostgreSQL 15 with PostGIS (CloudNativePG), used by CNPG clusters with `pgVersion: 15` and the `postgis` type. |
 | [`postgresPostgis16Image`](/truecharts-common/image) | `map` | Image of PostgreSQL 16 with PostGIS (CloudNativePG), used by CNPG clusters with `pgVersion: 16` and the `postgis` type. |
 | [`postgresPostgis17Image`](/truecharts-common/image) | `map` | Image of PostgreSQL 17 with PostGIS (CloudNativePG), used by CNPG clusters with `pgVersion: 17` and the `postgis` type. |
 | [`postgresPostgis18Image`](/truecharts-common/image) | `map` | Image of PostgreSQL 18 with PostGIS (CloudNativePG), used by CNPG clusters with `pgVersion: 18` and the `postgis` type. |
+| [`postgresPostgis19Image`](/truecharts-common/image) | `map` | Image of PostgreSQL 19 with PostGIS (CloudNativePG), used by CNPG clusters with `pgVersion: 19` and the `postgis` type. |
 | [`postgresVectors15Image`](/truecharts-common/image) | `map` | Image of PostgreSQL 15 with pgvecto.rs (CloudNativePG), used by CNPG clusters with `pgVersion: 15` and the `vectors` type. |
 | [`postgresVectors16Image`](/truecharts-common/image) | `map` | Image of PostgreSQL 16 with pgvecto.rs (CloudNativePG), used by CNPG clusters with `pgVersion: 16` and the `vectors` type. |
 | [`postgresVectors17Image`](/truecharts-common/image) | `map` | Image of PostgreSQL 17 with pgvecto.rs (CloudNativePG), used by CNPG clusters with `pgVersion: 17` and the `vectors` type. |
@@ -81,6 +83,7 @@ The pages are generated from the schema. The keywords the generator reads are on
 | [`postgresVectorchord16Image`](/truecharts-common/image) | `map` | Image of PostgreSQL 16 with VectorChord (CloudNativePG), used by CNPG clusters with `pgVersion: 16` and the `vectorchord` type. |
 | [`postgresVectorchord17Image`](/truecharts-common/image) | `map` | Image of PostgreSQL 17 with VectorChord (CloudNativePG), used by CNPG clusters with `pgVersion: 17` and the `vectorchord` type. |
 | [`postgresVectorchord18Image`](/truecharts-common/image) | `map` | Image of PostgreSQL 18 with VectorChord (CloudNativePG), used by CNPG clusters with `pgVersion: 18` and the `vectorchord` type. |
+| [`postgresVchord19ExtensionImage`](/truecharts-common/image) | `map` | PGSTY VectorChord extension image for CloudNativePG PostgreSQL 19. Requires Kubernetes 1.35+, CloudNativePG 1.27+ and a runtime with image volume support. |
 | [`ingress`](/truecharts-common/ingress) | `map` | Ingresses, keyed by name. Each one routes external traffic to a service. See [ingress](/truecharts-common/ingress). |
 | [`certificate`](/truecharts-common/certificate) | `map` | cert-manager Certificates, keyed by name. |
 | [`gatewayClass`](/truecharts-common/gatewayClass) | `map` | Gateway API GatewayClasses, keyed by name. |

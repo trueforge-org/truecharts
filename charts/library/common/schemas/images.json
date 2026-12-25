@@ -82,6 +82,14 @@
       ],
       "description": "PostgreSQL 18 image for the CloudNativePG cluster of the `postgresql` dependency. Selected with `dependencies.postgresql.operator.type: postgres` and `pgVersion: 18`."
     },
+    "postgres19Image": {
+      "allOf": [
+        {
+          "$ref": "image.json"
+        }
+      ],
+      "description": "PostgreSQL 19 image for the CloudNativePG cluster of the `postgresql` dependency. Selected with `dependencies.postgresql.operator.type: postgres` and `pgVersion: 19`."
+    },
     "postgresClientImage": {
       "allOf": [
         {
@@ -130,6 +138,14 @@
       ],
       "description": "PostgreSQL 18 image with PostGIS for the CloudNativePG cluster of the `postgresql` dependency. Selected with `dependencies.postgresql.operator.type: postgis` and `pgVersion: 18`."
     },
+    "postgresPostgis19Image": {
+      "allOf": [
+        {
+          "$ref": "image.json"
+        }
+      ],
+      "description": "PostgreSQL 19 image with PostGIS for the CloudNativePG cluster of the `postgresql` dependency. Selected with `dependencies.postgresql.operator.type: postgis` and `pgVersion: 19`."
+    },
     "postgresVectorchord15Image": {
       "allOf": [
         {
@@ -161,6 +177,14 @@
         }
       ],
       "description": "PostgreSQL 18 image with VectorChord for the CloudNativePG cluster of the `postgresql` dependency. Selected with `dependencies.postgresql.operator.type: vectorchord` and `pgVersion: 18`."
+    },
+    "postgresVchord19ExtensionImage": {
+      "allOf": [
+        {
+          "$ref": "image.json"
+        }
+      ],
+      "description": "PGSTY VectorChord extension image for CloudNativePG PostgreSQL 19. Requires Kubernetes 1.35+, CloudNativePG 1.27+ and a runtime with image volume support."
     },
     "postgresVectors15Image": {
       "allOf": [

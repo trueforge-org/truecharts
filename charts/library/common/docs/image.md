@@ -19,7 +19,7 @@ title: Image
 - `.Values.mariadbClientImage`
 - `.Values.mariadbImage`
 - `.Values.memcachedImage`
-- and 25 more places
+- and 28 more places
 
 ---
 
@@ -126,10 +126,12 @@ image:
 | `postgres16Image` | `map` | Image of PostgreSQL 16 (CloudNativePG), used by CNPG clusters of the postgresql dependency with `pgVersion: 16`. |
 | `postgres17Image` | `map` | Image of PostgreSQL 17 (CloudNativePG), used by CNPG clusters of the postgresql dependency with `pgVersion: 17`. |
 | `postgres18Image` | `map` | Image of PostgreSQL 18 (CloudNativePG), used by CNPG clusters of the postgresql dependency with `pgVersion: 18`. |
+| `postgres19Image` | `map` | Image of PostgreSQL 19 (CloudNativePG), used by CNPG clusters of the postgresql dependency with `pgVersion: 19`. |
 | `postgresPostgis15Image` | `map` | Image of PostgreSQL 15 with PostGIS (CloudNativePG), used by CNPG clusters with `pgVersion: 15` and the `postgis` type. |
 | `postgresPostgis16Image` | `map` | Image of PostgreSQL 16 with PostGIS (CloudNativePG), used by CNPG clusters with `pgVersion: 16` and the `postgis` type. |
 | `postgresPostgis17Image` | `map` | Image of PostgreSQL 17 with PostGIS (CloudNativePG), used by CNPG clusters with `pgVersion: 17` and the `postgis` type. |
 | `postgresPostgis18Image` | `map` | Image of PostgreSQL 18 with PostGIS (CloudNativePG), used by CNPG clusters with `pgVersion: 18` and the `postgis` type. |
+| `postgresPostgis19Image` | `map` | Image of PostgreSQL 19 with PostGIS (CloudNativePG), used by CNPG clusters with `pgVersion: 19` and the `postgis` type. |
 | `postgresVectors15Image` | `map` | Image of PostgreSQL 15 with pgvecto.rs (CloudNativePG), used by CNPG clusters with `pgVersion: 15` and the `vectors` type. |
 | `postgresVectors16Image` | `map` | Image of PostgreSQL 16 with pgvecto.rs (CloudNativePG), used by CNPG clusters with `pgVersion: 16` and the `vectors` type. |
 | `postgresVectors17Image` | `map` | Image of PostgreSQL 17 with pgvecto.rs (CloudNativePG), used by CNPG clusters with `pgVersion: 17` and the `vectors` type. |
@@ -137,6 +139,7 @@ image:
 | `postgresVectorchord16Image` | `map` | Image of PostgreSQL 16 with VectorChord (CloudNativePG), used by CNPG clusters with `pgVersion: 16` and the `vectorchord` type. |
 | `postgresVectorchord17Image` | `map` | Image of PostgreSQL 17 with VectorChord (CloudNativePG), used by CNPG clusters with `pgVersion: 17` and the `vectorchord` type. |
 | `postgresVectorchord18Image` | `map` | Image of PostgreSQL 18 with VectorChord (CloudNativePG), used by CNPG clusters with `pgVersion: 18` and the `vectorchord` type. |
+| `postgresVchord19ExtensionImage` | `map` | PGSTY VectorChord extension image for CloudNativePG PostgreSQL 19. Requires Kubernetes 1.35+, CloudNativePG 1.27+ and a runtime with image volume support. |
 
 ---
 

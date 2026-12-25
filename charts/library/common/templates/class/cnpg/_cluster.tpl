@@ -159,11 +159,23 @@
     {{- $skipEmptyWalArchiveCheck = $objectData.cluster.skipEmptyWalArchiveCheck -}}
   {{- end -}}
 
+  {{- $extensions := $objectData.cluster.extensions | default list -}}
+  {{- $mountVchord := and (eq $objectData.type "vectorchord") (ge ($objectData.pgVersion | int) 19) -}}
+  {{- if $mountVchord -}}
+    {{- $key := printf "postgresVchord%sExtensionImage" $objectData.pgVersion -}}
+    {{- $vchord := include "tc.v1.common.lib.container.imageSelector" (dict "rootCtx" $rootCtx "objectData" (dict "imageSelector" $key)) | fromJson -}}
+    {{- if not (regexMatch (printf "^[0-9]+[.][0-9]+[.][0-9]+-%s(@sha256:[a-f0-9]{64})?$" $objectData.pgVersion) $vchord.tag) -}}
+      {{- fail (printf "CNPG Cluster - Expected [%s.tag] to use the format <version>-%s with an optional digest" $key $objectData.pgVersion) -}}
+    {{- end -}}
+    {{- $volume := dict "reference" (printf "%s:%s" $vchord.repository $vchord.tag) "pullPolicy" $vchord.pullPolicy -}}
+    {{- $extensions = mustAppend $extensions (dict "name" "vchord" "image" $volume) -}}
+  {{- end -}}
+
   {{- $imageName := $objectData.cluster.imageName -}}
   {{- if not $imageName -}}
     {{/* Ensure version and container tracking */}}
     {{- $imageType := ($objectData.type | default "postgres") | camelcase | title -}}
-    {{- if eq $imageType "Postgres" -}}
+    {{- if or (eq $imageType "Postgres") $mountVchord -}}
       {{- $imageType = "" -}}
     {{- end -}}
 
@@ -221,8 +233,12 @@ spec:
   env:
     {{- . | nindent 4 }}
   {{- end }}
-  {{- if or $objectData.cluster.postgresql $preloadLibraries }}
+  {{- if or $objectData.cluster.postgresql $preloadLibraries $extensions }}
   postgresql:
+    {{- with $extensions }}
+    extensions:
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
     {{- with $objectData.cluster.postgresql }}
     parameters:
       {{- range $k, $v := . }}

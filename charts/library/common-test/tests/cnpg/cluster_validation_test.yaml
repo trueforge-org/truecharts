@@ -65,6 +65,22 @@ tests:
       - failedTemplate:
           errorMessage: CNPG Cluster - type [vectors] is not available for pgVersion [18]; pgvecto.rs has been superseded by VectorChord, use type [vectorchord] instead
 
+  - it: should fail with vectors on pgVersion 19
+    set:
+      dependencies:
+        postgresql:
+          enabled: true
+          depconfig:
+            postgresqlUsername: test-user
+            postgresqlDatabase: test-db
+            password: test-password
+          operator:
+            type: vectors
+            pgVersion: 19
+    asserts:
+      - failedTemplate:
+          errorMessage: CNPG Cluster - type [vectors] is not available for pgVersion [19]; pgvecto.rs has been superseded by VectorChord, use type [vectorchord] instead
+
   - it: should fail with hibernate not a bool
     set:
       dependencies:

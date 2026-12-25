@@ -16,6 +16,8 @@ title: PostgreSQL Cluster
 
 ## Child Pages
 
+- [envFrom](/truecharts-common/dependencies/postgresql/operator/cluster/envFrom)
+- [extensions](/truecharts-common/dependencies/postgresql/operator/cluster/extensions)
 - [initdb](/truecharts-common/dependencies/postgresql/operator/cluster/initdb)
 - [storage](/truecharts-common/dependencies/postgresql/operator/cluster/storage)
 
@@ -87,6 +89,8 @@ See [Env](/truecharts-common/workload/podSpec/containers/env) for all keys of th
 
 ConfigMaps and Secrets whose keys become environment variables of the PostgreSQL instances. See [envFrom](/truecharts-common/workload/podSpec/containers/envFrom).
 
+See [envFrom](/truecharts-common/dependencies/postgresql/operator/cluster/envFrom) for all keys of this object.
+
 | Field | Value |
 | --- | --- |
 | Key | `dependencies.postgresql.operator.cluster.envFrom` |
@@ -94,102 +98,6 @@ ConfigMaps and Secrets whose keys become environment variables of the PostgreSQL
 | Required | ❌ |
 | Helm `tpl` | ❌ |
 | Default | `{}` |
-
----
-
-## `envFrom[]`
-
-| Field | Value |
-| --- | --- |
-| Key | `dependencies.postgresql.operator.cluster.envFrom[]` |
-| Type | `map` |
-| Required | ❌ |
-| Helm `tpl` | ❌ |
-| Default | unset |
-
----
-
-## `envFrom[].configMapRef`
-
-A ConfigMap whose keys become environment variables.
-
-| Field | Value |
-| --- | --- |
-| Key | `dependencies.postgresql.operator.cluster.envFrom[].configMapRef` |
-| Type | `map` |
-| Required | ❌ |
-| Helm `tpl` | ❌ |
-| Default | unset |
-
----
-
-## `envFrom[].configMapRef.expandObjectName`
-
-Whether to expand (adding the fullname as prefix) the configmap name
-
-| Field | Value |
-| --- | --- |
-| Key | `dependencies.postgresql.operator.cluster.envFrom[].configMapRef.expandObjectName` |
-| Type | `bool` |
-| Required | ❌ |
-| Helm `tpl` | ❌ |
-| Default | unset |
-
----
-
-## `envFrom[].configMapRef.name`
-
-Name of the ConfigMap. Expanded to `<fullname>-<name>` unless `expandObjectName` is `false`.
-
-| Field | Value |
-| --- | --- |
-| Key | `dependencies.postgresql.operator.cluster.envFrom[].configMapRef.name` |
-| Type | `string` |
-| Required | ❌ |
-| Helm `tpl` | ❌ |
-| Default | unset |
-
----
-
-## `envFrom[].secretRef`
-
-A Secret whose keys become environment variables.
-
-| Field | Value |
-| --- | --- |
-| Key | `dependencies.postgresql.operator.cluster.envFrom[].secretRef` |
-| Type | `map` |
-| Required | ❌ |
-| Helm `tpl` | ❌ |
-| Default | unset |
-
----
-
-## `envFrom[].secretRef.name`
-
-Name of the Secret. Expanded to `<fullname>-<name>` unless `expandObjectName` is `false`.
-
-| Field | Value |
-| --- | --- |
-| Key | `dependencies.postgresql.operator.cluster.envFrom[].secretRef.name` |
-| Type | `string` |
-| Required | ❌ |
-| Helm `tpl` | ❌ |
-| Default | unset |
-
----
-
-## `envFrom[].secretRef.expandObjectName`
-
-Whether to expand (adding the fullname as prefix) the secret name
-
-| Field | Value |
-| --- | --- |
-| Key | `dependencies.postgresql.operator.cluster.envFrom[].secretRef.expandObjectName` |
-| Type | `bool` |
-| Required | ❌ |
-| Helm `tpl` | ❌ |
-| Default | unset |
 
 ---
 
@@ -392,6 +300,22 @@ Group ID of the PostgreSQL process. When not set, `26` is used.
 
 ---
 
+## `extensions`
+
+Additional CloudNativePG image volumes for PostgreSQL 18 and later. Each name must be unique. Mounting the files does not activate the extension in a database.
+
+See [extensions](/truecharts-common/dependencies/postgresql/operator/cluster/extensions) for all keys of this object.
+
+| Field | Value |
+| --- | --- |
+| Key | `dependencies.postgresql.operator.cluster.extensions` |
+| Type | `list of map` |
+| Required | ❌ |
+| Helm `tpl` | ❌ |
+| Default | `[]` |
+
+---
+
 ## `preloadLibraries`
 
 Shared libraries to preload when the PostgreSQL server starts.
@@ -402,7 +326,7 @@ Shared libraries to preload when the PostgreSQL server starts.
 | Type | `list of string` |
 | Required | ❌ |
 | Helm `tpl` | ❌ |
-| Default | unset |
+| Default | `[]` |
 
 ---
 

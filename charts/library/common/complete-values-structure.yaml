@@ -4844,6 +4844,10 @@ postgres18Image:
   repository: ''
   tag: ''
   pullPolicy: ''
+postgres19Image:
+  repository: ''
+  tag: ''
+  pullPolicy: ''
 postgresPostgis15Image:
   repository: ''
   tag: ''
@@ -4857,6 +4861,10 @@ postgresPostgis17Image:
   tag: ''
   pullPolicy: ''
 postgresPostgis18Image:
+  repository: ''
+  tag: ''
+  pullPolicy: ''
+postgresPostgis19Image:
   repository: ''
   tag: ''
   pullPolicy: ''
@@ -4885,6 +4893,10 @@ postgresVectorchord17Image:
   tag: ''
   pullPolicy: ''
 postgresVectorchord18Image:
+  repository: ''
+  tag: ''
+  pullPolicy: ''
+postgresVchord19ExtensionImage:
   repository: ''
   tag: ''
   pullPolicy: ''
@@ -6385,9 +6397,15 @@ dependencies:
         primaryUpdateMethod: ''
         primaryUpdateStrategy: ''
         logLevel: ''
+        extensions:
+        - name: ''
+          image:
+            reference: ''
+            pullPolicy: ''
         postgresql:
           key1: ''
           key2: ''
+          work_mem: ''
           max_connections: ''
         initdb:
           dataChecksums: false
