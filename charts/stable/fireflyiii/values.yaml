@@ -2,7 +2,7 @@
 image:
   repository: docker.io/fireflyiii/core
   pullPolicy: IfNotPresent
-  tag: version-6.2.21@sha256:3db5043e29495ec61b3b1fe163e42629629df7b7841eac3bad7bff13dbe05fad
+  tag: version-6.7.24@sha256:86e8bc9be181fb36f038d262b5246ba21e4dc350238096609ccb9f2dd33ea46b
 securityContext:
   container:
     readOnlyRootFilesystem: false
@@ -81,9 +81,9 @@ persistence:
     enabled: false
 fireflyiii:
   # Must be changed. Exactly 32 characters.
-  appKey: "PLACEHOLDERAPPKEY0000000000000000"
-  # Must be changed. At least 32 characters.
-  cronToken: "PLACEHOLDERCRONTOKEN00000000000000"
+  appKey: "PLACEHOLDERAPPKEY000000000000000"
+  # Must be changed. Exactly 32 characters.
+  cronToken: "PLACEHOLDERCRONTOKEN000000000000"
 cronjob:
   schedule: "0 3 * * *"
   annotations: {}
