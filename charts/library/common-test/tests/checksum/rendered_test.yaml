@@ -26,7 +26,7 @@ tests:
           value: Deployment
         equal:
           path: spec.template.metadata.annotations.checksum/configmaps
-          value: fa40f81e45849f2decd6976190fb2aa1dae0be2f29929050c25722880d0b834e
+          value: 640cd993f1a6eb05c7aaf557551077d1e62dcc881f78eb62cd2c9bd4fd27612a
 
   - it: configmap checksum B (referenced value changed)
     set:
@@ -49,7 +49,7 @@ tests:
           value: Deployment
         equal:
           path: spec.template.metadata.annotations.checksum/configmaps
-          value: c2e168b43f6a43f69b593de892865f0354ac455e624ad9cd4414285d16359ff3
+          value: dc52b31d7e3c6c98ce8eaa19e07148ef3677d1963311dfda13236073e82ca3ed
 
   - it: configmap checksum unrelated change keeps A
     set:
@@ -72,7 +72,7 @@ tests:
           value: Deployment
         equal:
           path: spec.template.metadata.annotations.checksum/configmaps
-          value: fa40f81e45849f2decd6976190fb2aa1dae0be2f29929050c25722880d0b834e
+          value: 640cd993f1a6eb05c7aaf557551077d1e62dcc881f78eb62cd2c9bd4fd27612a
 
   - it: secret checksum A
     set:
@@ -165,7 +165,7 @@ tests:
           value: Deployment
         equal:
           path: spec.template.metadata.annotations.checksum/configmaps
-          value: fa40f81e45849f2decd6976190fb2aa1dae0be2f29929050c25722880d0b834e
+          value: 640cd993f1a6eb05c7aaf557551077d1e62dcc881f78eb62cd2c9bd4fd27612a
 
   - it: configmap checksum includes an empty key without dropEmptyKeys
     set:
@@ -188,7 +188,7 @@ tests:
           value: Deployment
         notEqual:
           path: spec.template.metadata.annotations.checksum/configmaps
-          value: fa40f81e45849f2decd6976190fb2aa1dae0be2f29929050c25722880d0b834e
+          value: 640cd993f1a6eb05c7aaf557551077d1e62dcc881f78eb62cd2c9bd4fd27612a
 
   - it: secret checksum ignores an empty key with dropEmptyKeys
     set:
