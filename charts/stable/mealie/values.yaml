@@ -126,10 +126,6 @@ workload:
             UVICORN_WORKERS: "{{ .Values.mealie.api.webworkers.uvicorn_workers }}"
 
             # Security
-            HOST_IP:
-              secretKeyRef:
-                name: api
-                key: HOST_IP
             ALLOW_PASSWORD_LOGIN: "{{ .Values.mealie.api.security.allow_password_login }}"
             PASSWORD_RESET_TOKEN_TIME: "{{ .Values.mealie.api.security.password_reset_token_time }}"
             SECURITY_MAX_LOGIN_ATTEMPTS: "{{ .Values.mealie.api.security.max_login_attempts }}"
@@ -195,6 +191,9 @@ workload:
             THEME_DARK_INFO: "{{ .Values.mealie.frontend.theme.dark_info }}"
             THEME_DARK_WARNING: "{{ .Values.mealie.frontend.theme.dark_warning }}"
             THEME_DARK_ERROR: "{{ .Values.mealie.frontend.theme.dark_error }}"
+          envFrom:
+            - secretRef:
+                name: proxy
 
 service:
   main:
@@ -228,13 +227,14 @@ ingress:
 secret:
   api:
     enabled: true
-    # Keep an explicit empty HOST_IP. The container still skips empty credentials.
-    dropEmptyKeys: '{{ ne .Values.mealie.api.security.host_ip "" }}'
+    dropEmptyKeys: true
     data:
-      HOST_IP: |-
-        {{- if ne .Values.mealie.api.security.host_ip nil }}
-          {{- .Values.mealie.api.security.host_ip | nindent 2 }}
-        {{- end }}
       SMTP_PASSWORD: "{{ if .Values.mealie.api.smtp.host }}{{ .Values.mealie.api.smtp.password }}{{ end }}"
       LDAP_QUERY_PASSWORD: "{{ if .Values.mealie.api.ldap.auth_enabled }}{{ .Values.mealie.api.ldap.query_password }}{{ end }}"
       OIDC_CLIENT_SECRET: "{{ if .Values.mealie.api.oidc.auth_enabled }}{{ .Values.mealie.api.oidc.client_secret }}{{ end }}"
+  proxy:
+    enabled: true
+    # Omit HOST_IP for null and preserve an explicit empty string via envFrom.
+    dropEmptyKeys: '{{ eq .Values.mealie.api.security.host_ip nil }}'
+    data:
+      HOST_IP: '{{ .Values.mealie.api.security.host_ip | default "" }}'
