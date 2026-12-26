@@ -3,6 +3,7 @@ image:
   repository: ghcr.io/mealie-recipes/mealie
   tag: v3.33.0@sha256:43e341f29ce3929e90ba3492e6f72046793bb18833d81138b0b0149903882392
   pullPolicy: IfNotPresent
+
 mealie:
   frontend:
     theme:
@@ -22,11 +23,29 @@ mealie:
       dark_error: "#EF5350"
   api:
     general:
-      allow_signup: true
+      # Allow registration without an invitation.
+      allow_signup: false
       default_group: Home
+      default_household: Family
+      # Set the public URL for notifications and login callbacks. Leave empty to use Mealie's default.
       base_url: ""
+      # Enable the interactive Swagger UI at /docs.
+      api_docs: false
+      # Session lifetime in hours.
       token_time: 48
+      # Maximum upload size in MiB. Check the reverse proxy limit as well.
+      max_upload_size_mb: 1024
+      # Daily tasks run at this local server time (HH:MM).
+      daily_schedule_time: "23:45"
+      log_level: info
     security:
+      # Comma-separated proxy IPs or CIDRs trusted for X-Forwarded-For and X-Forwarded-Proto.
+      # null keeps Mealie's default ("*" trusts all proxies). Use "" to trust none.
+      host_ip: null
+      # Keep password login enabled unless another login method is available.
+      allow_password_login: true
+      # Password reset link lifetime in hours.
+      password_reset_token_time: 1
       max_login_attempts: 5
       user_lockout_time: 24
     smtp:
@@ -39,9 +58,8 @@ mealie:
       # TLS | SSL | NONE
       auth_strategy: TLS
     webworkers:
-      workers_per_core: 1
-      max_workers: 1
-      web_concurrency: 1
+      # Number of Uvicorn worker processes per container.
+      uvicorn_workers: 1
     ldap:
       auth_enabled: false
       server_url: ""
@@ -58,6 +76,7 @@ mealie:
       mail_attribute: mail
     oidc:
       auth_enabled: false
+      # Create a Mealie account on first OIDC login, independently of general.allow_signup.
       signup_enabled: true
       configuration_url: ""
       client_id: ""
@@ -67,22 +86,123 @@ mealie:
       auto_redirect: false
       provider_name: "OAuth"
       remember_me: false
+
 workload:
   main:
     podSpec:
       containers:
         main:
-          envFrom:
-            - secretRef:
-                name: frontend
-            - secretRef:
+          # Omit unset options and inactive integrations, but keep explicit false values.
+          dropEmptyKeys: true
+          env:
+            # For SQLite, disable dependencies.postgresql, set DB_ENGINE to sqlite
+            # and set POSTGRES_SERVER and POSTGRES_PASSWORD to null.
+            DB_ENGINE: postgres
+            POSTGRES_SERVER:
+              secretKeyRef:
+                expandObjectName: false
+                name: '{{ printf "%s-%s" .Release.Name "postgresqlcreds" }}'
+                key: plainhost
+            POSTGRES_PORT: '{{ .Values.dependencies.postgresql.depconfig.creds.plainport | default "" | trimAll "\"" }}'
+            POSTGRES_USER: "{{ .Values.dependencies.postgresql.depconfig.postgresqlUsername }}"
+            POSTGRES_PASSWORD:
+              secretKeyRef:
+                expandObjectName: false
+                name: '{{ printf "%s-%s" .Release.Name "postgresqlcreds" }}'
+                key: postgresql-password
+            POSTGRES_DB: "{{ .Values.dependencies.postgresql.depconfig.postgresqlDatabase }}"
+
+            # General
+            API_PORT: "{{ .Values.service.main.ports.main.port }}"
+            ALLOW_SIGNUP: "{{ .Values.mealie.api.general.allow_signup }}"
+            DEFAULT_GROUP: "{{ .Values.mealie.api.general.default_group }}"
+            DEFAULT_HOUSEHOLD: "{{ .Values.mealie.api.general.default_household }}"
+            BASE_URL: "{{ .Values.mealie.api.general.base_url }}"
+            API_DOCS: "{{ .Values.mealie.api.general.api_docs }}"
+            TOKEN_TIME: "{{ .Values.mealie.api.general.token_time }}"
+            MAX_UPLOAD_SIZE_MB: "{{ .Values.mealie.api.general.max_upload_size_mb }}"
+            DAILY_SCHEDULE_TIME: "{{ .Values.mealie.api.general.daily_schedule_time }}"
+            LOG_LEVEL: "{{ .Values.mealie.api.general.log_level }}"
+            UVICORN_WORKERS: "{{ .Values.mealie.api.webworkers.uvicorn_workers }}"
+
+            # Security
+            HOST_IP:
+              secretKeyRef:
                 name: api
+                key: HOST_IP
+            ALLOW_PASSWORD_LOGIN: "{{ .Values.mealie.api.security.allow_password_login }}"
+            PASSWORD_RESET_TOKEN_TIME: "{{ .Values.mealie.api.security.password_reset_token_time }}"
+            SECURITY_MAX_LOGIN_ATTEMPTS: "{{ .Values.mealie.api.security.max_login_attempts }}"
+            SECURITY_USER_LOCKOUT_TIME: "{{ .Values.mealie.api.security.user_lockout_time }}"
+
+            # SMTP
+            SMTP_HOST: "{{ .Values.mealie.api.smtp.host }}"
+            SMTP_PORT: "{{ if .Values.mealie.api.smtp.host }}{{ .Values.mealie.api.smtp.port }}{{ end }}"
+            SMTP_USER: "{{ if .Values.mealie.api.smtp.host }}{{ .Values.mealie.api.smtp.user }}{{ end }}"
+            SMTP_PASSWORD:
+              secretKeyRef:
+                name: api
+                key: SMTP_PASSWORD
+            SMTP_FROM_NAME: "{{ if .Values.mealie.api.smtp.host }}{{ .Values.mealie.api.smtp.from_name }}{{ end }}"
+            SMTP_FROM_EMAIL: "{{ if .Values.mealie.api.smtp.host }}{{ .Values.mealie.api.smtp.from_email }}{{ end }}"
+            SMTP_AUTH_STRATEGY: "{{ if .Values.mealie.api.smtp.host }}{{ .Values.mealie.api.smtp.auth_strategy }}{{ end }}"
+
+            # LDAP
+            LDAP_AUTH_ENABLED: "{{ with .Values.mealie.api.ldap.auth_enabled }}{{ . }}{{ end }}"
+            LDAP_SERVER_URL: "{{ if .Values.mealie.api.ldap.auth_enabled }}{{ .Values.mealie.api.ldap.server_url }}{{ end }}"
+            LDAP_TLS_INSECURE: "{{ if .Values.mealie.api.ldap.auth_enabled }}{{ .Values.mealie.api.ldap.tls_insecure }}{{ end }}"
+            LDAP_ENABLE_STARTTLS: "{{ if .Values.mealie.api.ldap.auth_enabled }}{{ .Values.mealie.api.ldap.enable_starttls }}{{ end }}"
+            LDAP_TLS_CACERTFILE: "{{ if .Values.mealie.api.ldap.auth_enabled }}{{ .Values.mealie.api.ldap.tls_cacertfile }}{{ end }}"
+            LDAP_BASE_DN: "{{ if .Values.mealie.api.ldap.auth_enabled }}{{ .Values.mealie.api.ldap.base_dn }}{{ end }}"
+            LDAP_QUERY_BIND: "{{ if .Values.mealie.api.ldap.auth_enabled }}{{ .Values.mealie.api.ldap.query_bind }}{{ end }}"
+            LDAP_QUERY_PASSWORD:
+              secretKeyRef:
+                name: api
+                key: LDAP_QUERY_PASSWORD
+            LDAP_USER_FILTER: "{{ if .Values.mealie.api.ldap.auth_enabled }}{{ .Values.mealie.api.ldap.user_filter }}{{ end }}"
+            LDAP_ADMIN_FILTER: "{{ if .Values.mealie.api.ldap.auth_enabled }}{{ .Values.mealie.api.ldap.admin_filter }}{{ end }}"
+            LDAP_ID_ATTRIBUTE: "{{ if .Values.mealie.api.ldap.auth_enabled }}{{ .Values.mealie.api.ldap.id_attribute }}{{ end }}"
+            LDAP_NAME_ATTRIBUTE: "{{ if .Values.mealie.api.ldap.auth_enabled }}{{ .Values.mealie.api.ldap.name_attribute }}{{ end }}"
+            LDAP_MAIL_ATTRIBUTE: "{{ if .Values.mealie.api.ldap.auth_enabled }}{{ .Values.mealie.api.ldap.mail_attribute }}{{ end }}"
+
+            # OIDC
+            OIDC_AUTH_ENABLED: "{{ with .Values.mealie.api.oidc.auth_enabled }}{{ . }}{{ end }}"
+            OIDC_SIGNUP_ENABLED: "{{ if .Values.mealie.api.oidc.auth_enabled }}{{ .Values.mealie.api.oidc.signup_enabled }}{{ end }}"
+            OIDC_CONFIGURATION_URL: "{{ if .Values.mealie.api.oidc.auth_enabled }}{{ .Values.mealie.api.oidc.configuration_url }}{{ end }}"
+            OIDC_CLIENT_ID: "{{ if .Values.mealie.api.oidc.auth_enabled }}{{ .Values.mealie.api.oidc.client_id }}{{ end }}"
+            OIDC_CLIENT_SECRET:
+              secretKeyRef:
+                name: api
+                key: OIDC_CLIENT_SECRET
+            OIDC_USER_GROUP: "{{ if .Values.mealie.api.oidc.auth_enabled }}{{ .Values.mealie.api.oidc.user_group }}{{ end }}"
+            OIDC_ADMIN_GROUP: "{{ if .Values.mealie.api.oidc.auth_enabled }}{{ .Values.mealie.api.oidc.admin_group }}{{ end }}"
+            OIDC_AUTO_REDIRECT: "{{ if .Values.mealie.api.oidc.auth_enabled }}{{ .Values.mealie.api.oidc.auto_redirect }}{{ end }}"
+            OIDC_PROVIDER_NAME: "{{ if .Values.mealie.api.oidc.auth_enabled }}{{ .Values.mealie.api.oidc.provider_name }}{{ end }}"
+            OIDC_REMEMBER_ME: "{{ if .Values.mealie.api.oidc.auth_enabled }}{{ .Values.mealie.api.oidc.remember_me }}{{ end }}"
+
+            # Frontend theme
+            THEME_LIGHT_PRIMARY: "{{ .Values.mealie.frontend.theme.light_primary }}"
+            THEME_LIGHT_ACCENT: "{{ .Values.mealie.frontend.theme.light_accent }}"
+            THEME_LIGHT_SECONDARY: "{{ .Values.mealie.frontend.theme.light_secondary }}"
+            THEME_LIGHT_SUCCESS: "{{ .Values.mealie.frontend.theme.light_success }}"
+            THEME_LIGHT_INFO: "{{ .Values.mealie.frontend.theme.light_info }}"
+            THEME_LIGHT_WARNING: "{{ .Values.mealie.frontend.theme.light_warning }}"
+            THEME_LIGHT_ERROR: "{{ .Values.mealie.frontend.theme.light_error }}"
+            THEME_DARK_PRIMARY: "{{ .Values.mealie.frontend.theme.dark_primary }}"
+            THEME_DARK_ACCENT: "{{ .Values.mealie.frontend.theme.dark_accent }}"
+            THEME_DARK_SECONDARY: "{{ .Values.mealie.frontend.theme.dark_secondary }}"
+            THEME_DARK_SUCCESS: "{{ .Values.mealie.frontend.theme.dark_success }}"
+            THEME_DARK_INFO: "{{ .Values.mealie.frontend.theme.dark_info }}"
+            THEME_DARK_WARNING: "{{ .Values.mealie.frontend.theme.dark_warning }}"
+            THEME_DARK_ERROR: "{{ .Values.mealie.frontend.theme.dark_error }}"
+
 service:
   main:
     ports:
       main:
         port: 10018
         protocol: http
+
 persistence:
   data:
     enabled: true
@@ -90,14 +210,7 @@ persistence:
       main:
         main:
           mountPath: /app/data
-  nltk:
-    enabled: true
-    type: emptyDir
-    size: 5Gi
-    targetSelector:
-      main:
-        main:
-          mountPath: /nltk_data
+
 dependencies:
   postgresql:
     enabled: true
@@ -111,3 +224,17 @@ ingress:
       homepage:
         widget:
           version: 2
+
+secret:
+  api:
+    enabled: true
+    # Keep an explicit empty HOST_IP. The container still skips empty credentials.
+    dropEmptyKeys: '{{ ne .Values.mealie.api.security.host_ip "" }}'
+    data:
+      HOST_IP: |-
+        {{- if ne .Values.mealie.api.security.host_ip nil }}
+          {{- .Values.mealie.api.security.host_ip | nindent 2 }}
+        {{- end }}
+      SMTP_PASSWORD: "{{ if .Values.mealie.api.smtp.host }}{{ .Values.mealie.api.smtp.password }}{{ end }}"
+      LDAP_QUERY_PASSWORD: "{{ if .Values.mealie.api.ldap.auth_enabled }}{{ .Values.mealie.api.ldap.query_password }}{{ end }}"
+      OIDC_CLIENT_SECRET: "{{ if .Values.mealie.api.oidc.auth_enabled }}{{ .Values.mealie.api.oidc.client_secret }}{{ end }}"
