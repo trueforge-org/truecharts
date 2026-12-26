@@ -7,25 +7,5 @@ Call this template:
 {{- define "tc.v1.common.lib.configmap.renderData" -}}
   {{- $rootCtx := .rootCtx -}}
   {{- $objectData := .objectData -}}
-  {{- $dropped := false -}}
-  {{- $data := $objectData.data -}}
-  {{- if include "tc.v1.common.lib.util.dropEmptyKeys" (dict "rootCtx" $rootCtx "objectData" $objectData) -}}
-    {{- $dropped = true -}}
-    {{- $data = dict -}}
-    {{- range $k, $v := $objectData.data -}}
-      {{- if not (include "tc.v1.common.lib.util.isEmptyValue" (dict "rootCtx" $rootCtx "value" $v)) -}}
-        {{- $_ := set $data $k $v -}}
-      {{- end -}}
-    {{- end -}}
-  {{- end -}}
-  {{- if and (not $data) $dropped -}}
-    {{- print "{}" -}}
-  {{- else -}}
-    {{- $dataYaml := toYaml $data -}}
-    {{/* Only run tpl on data that has template delimiters */}}
-    {{- if contains "{{" $dataYaml -}}
-      {{- $dataYaml = tpl $dataYaml $rootCtx -}}
-    {{- end -}}
-    {{- $dataYaml -}}
-  {{- end -}}
+  {{- include "tc.v1.common.lib.util.renderData" (dict "rootCtx" $rootCtx "objectData" $objectData "caller" "ConfigMap") -}}
 {{- end -}}

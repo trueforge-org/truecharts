@@ -11,11 +11,11 @@ fi
 echo "Chart name: $curr_chart"
 
 # renovate: datasource=docker depName=ghcr.io/prometheus-community/charts/kube-prometheus-stack
-KUBE_PROMETHEUS_STACK_CHART_VERSION="96.10.0"
+KUBE_PROMETHEUS_STACK_CHART_VERSION="96.11.0"
 # renovate: datasource=docker depName=registry.k8s.io/ingress-nginx/charts/ingress-nginx
 INGRESS_NGINX_CHART_VERSION="v4.15.1"
 # renovate: datasource=docker depName=oci.trueforge.org/truecharts/snapshot-controller
-SNAPSHOT_CONTROLLER_CHART_VERSION="8.2.0"
+SNAPSHOT_CONTROLLER_CHART_VERSION="8.3.0"
 # renovate: datasource=docker depName=quay.io/metallb/chart/metallb
 METALLB_CHART_VERSION="0.16.2"
 # renovate: datasource=docker depName=quay.io/jetstack/charts/cert-manager
@@ -27,7 +27,7 @@ VALKEY_OPERATOR_CHART_VERSION="0.10.1"
 # renovate: datasource=docker depName=ghcr.io/home-operations/charts-mirror/metrics-server
 METRICS_SERVER_CHART_VERSION="3.14.0"
 # renovate: datasource=docker depName=oci.trueforge.org/truecharts/volsync
-VOLSYNC_CHART_VERSION="7.2.0"
+VOLSYNC_CHART_VERSION="7.3.0"
 # renovate: datasource=github-releases depName=kubernetes-sigs/gateway-api
 GATEWAY_API_VERSION="v1.7.1"
 HELM_WAIT_TIMEOUT="15m"
