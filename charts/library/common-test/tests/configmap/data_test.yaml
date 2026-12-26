@@ -324,3 +324,32 @@ tests:
     asserts:
       - failedTemplate:
           errorMessage: ConfigMap - Expected [data.key] to render as a single YAML block
+
+  - it: should support a multiline helper action and one-space indentation
+    set:
+      data: |-
+        parent:
+          child: value
+      nested: "{{ .Values.data | nindent 2 }}"
+      configmap:
+        my-configmap:
+          enabled: true
+          data:
+            split: |
+              {{-
+                tpl .Values.nested . }}
+            parentheses: |
+              {{- (
+                tpl .Values.nested .) }}
+            oneSpace: |
+              {{- .Values.data | nindent 1 }}
+    asserts:
+      - documentIndex: *configmapDoc
+        equal:
+          path: data
+          value:
+            split: &configmapContent |
+              parent:
+                child: value
+            parentheses: *configmapContent
+            oneSpace: *configmapContent

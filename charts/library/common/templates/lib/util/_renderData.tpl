@@ -17,7 +17,7 @@ caller: The kind of the object, used in error messages.
 
   {{/* A value supplies its own indentation when it uses nindent, or when a line starts
        with a trimmed include, tpl or template, which can use nindent internally. */}}
-  {{- $indentRegex := `nindent|(^|\n)[ \t]*\{\{-[ \t]*\(*[ \t]*(include|tpl|template)\b` -}}
+  {{- $indentRegex := `nindent|(^|\n)[ \t]*\{\{-\s*(\(\s*)*(include|tpl|template)\b` -}}
 
   {{- $dropEmpty := include "tc.v1.common.lib.util.dropEmptyKeys" (dict "rootCtx" $rootCtx "objectData" $objectData) -}}
   {{- $data := dict -}}
@@ -41,9 +41,12 @@ caller: The kind of the object, used in error messages.
     {{- end -}}
     {{- if $block -}}
       {{/* Decode one isolated block so YAML removes the outer indent and keeps nested whitespace.
-           Lines outside the block would be lost (comments) or become other keys. */}}
+           Lines outside the block would be lost (comments) or become other keys, so every
+           line except the header must still be there. */}}
       {{- $decoded := fromYaml $block -}}
-      {{- if or (mustRegexMatch `\n ?[^ \n]` $block) (ne (len $decoded) 1) (not (kindIs "string" $decoded.content)) -}}
+      {{- $lines := mustRegexFindAll `[^\n]*\S[^\n]*` $block -1 | len -}}
+      {{- $decodedLines := mustRegexFindAll `[^\n]*\S[^\n]*` (toString $decoded.content) -1 | len -}}
+      {{- if or (ne (len $decoded) 1) (not (kindIs "string" $decoded.content)) (ne $lines (add1 $decodedLines | int)) -}}
         {{- fail (printf "%s - Expected [data.%s] to render as a single YAML block" $caller $key) -}}
       {{- end -}}
       {{- $rendered = $decoded.content -}}
