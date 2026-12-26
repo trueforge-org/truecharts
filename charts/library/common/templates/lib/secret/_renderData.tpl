@@ -17,7 +17,19 @@ Call this template:
     {{- range $key, $value := $objectData.data -}}
       {{- $templated := and (kindIs "string" $value) (contains "{{" $value) -}}
       {{- $rendered := $value -}}
-      {{- if $templated -}}
+      {{- $blockTemplate := "" -}}
+      {{- if and $templated (contains "\n" $value) (contains "nindent" $value) -}}
+        {{- $blockTemplate = toYaml (dict "content" $value) -}}
+      {{- end -}}
+      {{/* Only literal blocks supply an indentation context for nindent. Decode one
+           isolated block so YAML removes the outer indent and keeps nested whitespace. */}}
+      {{- if hasPrefix "content: |" $blockTemplate -}}
+        {{- $block := tpl $blockTemplate $rootCtx | printf "%s\n" | fromYaml -}}
+        {{- if or (ne (len $block) 1) (not (kindIs "string" $block.content)) -}}
+          {{- fail (printf "Secret - Expected [data.%s] to render as a single YAML block" $key) -}}
+        {{- end -}}
+        {{- $rendered = $block.content -}}
+      {{- else if $templated -}}
         {{- $rendered = tpl $value $rootCtx -}}
       {{- end -}}
       {{- if and $dropEmpty (mustHas $rendered (list nil "")) -}}
@@ -27,10 +39,6 @@ Call this template:
         {{/* Quote the result so YAML cannot fold or strip newlines supplied by tpl. */}}
         {{- $entries = mustAppend $entries (printf "%s: %s" (toYaml $key) (quote $rendered)) -}}
       {{- else -}}
-        {{/* Existing file templates supply the outer YAML block indentation with nindent 2. */}}
-        {{- if and $templated (hasPrefix "{{-" $value) (hasSuffix "| nindent 2 }}" (trim $value)) (hasPrefix "\n  " $rendered) -}}
-          {{- $rendered = regexReplaceAll "\n+$" ($rendered | replace "\n  " "\n" | trimPrefix "\n") "\n" -}}
-        {{- end -}}
         {{- $_ := set $data $key $rendered -}}
       {{- end -}}
     {{- end -}}
