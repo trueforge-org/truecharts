@@ -95,7 +95,7 @@ tests:
           value: Deployment
         equal:
           path: spec.template.metadata.annotations.checksum/secrets
-          value: b6ba3fce54dad8a3eeb4ce54b829cd5a116ae1bb3473df5f808d7cf316e466de
+          value: 1743ad99237ba74b5c6a78537e3e8a2919195024e5727f2acee2a1ddd7f22126
 
   - it: secret checksum B (referenced value changed)
     set:
@@ -118,7 +118,7 @@ tests:
           value: Deployment
         equal:
           path: spec.template.metadata.annotations.checksum/secrets
-          value: 3ae7b962558701b7f9594abb6e78f13cee398a98f25f006c4c7fb1285649ea40
+          value: 49de2095da8dafccdf33473b1c7bf2a675b70a6896d111fad160f190bd8771a4
 
   - it: secret checksum unrelated change keeps A
     set:
@@ -141,7 +141,7 @@ tests:
           value: Deployment
         equal:
           path: spec.template.metadata.annotations.checksum/secrets
-          value: b6ba3fce54dad8a3eeb4ce54b829cd5a116ae1bb3473df5f808d7cf316e466de
+          value: 1743ad99237ba74b5c6a78537e3e8a2919195024e5727f2acee2a1ddd7f22126
 
   - it: configmap checksum ignores an empty key with dropEmptyKeys
     set:
@@ -212,7 +212,7 @@ tests:
           value: Deployment
         equal:
           path: spec.template.metadata.annotations.checksum/secrets
-          value: b6ba3fce54dad8a3eeb4ce54b829cd5a116ae1bb3473df5f808d7cf316e466de
+          value: 1743ad99237ba74b5c6a78537e3e8a2919195024e5727f2acee2a1ddd7f22126
 
   - it: secret checksum includes an empty key without dropEmptyKeys
     set:
@@ -235,4 +235,4 @@ tests:
           value: Deployment
         notEqual:
           path: spec.template.metadata.annotations.checksum/secrets
-          value: b6ba3fce54dad8a3eeb4ce54b829cd5a116ae1bb3473df5f808d7cf316e466de
+          value: 1743ad99237ba74b5c6a78537e3e8a2919195024e5727f2acee2a1ddd7f22126
