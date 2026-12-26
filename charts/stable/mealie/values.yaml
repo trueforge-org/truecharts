@@ -22,11 +22,25 @@ mealie:
       dark_error: "#EF5350"
   api:
     general:
-      allow_signup: true
+      # Allow registration without an invitation.
+      allow_signup: false
       default_group: Home
+      default_household: Family
+      # Set the public URL for notifications and login callbacks. Leave empty to use Mealie's default.
       base_url: ""
+      api_docs: true
+      # Session lifetime in hours.
       token_time: 48
+      # Maximum upload size in MiB. Check the reverse proxy limit as well.
+      max_upload_size_mb: 1024
+      # Daily tasks run at this local server time (HH:MM).
+      daily_schedule_time: "23:45"
+      log_level: info
     security:
+      # Keep password login enabled unless another login method is available.
+      allow_password_login: true
+      # Password reset link lifetime in hours.
+      password_reset_token_time: 1
       max_login_attempts: 5
       user_lockout_time: 24
     smtp:
@@ -39,9 +53,8 @@ mealie:
       # TLS | SSL | NONE
       auth_strategy: TLS
     webworkers:
-      workers_per_core: 1
-      max_workers: 1
-      web_concurrency: 1
+      # Number of Uvicorn worker processes per container.
+      uvicorn_workers: 1
     ldap:
       auth_enabled: false
       server_url: ""
@@ -58,6 +71,7 @@ mealie:
       mail_attribute: mail
     oidc:
       auth_enabled: false
+      # Create a Mealie account on first OIDC login, independently of general.allow_signup.
       signup_enabled: true
       configuration_url: ""
       client_id: ""
@@ -90,14 +104,6 @@ persistence:
       main:
         main:
           mountPath: /app/data
-  nltk:
-    enabled: true
-    type: emptyDir
-    size: 5Gi
-    targetSelector:
-      main:
-        main:
-          mountPath: /nltk_data
 dependencies:
   postgresql:
     enabled: true

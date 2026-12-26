@@ -1,6 +1,5 @@
 {{/* Define the secrets */}}
 {{- define "mealie.secrets" -}}
-{{- $fullname := (include "tc.v1.common.lib.chart.names.fullname" $) -}}
 {{- $api := .Values.mealie.api -}}
 {{- $frontend := .Values.mealie.frontend }}
 
@@ -29,21 +28,30 @@ api:
     API_PORT: {{ .Values.service.main.ports.main.port | quote }}
     {{/* Database */}}
   {{- if .Values.dependencies.postgresql.enabled }}
+    {{- $pg := .Values.dependencies.postgresql.depconfig }}
     DB_ENGINE: "postgres"
-    POSTGRES_PORT: "5432"
-    POSTGRES_USER: {{ .Values.dependencies.postgresql.depconfig.postgresqlUsername }}
-    POSTGRES_PASSWORD: {{ .Values.dependencies.postgresql.depconfig.creds.postgresqlPassword | trimAll "\"" }}
-    POSTGRES_DB: {{ .Values.dependencies.postgresql.depconfig.postgresqlDatabase }}
-    POSTGRES_SERVER: {{ .Values.dependencies.postgresql.depconfig.creds.plainhost }}
+    POSTGRES_PORT: {{ $pg.creds.plainport }}
+    POSTGRES_USER: {{ $pg.postgresqlUsername | quote }}
+    POSTGRES_PASSWORD: {{ $pg.creds.postgresqlPassword }}
+    POSTGRES_DB: {{ $pg.postgresqlDatabase | quote }}
+    POSTGRES_SERVER: {{ $pg.creds.plainhost }}
   {{- end }}
     {{/* User Defined */}}
     {{/* General */}}
     ALLOW_SIGNUP: {{ $api.general.allow_signup | quote }}
-    DEFAULT_GROUP: {{ $api.general.default_group }}
-    DEFAULT_EMAIL: {{ $api.general.default_email }}
-    BASE_URL: {{ $api.general.base_url }}
+    DEFAULT_GROUP: {{ $api.general.default_group | quote }}
+    DEFAULT_HOUSEHOLD: {{ $api.general.default_household | quote }}
+    {{- with $api.general.base_url }}
+    BASE_URL: {{ . | quote }}
+    {{- end }}
+    API_DOCS: {{ $api.general.api_docs | quote }}
     TOKEN_TIME: {{ $api.general.token_time | quote }}
+    MAX_UPLOAD_SIZE_MB: {{ $api.general.max_upload_size_mb | quote }}
+    DAILY_SCHEDULE_TIME: {{ $api.general.daily_schedule_time | quote }}
+    LOG_LEVEL: {{ $api.general.log_level | quote }}
     {{/* Security */}}
+    ALLOW_PASSWORD_LOGIN: {{ $api.security.allow_password_login | quote }}
+    PASSWORD_RESET_TOKEN_TIME: {{ $api.security.password_reset_token_time | quote }}
     SECURITY_MAX_LOGIN_ATTEMPTS: {{ $api.security.max_login_attempts | quote }}
     SECURITY_USER_LOCKOUT_TIME: {{ $api.security.user_lockout_time | quote }}
     {{/* SMTP */}}
@@ -57,14 +65,12 @@ api:
     SMTP_FROM_EMAIL: {{ $api.smtp.from_email | quote }}
   {{- end }}
     {{/* Workers */}}
-    WORKERS_PER_CORE: {{ $api.webworkers.workers_per_core | quote }}
-    MAX_WORKERS: {{ $api.webworkers.max_workers | quote }}
-    WEB_CONCURRENCY: {{ $api.webworkers.web_concurrency | quote }}
+    UVICORN_WORKERS: {{ $api.webworkers.uvicorn_workers | quote }}
     {{/* LDAP */}}
   {{- if $api.ldap.auth_enabled }}
     LDAP_AUTH_ENABLED: {{ $api.ldap.auth_enabled | quote }}
     {{- with $api.ldap.server_url }}
-    LDAP_SERVER_URL: {{ . }}
+    LDAP_SERVER_URL: {{ . | quote }}
     {{- end }}
     LDAP_TLS_INSECURE: {{ $api.ldap.tls_insecure | quote }}
     LDAP_ENABLE_STARTTLS: {{ $api.ldap.enable_starttls | quote }}
@@ -96,13 +102,12 @@ api:
     LDAP_MAIL_ATTRIBUTE: {{ . | quote }}
     {{- end -}}
   {{- end -}}
+    {{/* OIDC */}}
   {{- if $api.oidc.auth_enabled }}
-    {{- with $api.oidc.auth_enabled }}
-    OIDC_AUTH_ENABLED: {{ . | quote }}
-    {{- end -}}
-    {{- with $api.oidc.signup_enabled }}
-    OIDC_SIGNUP_ENABLED: {{ . | quote }}
-    {{- end -}}
+    OIDC_AUTH_ENABLED: {{ $api.oidc.auth_enabled | quote }}
+    OIDC_SIGNUP_ENABLED: {{ $api.oidc.signup_enabled | quote }}
+    OIDC_AUTO_REDIRECT: {{ $api.oidc.auto_redirect | quote }}
+    OIDC_REMEMBER_ME: {{ $api.oidc.remember_me | quote }}
     {{- with $api.oidc.configuration_url }}
     OIDC_CONFIGURATION_URL: {{ . | quote }}
     {{- end -}}
@@ -118,14 +123,8 @@ api:
     {{- with $api.oidc.admin_group }}
     OIDC_ADMIN_GROUP: {{ . | quote }}
     {{- end -}}
-    {{- with $api.oidc.auto_redirect }}
-    OIDC_AUTO_REDIRECT: {{ . | quote }}
-    {{- end -}}
     {{- with $api.oidc.provider_name }}
     OIDC_PROVIDER_NAME: {{ . | quote }}
-    {{- end -}}
-    {{- with $api.oidc.remember_me }}
-    OIDC_REMEMBER_ME: {{ . | quote }}
     {{- end -}}
   {{- end -}}
 {{- end -}}
