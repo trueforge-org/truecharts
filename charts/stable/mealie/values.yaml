@@ -228,17 +228,13 @@ ingress:
 secret:
   api:
     enabled: true
-    dropEmptyKeys: true
+    # Keep an explicit empty HOST_IP. The container still skips empty credentials.
+    dropEmptyKeys: '{{ ne .Values.mealie.api.security.host_ip "" }}'
     data:
-      # Indentation keeps an explicit empty HOST_IP through dropEmptyKeys while null omits the key.
       HOST_IP: |-
-        {{ if ne .Values.mealie.api.security.host_ip nil -}}
-          {{ .Values.mealie.api.security.host_ip | indent 4 }}
+        {{- if ne .Values.mealie.api.security.host_ip nil }}
+          {{- .Values.mealie.api.security.host_ip | nindent 2 }}
         {{- end }}
-      # common applies tpl after YAML serialization. Escape single quotes and newlines in credentials.
-      SMTP_PASSWORD: >-
-        {{ if .Values.mealie.api.smtp.host }}{{ .Values.mealie.api.smtp.password | default "" | replace "\x27" "\x27\x27" | replace "\n" "\n\n  " }}{{ end }}
-      LDAP_QUERY_PASSWORD: >-
-        {{ if .Values.mealie.api.ldap.auth_enabled }}{{ .Values.mealie.api.ldap.query_password | default "" | replace "\x27" "\x27\x27" | replace "\n" "\n\n  " }}{{ end }}
-      OIDC_CLIENT_SECRET: >-
-        {{ if .Values.mealie.api.oidc.auth_enabled }}{{ .Values.mealie.api.oidc.client_secret | default "" | replace "\x27" "\x27\x27" | replace "\n" "\n\n  " }}{{ end }}
+      SMTP_PASSWORD: "{{ if .Values.mealie.api.smtp.host }}{{ .Values.mealie.api.smtp.password }}{{ end }}"
+      LDAP_QUERY_PASSWORD: "{{ if .Values.mealie.api.ldap.auth_enabled }}{{ .Values.mealie.api.ldap.query_password }}{{ end }}"
+      OIDC_CLIENT_SECRET: "{{ if .Values.mealie.api.oidc.auth_enabled }}{{ .Values.mealie.api.oidc.client_secret }}{{ end }}"
