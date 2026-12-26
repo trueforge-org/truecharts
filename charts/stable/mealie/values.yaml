@@ -121,6 +121,10 @@ workload:
             UVICORN_WORKERS: "{{ .Values.mealie.api.webworkers.uvicorn_workers }}"
 
             # Security
+            HOST_IP:
+              secretKeyRef:
+                name: api
+                key: HOST_IP
             ALLOW_PASSWORD_LOGIN: "{{ .Values.mealie.api.security.allow_password_login }}"
             PASSWORD_RESET_TOKEN_TIME: "{{ .Values.mealie.api.security.password_reset_token_time }}"
             SECURITY_MAX_LOGIN_ATTEMPTS: "{{ .Values.mealie.api.security.max_login_attempts }}"
@@ -130,6 +134,10 @@ workload:
             SMTP_HOST: "{{ .Values.mealie.api.smtp.host }}"
             SMTP_PORT: "{{ if .Values.mealie.api.smtp.host }}{{ .Values.mealie.api.smtp.port }}{{ end }}"
             SMTP_USER: "{{ if .Values.mealie.api.smtp.host }}{{ .Values.mealie.api.smtp.user }}{{ end }}"
+            SMTP_PASSWORD:
+              secretKeyRef:
+                name: api
+                key: SMTP_PASSWORD
             SMTP_FROM_NAME: "{{ if .Values.mealie.api.smtp.host }}{{ .Values.mealie.api.smtp.from_name }}{{ end }}"
             SMTP_FROM_EMAIL: "{{ if .Values.mealie.api.smtp.host }}{{ .Values.mealie.api.smtp.from_email }}{{ end }}"
             SMTP_AUTH_STRATEGY: "{{ if .Values.mealie.api.smtp.host }}{{ .Values.mealie.api.smtp.auth_strategy }}{{ end }}"
@@ -142,6 +150,10 @@ workload:
             LDAP_TLS_CACERTFILE: "{{ if .Values.mealie.api.ldap.auth_enabled }}{{ .Values.mealie.api.ldap.tls_cacertfile }}{{ end }}"
             LDAP_BASE_DN: "{{ if .Values.mealie.api.ldap.auth_enabled }}{{ .Values.mealie.api.ldap.base_dn }}{{ end }}"
             LDAP_QUERY_BIND: "{{ if .Values.mealie.api.ldap.auth_enabled }}{{ .Values.mealie.api.ldap.query_bind }}{{ end }}"
+            LDAP_QUERY_PASSWORD:
+              secretKeyRef:
+                name: api
+                key: LDAP_QUERY_PASSWORD
             LDAP_USER_FILTER: "{{ if .Values.mealie.api.ldap.auth_enabled }}{{ .Values.mealie.api.ldap.user_filter }}{{ end }}"
             LDAP_ADMIN_FILTER: "{{ if .Values.mealie.api.ldap.auth_enabled }}{{ .Values.mealie.api.ldap.admin_filter }}{{ end }}"
             LDAP_ID_ATTRIBUTE: "{{ if .Values.mealie.api.ldap.auth_enabled }}{{ .Values.mealie.api.ldap.id_attribute }}{{ end }}"
@@ -153,6 +165,10 @@ workload:
             OIDC_SIGNUP_ENABLED: "{{ if .Values.mealie.api.oidc.auth_enabled }}{{ .Values.mealie.api.oidc.signup_enabled }}{{ end }}"
             OIDC_CONFIGURATION_URL: "{{ if .Values.mealie.api.oidc.auth_enabled }}{{ .Values.mealie.api.oidc.configuration_url }}{{ end }}"
             OIDC_CLIENT_ID: "{{ if .Values.mealie.api.oidc.auth_enabled }}{{ .Values.mealie.api.oidc.client_id }}{{ end }}"
+            OIDC_CLIENT_SECRET:
+              secretKeyRef:
+                name: api
+                key: OIDC_CLIENT_SECRET
             OIDC_USER_GROUP: "{{ if .Values.mealie.api.oidc.auth_enabled }}{{ .Values.mealie.api.oidc.user_group }}{{ end }}"
             OIDC_ADMIN_GROUP: "{{ if .Values.mealie.api.oidc.auth_enabled }}{{ .Values.mealie.api.oidc.admin_group }}{{ end }}"
             OIDC_AUTO_REDIRECT: "{{ if .Values.mealie.api.oidc.auth_enabled }}{{ .Values.mealie.api.oidc.auto_redirect }}{{ end }}"
@@ -174,9 +190,6 @@ workload:
             THEME_DARK_INFO: "{{ .Values.mealie.frontend.theme.dark_info }}"
             THEME_DARK_WARNING: "{{ .Values.mealie.frontend.theme.dark_warning }}"
             THEME_DARK_ERROR: "{{ .Values.mealie.frontend.theme.dark_error }}"
-          envFrom:
-            - secretRef:
-                name: api
 
 service:
   main:
