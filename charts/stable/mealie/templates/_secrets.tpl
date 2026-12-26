@@ -24,6 +24,10 @@ frontend:
 
 api:
   enabled: true
+  {{- if eq $api.security.host_ip "" }}
+  {{/* An empty HOST_IP trusts no proxies. Omitting it would trust all proxies. */}}
+  dropEmptyKeys: false
+  {{- end }}
   data:
     API_PORT: {{ .Values.service.main.ports.main.port | quote }}
     {{/* Database */}}
@@ -50,6 +54,9 @@ api:
     DAILY_SCHEDULE_TIME: {{ $api.general.daily_schedule_time | quote }}
     LOG_LEVEL: {{ $api.general.log_level | quote }}
     {{/* Security */}}
+    {{- if ne $api.security.host_ip nil }}
+    HOST_IP: {{ $api.security.host_ip | quote }}
+    {{- end }}
     ALLOW_PASSWORD_LOGIN: {{ $api.security.allow_password_login | quote }}
     PASSWORD_RESET_TOKEN_TIME: {{ $api.security.password_reset_token_time | quote }}
     SECURITY_MAX_LOGIN_ATTEMPTS: {{ $api.security.max_login_attempts | quote }}
