@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/devcontainers/spec/main/schemas/devContainer.schema.json",
   "name": "TrueForge",
-  "image": "oci.trueforge.org/containerforge/devcontainer:4.4.0@sha256:24d01f665ae928f5b3cdb9b78d3b263370ab6ca34775c74d62fa82d603e772db",
+  "image": "oci.trueforge.org/containerforge/devcontainer:4.4.0@sha256:6467e2005993841b415ec24fb23739c1edafc60e613d6affb6d7dbd173f62f61",
   "initializeCommand": "mkdir -p ${localEnv:HOME}${localEnv:USERPROFILE}/.claude && mkdir -p ${localEnv:HOME}${localEnv:USERPROFILE}/.config/gh && mkdir -p ${localEnv:HOME}${localEnv:USERPROFILE}/.ssh && touch ${localEnv:HOME}${localEnv:USERPROFILE}/.ssh/known_hosts && touch ${localWorkspaceFolder}/.devcontainer/devcontainer.env && bash ${localWorkspaceFolder}/.devcontainer/init-ssh-keys.sh ${localEnv:HOME}${localEnv:USERPROFILE}/.ssh && bash ${localWorkspaceFolder}/.devcontainer/init-known-hosts.sh ${localEnv:HOME}${localEnv:USERPROFILE}/.ssh ${localWorkspaceFolder}/.devcontainer/devcontainer.env",
   "postCreateCommand": "if [ -f package.json ]; then npm install; fi",
   "postStartCommand": "git config --global --add safe.directory ${containerWorkspaceFolder}",
