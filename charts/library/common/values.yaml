@@ -88,11 +88,11 @@ namespace: ""
 image:
   repository: oci.trueforge.org/containerforge/whoami
   pullPolicy: IfNotPresent
-  tag: "1.12.0@sha256:9ed5d0de8d00aeb16d2788a533da2b0739799592977f72e63c49bfee9459b2d7"
+  tag: "1.12.0@sha256:5a510c74a074d301880653a70635688c07b830e47040c00ddb32f64c640f53cb"
 
 ubuntuImage:
   repository: oci.trueforge.org/containerforge/ubuntu
-  tag: "26.4@sha256:66565a95632db5908fdffaa1e3a11ca1f37149f4c5a647232a046a4e970b0692"
+  tag: "26.4@sha256:92fe2349794eaa4294c8e76c0c95177953828857ded84a37d6a3bdf703cd618e"
   pullPolicy: IfNotPresent
 
 chartContext:
@@ -680,113 +680,113 @@ notes:
 
 gluetunImage:
   repository: oci.trueforge.org/containerforge/gluetun
-  tag: "3.41.3@sha256:1e382ecdb75d6c38a3c9bda771c3aba916f7212996b5a6df1c97bc08ce2251e0"
+  tag: "3.41.4@sha256:33247585ece6db1701f75f564b9de19408064c10e232a09bb7ecf67d776444fd"
   pullPolicy: IfNotPresent
 
 netshootImage:
   repository: oci.trueforge.org/containerforge/netshoot
-  tag: "1.0.0@sha256:ad7290a931f527e14a34a1089966a19ff3512b3ae40f10b12b02a9e5e76c1bc8"
+  tag: "1.0.0@sha256:f059ab7aae7dea0ae35b5026c2c6dba57a6f69369b3d03243bddd16dfab8923f"
   pullPolicy: IfNotPresent
 
 tailscaleImage:
   repository: oci.trueforge.org/containerforge/tailscale
-  tag: "1.106.6@sha256:c4c813bb4a73b5c8e092553784ea75f4a12a9aa3f41b7d4aca4eace150a3768c"
+  tag: "1.106.6@sha256:b236840f9c79575aeb02aaebdf210271797ffc539947f9b99fff9309c9e19095"
   pullPolicy: IfNotPresent
 
 codeserverImage:
   repository: oci.trueforge.org/containerforge/code-server
-  tag: "4.141.0@sha256:b85ca177fb48f161eaf9dccbca1f392934118b1fc0ba73e512a509890d0a6d65"
+  tag: "4.151.0@sha256:3ea5ce53ba84b4a940f91506dbce0c33ed2702444021847a59ebba6e0e97c5f3"
   pullPolicy: IfNotPresent
 
 kubectlImage:
   repository: oci.trueforge.org/containerforge/kubectl
-  tag: "1.31.1@sha256:cd4e15a326dd8a5e2265b949e9409f1772c59f309f12e3812fdc95b694fe75ad"
+  tag: "1.38.0@sha256:3f872308190b7f65a1a56ab9486de9a155342de1ab349f211276f7b30b966b4d"
   pullPolicy: IfNotPresent
 
 postgresClientImage:
   repository: oci.trueforge.org/containerforge/postgresql-client
-  tag: "18.6.0@sha256:8609aae5ecdb4817040f5eb46b437b774cd46e185b5126bdac8391f9b9aaaa93"
+  tag: "18.7.0@sha256:a110eecd938ca848acc8df15c08fe6f9ad0c53d034b5f0ed841c8d8e19aebbc0"
   pullPolicy: IfNotPresent
 
 # -- Image of the postgresql dependency (see [dependencies.postgresql])
 postgresql18Image:
   repository: oci.trueforge.org/containerforge/postgresql
-  tag: "18.6.0@sha256:369a705044cde1ffd300e8ce45976faa11a49e9baca70cfead627161813e0176"
+  tag: "18.7.0@sha256:6d47a4176235169564557f47f5390bb9baa1ca506557cbf49a872956a3c077f5"
   pullPolicy: IfNotPresent
 
 # -- Image of the clickhouse dependency (see [dependencies.clickhouse])
 clickhouseImage:
   repository: oci.trueforge.org/containerforge/clickhouse
-  tag: "26.10.2.103@sha256:d6000f79f7a0a298066e1b44c1e74bb357fa320e6faaaec60277afb610be933f"
+  tag: "26.12.11.7@sha256:6f476581758c2390de584606e55589ee39c35a79b307aaecb7ab21c94e6d8e9d"
   pullPolicy: IfNotPresent
 
 # -- Image of the mariadb dependency (see [dependencies.mariadb])
 mariadbImage:
   repository: oci.trueforge.org/containerforge/mariadb
-  tag: "11.8.6@sha256:527566926b216689c48ca61643407ba486071a80cf549ba86b0dc799d0e76b90"
+  tag: "11.8.6@sha256:5d9420f3c747876ddba5c6d0457132083e92b0f728b75f911243eb0f968316a1"
   pullPolicy: IfNotPresent
 
 # -- Image of the memcached dependency (see [dependencies.memcached])
 memcachedImage:
   repository: oci.trueforge.org/containerforge/memcache
-  tag: "1.6.40@sha256:5ca8e50a90cbf00526bfb00f24f5b44aa7275e34b4a542759322081af5ab934b"
+  tag: "1.6.40@sha256:78f1b01b58d9ebef39125953316394f89f1e566817dee468e52f790f83d91924"
   pullPolicy: IfNotPresent
 
 # -- Image of the mongodb dependency (see [dependencies.mongodb])
 mongodbImage:
   repository: oci.trueforge.org/containerforge/mongodb
-  tag: "9.0.4@sha256:55221b46a6ff3c0d8d1595618e82b44e348ee239a3ec7308191b932464d23d91"
+  tag: "9.0.9@sha256:088df9ccf07f10bed485b83e459deda8421c0b7beb62d92f08e2109ccd4cb797"
   pullPolicy: IfNotPresent
 
 # -- Image of the valkey dependency (see [dependencies.valkey])
 valkeyImage:
   repository: oci.trueforge.org/containerforge/valkey
-  tag: "9.0.4@sha256:7c358fce35009fa5db66d5482205c8f1a688856864b48f1a0cb39284c62a9490"
+  tag: "9.0.6@sha256:f2778efd16b465e183d98722b9bca6dd493d28e0b61f9c563f9accb980b20b91"
   pullPolicy: IfNotPresent
 
 # -- Image of the metrics exporter of the valkey dependency in operator mode (see [dependencies.valkey.operator.exporter])
 valkeyExporterImage:
   repository: oci.trueforge.org/containerforge/redis-exporter
-  tag: "1.100.0@sha256:6c75b231c8be8f05e5bd5b7be21c72232c457234c69cfb9895a77fe4afb5a05d"
+  tag: "1.100.0@sha256:698bf4f0b79cd8c12ad782ce3135fe4d08608a726711fc1fe5d0f98760138c7b"
   pullPolicy: IfNotPresent
 
 mariadbClientImage:
   repository: oci.trueforge.org/containerforge/mariadb-client
-  tag: "13.1.2@sha256:c9144a5132192b4a16421c00cf10b0866e8d5b25602d9e1df7ec3991c6d705a4"
+  tag: "13.1.2@sha256:92598cc7643245473bc015ea6c27781fbeddbb15d236dd98bdb78f9e34d847c1"
   pullPolicy: IfNotPresent
 
 valkeyClientImage:
   repository: oci.trueforge.org/containerforge/valkey-tools
-  tag: "1.1.0@sha256:0bfa2d28b841677f6833705effdfbc6e27649df094b52f0c61394b1a1bdc6a3d"
+  tag: "1.1.0@sha256:301bd7a27ae94d0ef57f5d3a4ebca034d840e4fee6b96e5b3ff5e32fb6cf64be"
   pullPolicy: IfNotPresent
 mongodbClientImage:
   repository: oci.trueforge.org/containerforge/mongosh
-  tag: "2.14.4@sha256:4c5f765783a98d7c6be9529f1bd7094d7244740289a211d7d28d32fa5e47de7a"
+  tag: "2.14.4@sha256:7776f5e6024a4182260b647ed94169cad3b7ede7649abee2bd299d41a30c2aba"
   pullPolicy: IfNotPresent
 
 postgres15Image:
   repository: ghcr.io/cloudnative-pg/postgresql
-  tag: "15.20-standard-trixie@sha256:4f2948e980c0dd8d52ee6668ccdb5468a082d08f0aaaac7573ef504632d4575d"
+  tag: "15.20-standard-trixie@sha256:d49d3aeeefb86de3a8ea68362122ba9f678922a341d310aedd7738a53077c22e"
   pullPolicy: IfNotPresent
 
 postgres16Image:
   repository: ghcr.io/cloudnative-pg/postgresql
-  tag: "16.16-standard-trixie@sha256:2826260e4d4183ea9040b75a81d8771fe0609c4d24011a3c2702c9727aa50446"
+  tag: "16.16-standard-trixie@sha256:d113a4d06ea216c8a52a971f538f73008a94c5ddcc717617c5496b3ea6501264"
   pullPolicy: IfNotPresent
 
 postgres17Image:
   repository: ghcr.io/cloudnative-pg/postgresql
-  tag: "17.12-standard-trixie@sha256:034bc0737e924b25221dacf499905f5775f4a5bcfc97e39558180bfad345b758"
+  tag: "17.12-standard-trixie@sha256:dc2d793bc3dcadc6b956ebe666f0f16e56e8112feda6d3940b9f7d6f37cd7e8b"
   pullPolicy: IfNotPresent
 
 postgres18Image:
   repository: ghcr.io/cloudnative-pg/postgresql
-  tag: "18.7-standard-trixie@sha256:1c9eaa2c2ac01df8deb789cd992f50d5814fa5b47e97e9ee83849638bd62c93f"
+  tag: "18.7-standard-trixie@sha256:098d55e73d851849dc7eb0cc4d7f2c93c33c57696bcccccedbde746641e21b54"
   pullPolicy: IfNotPresent
 
 postgres19Image:
   repository: ghcr.io/cloudnative-pg/postgresql
-  tag: "19.0-standard-trixie@sha256:3cf030e4f55fe5cc8f1ca8b8cd8ae0de8f6a3e532500a6d6e4c13131e99f559c"
+  tag: "19.0-standard-trixie@sha256:d4d779d419b39affea1877ef054e387c2738eef11e22d87ef8f0658b9fa48cf0"
   pullPolicy: IfNotPresent
 
 postgresPostgis15Image:
@@ -811,7 +811,7 @@ postgresPostgis18Image:
 
 postgresPostgis19Image:
   repository: ghcr.io/cloudnative-pg/postgis
-  tag: "19-3.7-standard-trixie@sha256:01304f63537b92d09a25b46942d7cf05d713a06cd65cfd539bbbf6a8e620c580"
+  tag: "19-3.7-standard-trixie@sha256:816cf170bd10efe34d55fdb5545fd84325592e937b378d97e39ef5e837541b88"
   pullPolicy: IfNotPresent
 
 postgresVectors15Image:
