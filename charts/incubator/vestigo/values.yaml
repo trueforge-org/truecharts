@@ -33,6 +33,8 @@ workload:
                 key: VESTIGO_PASSWORD
             # Counts wrong passwords per visitor behind an ingress
             VESTIGO_TRUST_PROXY: '{{ .Values.ingress.main.enabled | default false }}'
+            # Follows the ingress or route of the chart. Set it to "true" when another proxy adds HTTPS
+            VESTIGO_SECURE_COOKIE: '{{ hasPrefix "https://" .Values.chartContext.appUrl }}'
 
 persistence:
   data:
