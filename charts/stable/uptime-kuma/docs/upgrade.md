@@ -27,8 +27,13 @@ workload:
             UPTIME_KUMA_DB_NAME: ""
             UPTIME_KUMA_DB_USERNAME: ""
             UPTIME_KUMA_DB_PASSWORD: ""
+          probes:
+            startup:
+              spec:
+                # About 1 hour for the first start, which migrates the 1.x data
+                failureThreshold: 720
 ```
 
-On the first start, Uptime Kuma 2 migrates the 1.x heartbeat data. This can take from minutes to hours, depending on the number of monitors and the length of their history. Do not stop the pod while it runs. If the migration is interrupted, restore the backup and start again.
+On the first start, Uptime Kuma 2 migrates the 1.x heartbeat data. This can take from minutes to hours, depending on the number of monitors and the length of their history. The startup probe above gives it about an hour; raise `failureThreshold` further for a large history. Do not stop the pod while it runs. If the migration is interrupted, restore the backup and start again.
 
 See the upstream [migration guide](https://github.com/louislam/uptime-kuma/wiki/Migration-From-v1-To-v2) for the other breaking changes in Uptime Kuma 2.

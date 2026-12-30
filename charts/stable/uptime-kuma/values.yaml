@@ -46,11 +46,6 @@ workload:
                 expandObjectName: false
                 name: '{{ printf "%s-%s" .Release.Name "mariadbcreds" }}'
                 key: mariadb-password
-          probes:
-            startup:
-              spec:
-                # Upgrading from 1.x on SQLite migrates the heartbeat data on first start, which can take long
-                failureThreshold: 720
 dependencies:
   mariadb:
     enabled: true
