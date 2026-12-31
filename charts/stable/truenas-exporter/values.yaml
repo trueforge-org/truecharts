@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=./values.schema.json
 image:
-  repository: docker.io/prom/graphite-exporter
+  repository: ghcr.io/prometheus/graphite-exporter
   pullPolicy: IfNotPresent
   tag: v0.17.0@sha256:c1a266f63a84fd11048ab6ad1552a4c497b14522d02823925247698e41eeac2b
 
@@ -237,7 +237,7 @@ configmap:
 
         - match: 'truenas\.([^.]+)\.disk_mops\.(.*)\.(.*)'
           match_type: "regex"
-          name: "disk_io"
+          name: "disk_io_ops"
           labels:
             job: "truenas"
             instance: "${1}"
@@ -246,7 +246,7 @@ configmap:
 
         - match: 'truenas\.([^.]+)\.disk_ext_mops\.(.*)\.(.*)'
           match_type: "regex"
-          name: "disk_io"
+          name: "disk_io_ops"
           labels:
             job: "truenas"
             instance: "${1}"
