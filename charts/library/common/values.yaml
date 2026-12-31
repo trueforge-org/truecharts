@@ -717,7 +717,7 @@ postgresql18Image:
 # -- Image of the clickhouse dependency (see [dependencies.clickhouse])
 clickhouseImage:
   repository: oci.trueforge.org/containerforge/clickhouse
-  tag: "26.12.11.7@sha256:6f476581758c2390de584606e55589ee39c35a79b307aaecb7ab21c94e6d8e9d"
+  tag: "26.12.13.5@sha256:e17f4d58c505b7f6045d34eb23d03952d1d64b35c812b93db3e75fe3741e1b0b"
   pullPolicy: IfNotPresent
 
 # -- Image of the mariadb dependency (see [dependencies.mariadb])
@@ -747,7 +747,7 @@ valkeyImage:
 # -- Image of the metrics exporter of the valkey dependency in operator mode (see [dependencies.valkey.operator.exporter])
 valkeyExporterImage:
   repository: oci.trueforge.org/containerforge/redis-exporter
-  tag: "1.100.0@sha256:698bf4f0b79cd8c12ad782ce3135fe4d08608a726711fc1fe5d0f98760138c7b"
+  tag: "1.101.1@sha256:17c50d175d66c6433dee1fccfe0091deaa530f2502a9d81566dd44ab367efb9d"
   pullPolicy: IfNotPresent
 
 mariadbClientImage:
@@ -766,22 +766,22 @@ mongodbClientImage:
 
 postgres15Image:
   repository: ghcr.io/cloudnative-pg/postgresql
-  tag: "15.20-standard-trixie@sha256:d49d3aeeefb86de3a8ea68362122ba9f678922a341d310aedd7738a53077c22e"
+  tag: "15.20-standard-trixie@sha256:65f634f9f3421661eab87b6aee287d4942a2956f72dad6383a3e41e831c88bf8"
   pullPolicy: IfNotPresent
 
 postgres16Image:
   repository: ghcr.io/cloudnative-pg/postgresql
-  tag: "16.16-standard-trixie@sha256:d113a4d06ea216c8a52a971f538f73008a94c5ddcc717617c5496b3ea6501264"
+  tag: "16.16-standard-trixie@sha256:cb0df38ed4d267f315463f12b02966494330d40b496b44b0be9bee03be5e7b8b"
   pullPolicy: IfNotPresent
 
 postgres17Image:
   repository: ghcr.io/cloudnative-pg/postgresql
-  tag: "17.12-standard-trixie@sha256:dc2d793bc3dcadc6b956ebe666f0f16e56e8112feda6d3940b9f7d6f37cd7e8b"
+  tag: "17.12-standard-trixie@sha256:7952707d4da68ed4ae7d2cc4e2d6f773536aac128409c09f55f4a1108b084ba1"
   pullPolicy: IfNotPresent
 
 postgres18Image:
   repository: ghcr.io/cloudnative-pg/postgresql
-  tag: "18.7-standard-trixie@sha256:098d55e73d851849dc7eb0cc4d7f2c93c33c57696bcccccedbde746641e21b54"
+  tag: "18.7-standard-trixie@sha256:2c01920338218c98ca3187ab7a7af35e2398dce8cfda934c37defffbb602843c"
   pullPolicy: IfNotPresent
 
 postgres19Image:
@@ -791,22 +791,22 @@ postgres19Image:
 
 postgresPostgis15Image:
   repository: ghcr.io/cloudnative-pg/postgis
-  tag: "15-3.7-standard-trixie@sha256:2f41d5c281c58792e60b6ba9b8012def815a9f9cb8763161270415b44576a70d"
+  tag: "15-3.7-standard-trixie@sha256:69b0633976977aca8b35afda170f1cbce8099a4fe50eb7618f8b3cf01fa818be"
   pullPolicy: IfNotPresent
 
 postgresPostgis16Image:
   repository: ghcr.io/cloudnative-pg/postgis
-  tag: "16-3.7-standard-trixie@sha256:48b2b0dff5ff14e258facaa672862702cb910abcbc4890a0c8f60816dcb2f238"
+  tag: "16-3.7-standard-trixie@sha256:abee98771bba05e62ca04740f5b40a7e97f8b7355a3f0cea6c9a9c2db5749208"
   pullPolicy: IfNotPresent
 
 postgresPostgis17Image:
   repository: ghcr.io/cloudnative-pg/postgis
-  tag: "17-3.7-standard-trixie@sha256:9ed96b256de8cd4d718a737ba5f8089e9618f64de5de90d642e16a7db1322d51"
+  tag: "17-3.7-standard-trixie@sha256:4c2cc6c12ae5fd3fffa1a999639f622719420eda95e3fadf93290b69c058ca04"
   pullPolicy: IfNotPresent
 
 postgresPostgis18Image:
   repository: ghcr.io/cloudnative-pg/postgis
-  tag: "18-3.7-standard-trixie@sha256:bf2bbb769c67abe6d3492a5c0e28ccd2531c6264408464f8708585cb3f503f58"
+  tag: "18-3.7-standard-trixie@sha256:2c8bf3a66823cc7552897fec8d54a2c8015c4ef91455eabac51920fba685758f"
   pullPolicy: IfNotPresent
 
 postgresPostgis19Image:
