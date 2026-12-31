@@ -237,7 +237,7 @@ configmap:
 
         - match: 'truenas\.([^.]+)\.disk_mops\.(.*)\.(.*)'
           match_type: "regex"
-          name: "disk_io"
+          name: "disk_io_ops"
           labels:
             job: "truenas"
             instance: "${1}"
@@ -246,7 +246,7 @@ configmap:
 
         - match: 'truenas\.([^.]+)\.disk_ext_mops\.(.*)\.(.*)'
           match_type: "regex"
-          name: "disk_io"
+          name: "disk_io_ops"
           labels:
             job: "truenas"
             instance: "${1}"
