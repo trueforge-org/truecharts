@@ -1904,6 +1904,9 @@ dependencies:
         # Whether the operator creates PodDisruptionBudgets, unset uses the operator default
         # enablePDB: true
 
+        # PriorityClass of the instance pods, unset uses the default priority of the cluster
+        # priorityClassName: ""
+
         ## set to configure the skipEmptyWalArchiveCheck annotation
         # skipEmptyWalArchiveCheck: true
         # # -- storage size for the data pvc's

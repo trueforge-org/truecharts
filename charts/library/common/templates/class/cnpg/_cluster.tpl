@@ -219,6 +219,9 @@ spec:
   primaryUpdateMethod: {{ $primaryUpdateMethod }}
   logLevel: {{ $logLevel }}
   instances: {{ $instances }}
+  {{- with $objectData.cluster.priorityClassName }}
+  priorityClassName: {{ . | quote }}
+  {{- end }}
   {{- /* Create a dict for storing env's so it can be checked for dupes */ -}}
   {{- $_ := set $objectData.cluster "envDupe" dict -}}
   {{- with (include "tc.v1.common.lib.container.envFrom" (dict

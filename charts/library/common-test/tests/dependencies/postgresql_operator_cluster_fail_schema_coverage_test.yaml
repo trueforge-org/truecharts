@@ -19,6 +19,7 @@ tests:
             bogus: 1
             singleNode: x
             enablePDB: x
+            priorityClassName: 1
             logLevel: X
             primaryUpdateMethod: X
             primaryUpdateStrategy: X
@@ -35,6 +36,8 @@ tests:
       errorPattern: 'at ''/dependencies/postgresql/operator/cluster/singleNode'': got string, want boolean'
   - failedTemplate:
       errorPattern: 'at ''/dependencies/postgresql/operator/cluster/enablePDB'': got string, want boolean'
+  - failedTemplate:
+      errorPattern: 'at ''/dependencies/postgresql/operator/cluster/priorityClassName'': got number, want string'
   - failedTemplate:
       errorPattern: 'at ''/dependencies/postgresql/operator/cluster/logLevel'': value must be one of'
   - failedTemplate:

@@ -143,6 +143,20 @@ Whether the operator creates PodDisruptionBudgets for the cluster. Not rendered 
 
 ---
 
+## `priorityClassName`
+
+Name of the PriorityClass of the PostgreSQL instance pods, which sets their scheduling priority and their shutdown order in the kubelet graceful node shutdown. When unset the pods use the default priority of the cluster.
+
+| Field | Value |
+| --- | --- |
+| Key | `dependencies.postgresql.operator.cluster.priorityClassName` |
+| Type | `string` |
+| Required | ❌ |
+| Helm `tpl` | ❌ |
+| Default | unset |
+
+---
+
 ## `primaryUpdateMethod`
 
 Method to upgrade the primary server during a rolling update. `switchover` promotes an upgraded replica, `restart` restarts the primary in place.
