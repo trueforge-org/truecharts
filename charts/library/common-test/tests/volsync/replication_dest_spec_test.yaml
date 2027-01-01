@@ -728,3 +728,80 @@ tests:
             limits:
               cpu: 500m
               memory: 1Gi
+
+  - it: should not add other pod or container securityContext keys to the mover on ReplicationDestination
+    set:
+      securityContext:
+        container:
+          runAsNonRoot: true
+          seccompProfile:
+            type: RuntimeDefault
+        pod:
+          fsGroupChangePolicy: Always
+      persistence:
+        srcbackup:
+          enabled: true
+          type: pvc
+          mountPath: /backedup
+          volsync:
+            - name: mybackup1
+              type: restic
+              credentials: mys3
+              dest:
+                enabled: true
+              src:
+                enabled: false
+      credentials: *credentials
+    asserts:
+      - documentIndex: 1
+        isKind:
+          of: ReplicationDestination
+      - documentIndex: 1
+        equal:
+          path: spec.restic.moverSecurityContext
+          value:
+            fsGroup: 568
+            runAsUser: 568
+            runAsGroup: 568
+
+  - it: should pass the mover security context through on ReplicationDestination
+    set:
+      persistence:
+        srcbackup:
+          enabled: true
+          type: pvc
+          mountPath: /backedup
+          volsync:
+            - name: mybackup1
+              type: restic
+              credentials: mys3
+              dest:
+                enabled: true
+                moverSecurityContext:
+                  runAsUser: 1000
+                  runAsNonRoot: true
+                  fsGroupChangePolicy: OnRootMismatch
+                  seccompProfile:
+                    type: RuntimeDefault
+                  supplementalGroups:
+                    - 44
+              src:
+                enabled: false
+      credentials: *credentials
+    asserts:
+      - documentIndex: 1
+        isKind:
+          of: ReplicationDestination
+      - documentIndex: 1
+        equal:
+          path: spec.restic.moverSecurityContext
+          value:
+            fsGroup: 568
+            fsGroupChangePolicy: OnRootMismatch
+            runAsGroup: 568
+            runAsNonRoot: true
+            runAsUser: 1000
+            seccompProfile:
+              type: RuntimeDefault
+            supplementalGroups:
+              - 44
