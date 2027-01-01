@@ -2033,6 +2033,10 @@
      "type": "boolean",
      "description": "Whether the operator creates PodDisruptionBudgets for the cluster. Not rendered when unset, so the operator default (`true`) applies, unless `singleNode` with one instance sets it to `false`."
     },
+    "priorityClassName": {
+     "type": "string",
+     "description": "Name of the PriorityClass of the PostgreSQL instance pods, which sets their scheduling priority and their shutdown order in the kubelet graceful node shutdown. When unset the pods use the default priority of the cluster."
+    },
     "primaryUpdateMethod": {
      "allOf": [
       {

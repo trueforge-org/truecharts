@@ -1085,3 +1085,31 @@ tests:
                   name: test-release-name-common-test-configmap-name
               - secretRef:
                   name: test-release-name-common-test-secret-name
+
+  - it: should not render priorityClassName by default
+    set:
+      dependencies:
+        postgresql:
+          enabled: true
+          depconfig:
+            password: test-password
+    asserts:
+      - documentIndex: *clusterDoc
+        notExists:
+          path: spec.priorityClassName
+
+  - it: should render priorityClassName when set
+    set:
+      dependencies:
+        postgresql:
+          enabled: true
+          depconfig:
+            password: test-password
+          operator:
+            cluster:
+              priorityClassName: databases
+    asserts:
+      - documentIndex: *clusterDoc
+        equal:
+          path: spec.priorityClassName
+          value: databases
