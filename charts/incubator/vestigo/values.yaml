@@ -13,8 +13,6 @@ service:
 
 workload:
   main:
-    # The library is one SQLite file, so only one pod may write to it
-    strategy: Recreate
     podSpec:
       containers:
         main:
@@ -31,14 +29,11 @@ workload:
               secretKeyRef:
                 name: env-secrets
                 key: VESTIGO_PASSWORD
-            # Counts wrong passwords per visitor behind an ingress
-            VESTIGO_TRUST_PROXY: '{{ .Values.ingress.main.enabled | default false }}'
-            # On when the main ingress of the chart has TLS, as nobody can sign in over HTTP with it on.
-            # Set it to "true" when a route or another proxy adds HTTPS, and to "false" to use HTTP
-            VESTIGO_SECURE_COOKIE: >-
-              {{ with .Values.ingress.main }}{{ not (empty (and .enabled (or .tls
-              .integrations.certManager.enabled (and .integrations.traefik.enabled
-              (or .integrations.traefik.forceTLS (has "websecure" .integrations.traefik.entrypoints)))))) }}{{ end }}
+            # Set to true behind an ingress, route or other reverse proxy, to count wrong passwords per visitor.
+            # Keep false without one, as visitors can then fake their address
+            VESTIGO_TRUST_PROXY: false
+            # Set to true when served over HTTPS. Nobody can sign in over plain HTTP with it on
+            VESTIGO_SECURE_COOKIE: false
 
 persistence:
   data:
