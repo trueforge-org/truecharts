@@ -11,6 +11,8 @@ persistence:
 securityContext:
   container:
     readOnlyRootFilesystem: false
+    # startup runs sudo-rs, which refuses to run under no_new_privs, even as root
+    allowPrivilegeEscalation: true
     runAsGroup: 0
     runAsUser: 0
 service:
