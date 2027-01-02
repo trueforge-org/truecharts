@@ -12,17 +12,13 @@
       "fsGroup" $rootCtx.Values.securityContext.pod.fsGroup
   -}}
 
-  {{- if $target.moverSecurityContext -}}
-    {{- $items := list "runAsUser" "runAsGroup" "fsGroup" -}}
-    {{- range $item := $items -}}
-      {{- if hasKey $target.moverSecurityContext $item -}}
-        {{- $_ := set $sec $item (get $target.moverSecurityContext $item) -}}
-      {{- end -}}
+  {{/* Keys set on the mover replace the chart defaults (nested objects are not merged). No other defaults are added */}}
+  {{- with $target.moverSecurityContext -}}
+    {{- range $key, $value := (mustDeepCopy .) -}}
+      {{- $_ := set $sec $key $value -}}
     {{- end -}}
   {{- end }}
 
 moverSecurityContext:
-  runAsUser: {{ $sec.runAsUser }}
-  runAsGroup: {{ $sec.runAsGroup }}
-  fsGroup: {{ $sec.fsGroup }}
+  {{- toYaml $sec | nindent 2 }}
 {{- end -}}
