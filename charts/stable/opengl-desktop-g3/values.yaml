@@ -2,7 +2,7 @@
 image:
   pullPolicy: IfNotPresent
   repository: docker.io/accetto/ubuntu-vnc-xfce-opengl-g3
-  tag: latest@sha256:fa64c529abd8154b24b77a309d1ddcce58e294c88459d633b16a8e5bbdc5e461
+  tag: latest@sha256:75eb5abcc7dc604e49ac2d339b68982624dd90c71cce23cd5d400ab939b66687
 persistence:
   internalshare:
     enabled: true
@@ -11,6 +11,8 @@ persistence:
 securityContext:
   container:
     readOnlyRootFilesystem: false
+    # startup runs sudo-rs, which refuses to run under no_new_privs, even as root
+    allowPrivilegeEscalation: true
     runAsGroup: 0
     runAsUser: 0
 service:
